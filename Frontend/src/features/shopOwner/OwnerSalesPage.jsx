@@ -85,12 +85,12 @@ export default function OwnerSalesPage() {
   const avgOrderValue = Number(summary?.averageOrderValue ?? stats?.averageOrderValue ?? 0)
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-12">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-12">
       <PageHeader title="Sales & Analytics" back={false} showCart={false} />
 
       <div className="space-y-4 p-4">
         {/* Period Selector */}
-        <div className="flex rounded-2xl bg-[#170F1B] border border-[#593650] p-1">
+        <div className="flex rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-1">
           {[
             ['daily', 'Daily (30D)'],
             ['weekly', 'Weekly (12W)'],
@@ -102,8 +102,8 @@ export default function OwnerSalesPage() {
               onClick={() => setPeriod(p)}
               className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
                 period === p
-                  ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-sm'
-                  : 'text-[#94849A] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-sm'
+                  : 'text-[#6B7280] hover:text-ink'
               }`}
             >
               {label}
@@ -112,8 +112,8 @@ export default function OwnerSalesPage() {
         </div>
 
         {/* Development Data Notice */}
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[#2B1B2D] border border-[#593650] p-3 text-[11px] text-[#F58AD8]">
-          <Info className="h-4 w-4 shrink-0 text-[#EC55C8] mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-2xl bg-[#FFF7ED] border border-[#E5E7EB] p-3 text-[11px] text-[#FB923C]">
+          <Info className="h-4 w-4 shrink-0 text-[#F97316] mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-bold">Verified Real-Time Data: </span>
             Revenue is calculated strictly from confirmed and completed orders in the database.
@@ -141,8 +141,8 @@ export default function OwnerSalesPage() {
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-[#94849A]">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#EC55C8] border-t-transparent mb-3" />
+          <div className="flex flex-col items-center justify-center py-16 text-[#6B7280]">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent mb-3" />
             <p className="text-xs font-medium">Loading sales analytics…</p>
           </div>
         ) : (
@@ -150,13 +150,13 @@ export default function OwnerSalesPage() {
             {/* KPI Cards */}
             <div className="grid grid-cols-2 gap-3">
               {/* Confirmed Revenue Card */}
-              <div className="rounded-3xl border border-[#593650] bg-gradient-to-br from-[#2B1B2D] via-[#3d183f] to-[#2B1B2D] p-4 text-white shadow-card flex flex-col justify-between">
+              <div className="rounded-3xl border border-[#E5E7EB] bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5] to-[#FFF7ED] p-4 text-ink shadow-card flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-[#F58AD8]">
+                  <div className="flex items-center justify-between text-[#FB923C]">
                     <span className="text-xs font-semibold">Confirmed Revenue</span>
-                    <DollarSign className="h-4 w-4 text-[#EC55C8]" />
+                    <DollarSign className="h-4 w-4 text-[#F97316]" />
                   </div>
-                  <p className="mt-2 text-2xl font-black tracking-tight text-white">
+                  <p className="mt-2 text-2xl font-black tracking-tight text-ink">
                     {formatCurrency(totalSales)}
                   </p>
                 </div>
@@ -167,7 +167,7 @@ export default function OwnerSalesPage() {
                       <span
                         className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                           salesGrowth >= 0
-                            ? 'bg-[#20C878]/20 text-[#20C878]'
+                            ? 'bg-[#16A34A]/20 text-[#16A34A]'
                             : 'bg-danger/20 text-danger'
                         }`}
                       >
@@ -178,41 +178,41 @@ export default function OwnerSalesPage() {
                         )}
                         {salesGrowth >= 0 ? `+${salesGrowth}%` : `${salesGrowth}%`}
                       </span>
-                      <span className="text-[10px] text-[#C4B4C9]">vs prev: {formatCurrency(prevSales)}</span>
+                      <span className="text-[10px] text-[#6B7280]">vs prev: {formatCurrency(prevSales)}</span>
                     </div>
                   ) : totalSales > 0 ? (
                     <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#20C878]/20 text-[#20C878] px-1.5 py-0.5 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#16A34A]/20 text-[#16A34A] px-1.5 py-0.5 text-[10px] font-bold">
                         <TrendingUp className="h-3 w-3" /> New
                       </span>
-                      <span className="text-[10px] text-[#C4B4C9]">First recorded period</span>
+                      <span className="text-[10px] text-[#6B7280]">First recorded period</span>
                     </div>
                   ) : (
-                    <span className="text-[10px] text-[#94849A]">No confirmed revenue in window</span>
+                    <span className="text-[10px] text-[#6B7280]">No confirmed revenue in window</span>
                   )}
-                  <p className="text-[10px] text-[#94849A]">
+                  <p className="text-[10px] text-[#6B7280]">
                     {confirmedOrders} order{confirmedOrders === 1 ? '' : 's'} confirmed
                   </p>
                 </div>
               </div>
 
               {/* Avg Order Value Card */}
-              <div className="rounded-3xl bg-[#211522] p-4 shadow-card flex flex-col justify-between border border-[#593650]">
+              <div className="rounded-3xl bg-[#FFFFFF] p-4 shadow-card flex flex-col justify-between border border-[#E5E7EB]">
                 <div>
-                  <div className="flex items-center justify-between text-[#94849A]">
+                  <div className="flex items-center justify-between text-[#6B7280]">
                     <span className="text-xs font-semibold">Avg Order Value</span>
-                    <TrendingUp className="h-4 w-4 text-[#EC55C8]" />
+                    <TrendingUp className="h-4 w-4 text-[#F97316]" />
                   </div>
-                  <p className="mt-2 text-2xl font-black text-white">
+                  <p className="mt-2 text-2xl font-black text-ink">
                     {formatCurrency(avgOrderValue)}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-[#593650] space-y-1">
-                  <p className="text-[11px] font-bold text-white">
+                <div className="mt-3 pt-2 border-t border-[#E5E7EB] space-y-1">
+                  <p className="text-[11px] font-bold text-ink">
                     {stats?.totalItemsSold ?? 0} item{stats?.totalItemsSold === 1 ? '' : 's'} sold
                   </p>
-                  <p className="text-[10px] text-[#94849A]">
+                  <p className="text-[10px] text-[#6B7280]">
                     From {confirmedOrders} confirmed order{confirmedOrders === 1 ? '' : 's'}
                   </p>
                 </div>
@@ -220,22 +220,22 @@ export default function OwnerSalesPage() {
             </div>
 
             {/* Sales Trend Visual Chart */}
-            <div className="rounded-3xl bg-[#211522] p-4 shadow-card border border-[#593650]">
+            <div className="rounded-3xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white">Revenue Trends</h3>
-                  <p className="text-[11px] text-[#94849A] capitalize">{period} breakdown</p>
+                  <h3 className="text-sm font-bold text-ink">Revenue Trends</h3>
+                  <p className="text-[11px] text-[#6B7280] capitalize">{period} breakdown</p>
                 </div>
-                <span className="rounded-full bg-[#2B1B2D] border border-[#593650] px-2.5 py-1 text-[11px] font-bold text-[#F58AD8]">
+                <span className="rounded-full bg-[#FFF7ED] border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-bold text-[#FB923C]">
                   {trends.length} active point{trends.length === 1 ? '' : 's'}
                 </span>
               </div>
 
               {trends.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center text-xs text-[#94849A]" style={{ height: '144px' }}>
-                  <BarChart3 className="h-8 w-8 text-[#593650] mb-2" />
-                  <p className="font-semibold text-white">No sales activity for this period</p>
-                  <p className="text-[11px] text-[#94849A] mt-0.5">
+                <div className="flex flex-col items-center justify-center text-center text-xs text-[#6B7280]" style={{ height: '144px' }}>
+                  <BarChart3 className="h-8 w-8 text-[#E5E7EB] mb-2" />
+                  <p className="font-semibold text-ink">No sales activity for this period</p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">
                     Orders will appear here once fulfilled or confirmed paid.
                   </p>
                 </div>
@@ -256,20 +256,20 @@ export default function OwnerSalesPage() {
                           className="group relative flex flex-1 min-w-[32px] flex-col items-center"
                         >
                           {/* Tooltip on hover */}
-                          <div className="absolute -top-8 z-10 hidden rounded-lg bg-[#100A14] border border-[#593650] px-2 py-1 text-[10px] font-bold text-white group-hover:block whitespace-nowrap shadow-md">
+                          <div className="absolute -top-8 z-10 hidden rounded-lg bg-[#FFF7ED] border border-[#E5E7EB] px-2 py-1 text-[10px] font-bold text-ink group-hover:block whitespace-nowrap shadow-md">
                             {formatCurrency(val)} · {item?.orders ?? 0} ord ({item?.date})
                           </div>
                           <div
                             style={{
                               height: `${pct}%`,
-                              background: 'linear-gradient(to top, #B65DDA, #EC55C8)',
+                              background: 'linear-gradient(to top, #EA580C, #F97316)',
                               borderRadius: '10px 10px 0 0',
                               width: '100%',
                               transition: 'all 0.3s',
                             }}
                             className="group-hover:brightness-110"
                           />
-                          <span className="mt-1.5 text-[9px] font-semibold text-[#94849A] truncate max-w-[36px]">
+                          <span className="mt-1.5 text-[9px] font-semibold text-[#6B7280] truncate max-w-[36px]">
                             {label}
                           </span>
                         </div>
@@ -281,112 +281,112 @@ export default function OwnerSalesPage() {
             </div>
 
             {/* Performance Statistics */}
-            <div className="rounded-3xl bg-[#211522] p-4 shadow-card border border-[#593650]">
-              <h3 className="text-sm font-bold text-white mb-3">Order Status & Metrics</h3>
+            <div className="rounded-3xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB]">
+              <h3 className="text-sm font-bold text-ink mb-3">Order Status & Metrics</h3>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#EC55C8]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#F97316]">
                     <ShoppingBag className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Total Orders Placed</p>
-                    <p className="font-extrabold text-sm text-white">{totalOrders}</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Total Orders Placed</p>
+                    <p className="font-extrabold text-sm text-ink">{totalOrders}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#20C878]/15 border border-[#20C878]/30 text-[#20C878]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#16A34A]/15 border border-[#16A34A]/30 text-[#16A34A]">
                     <PackageCheck className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Confirmed / Paid</p>
-                    <p className="font-extrabold text-sm text-[#20C878]">{confirmedOrders}</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Confirmed / Paid</p>
+                    <p className="font-extrabold text-sm text-[#16A34A]">{confirmedOrders}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#F5A623]/15 border border-[#F5A623]/30 text-[#F5A623]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#D97706]/15 border border-[#D97706]/30 text-[#D97706]">
                     <Clock className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Unconfirmed / Pending</p>
-                    <p className="font-extrabold text-sm text-[#F5A623]">{unpaidOrders}</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Unconfirmed / Pending</p>
+                    <p className="font-extrabold text-sm text-[#D97706]">{unpaidOrders}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
                   <div className="grid h-8 w-8 place-items-center rounded-xl bg-danger/15 border border-danger/30 text-danger">
                     <XCircle className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Cancelled</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Cancelled</p>
                     <p className="font-extrabold text-sm text-danger">{cancelledOrders}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#B65DDA]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#EA580C]">
                     <Store className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Pickup Orders</p>
-                    <p className="font-extrabold text-sm text-white">{stats?.pickupOrders ?? 0}</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Pickup Orders</p>
+                    <p className="font-extrabold text-sm text-ink">{stats?.pickupOrders ?? 0}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#170F1B] p-3 border border-[#593650]">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#EC55C8]">
+                <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFFFFF] p-3 border border-[#E5E7EB]">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#F97316]">
                     <Bike className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#94849A] font-medium">Delivery Orders</p>
-                    <p className="font-extrabold text-sm text-white">{stats?.deliveryOrders ?? 0}</p>
+                    <p className="text-[10px] text-[#6B7280] font-medium">Delivery Orders</p>
+                    <p className="font-extrabold text-sm text-ink">{stats?.deliveryOrders ?? 0}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Top Products */}
-            <div className="rounded-3xl bg-[#211522] p-4 shadow-card border border-[#593650]">
+            <div className="rounded-3xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-white">Top Selling Products</h3>
-                <span className="text-[11px] text-[#94849A] font-semibold">
+                <h3 className="text-sm font-bold text-ink">Top Selling Products</h3>
+                <span className="text-[11px] text-[#6B7280] font-semibold">
                   {topProducts.length} product{topProducts.length === 1 ? '' : 's'}
                 </span>
               </div>
 
               {topProducts.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#94849A]">
-                  <PackageCheck className="h-7 w-7 text-[#593650] mx-auto mb-1.5" />
-                  <p className="font-semibold text-white">No product sales in this period</p>
-                  <p className="text-[11px] text-[#94849A] mt-0.5">
+                <div className="py-8 text-center text-xs text-[#6B7280]">
+                  <PackageCheck className="h-7 w-7 text-[#E5E7EB] mx-auto mb-1.5" />
+                  <p className="font-semibold text-ink">No product sales in this period</p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">
                     Best-selling items will rank here as confirmed orders are placed.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#593650]">
+                <div className="divide-y divide-[#E5E7EB]">
                   {topProducts.map((p, index) => (
                     <div
                       key={p?._id || p?.product || index}
                       className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#2B1B2D] border border-[#593650] text-[11px] font-black text-[#EC55C8]">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF7ED] border border-[#E5E7EB] text-[11px] font-black text-[#F97316]">
                           {index + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">{p?.name || 'Product'}</p>
-                          <p className="text-[10px] text-[#94849A] font-medium">
+                          <p className="text-xs font-bold text-ink truncate">{p?.name || 'Product'}</p>
+                          <p className="text-[10px] text-[#6B7280] font-medium">
                             {p?.quantitySold ?? 0} sold {p?.unit ? `· ${p.unit}` : ''}
                           </p>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0 ml-3">
-                        <p className="text-xs font-black text-white">
+                        <p className="text-xs font-black text-ink">
                           {formatCurrency(p?.revenue ?? p?.totalRevenue ?? 0)}
                         </p>
-                        <p className="text-[10px] text-[#20C878] font-bold">Revenue</p>
+                        <p className="text-[10px] text-[#16A34A] font-bold">Revenue</p>
                       </div>
                     </div>
                   ))}

@@ -50,8 +50,8 @@ export default function LoginPage() {
     <>
       <form onSubmit={submit} noValidate className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-white">Customer Login</h2>
-          <p className="mt-1 text-xs text-[#94849A]">Enter your details to continue.</p>
+          <h2 className="text-xl font-bold text-ink">Customer Login</h2>
+          <p className="mt-1 text-xs text-[#6B7280]">Enter your details to continue.</p>
         </div>
 
         {serverError && (
@@ -87,7 +87,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowForgotModal(true)}
-              className="text-xs font-semibold text-[#EC55C8] hover:text-[#F58AD8] transition"
+              className="text-xs font-semibold text-[#F97316] hover:text-[#FB923C] transition"
             >
               Forgot password?
             </button>
@@ -98,14 +98,14 @@ export default function LoginPage() {
           type="submit"
           full
           loading={submitting}
-          className="mt-2 text-sm shadow-md shadow-pink-500/25"
+          className="mt-2 text-sm shadow-md shadow-brand-500/25"
         >
           Login →
         </Button>
 
-        <p className="pt-2 text-center text-xs text-[#94849A]">
+        <p className="pt-2 text-center text-xs text-[#6B7280]">
           New to NearBuy?{' '}
-          <Link to={ROUTES.register} className="font-bold text-[#EC55C8] hover:underline">
+          <Link to={ROUTES.register} className="font-bold text-[#F97316] hover:underline">
             Create account
           </Link>
         </p>
@@ -121,7 +121,7 @@ export default function LoginPage() {
           </Button>
         }
       >
-        <p className="text-xs text-[#C4B4C9] leading-relaxed">
+        <p className="text-xs text-[#6B7280] leading-relaxed">
           NearBuy uses your verified email or mobile number for account access. In this demo
           environment, default seed accounts share standard credentials. For assistance, reach out
           to support.

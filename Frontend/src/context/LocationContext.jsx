@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { MapPin, Navigation, Check, Search, X } from 'lucide-react'
+import { MapPin, Navigation, X } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { locationApi } from '../services/api'
@@ -8,9 +8,6 @@ import {
   getPosition,
   geoErrorMessage,
   isValidCoordinate,
-  HYDERABAD_LOCALITIES,
-  getNearestLocality,
-  getNearestLocalityLabel,
 } from '../utils/geo'
 import Modal from '../components/ui/Modal'
 import Button from '../components/ui/Button'
@@ -19,6 +16,7 @@ const LocationContext = createContext(null)
 
 const STORAGE_KEY = 'nearbuy_customer_location'
 const DELIVERY_ADDRESS_KEY = 'nearbuy:lastDeliveryAddress'
+const isValidPincode = (value) => /^[1-9]\d{5}$/.test(String(value || '').trim())
 
 export function LocationProvider({ children }) {
   const { customer, updateCustomer } = useAuth()
@@ -27,22 +25,24 @@ export function LocationProvider({ children }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [pincodeQuery, setPincodeQuery] = useState('')
 
   // 1. Initial location resolution:
   // Priority: Customer saved location from backend profile -> LocalStorage cached location
   const [localLoc, setLocalLoc] = useState(() => {
     try {
       const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-      if (cached && isValidCoordinate(cached.latitude, cached.longitude)) {
-        const nearest = getNearestLocality(cached.latitude, cached.longitude)
+      const hasCoordinates = isValidCoordinate(cached?.latitude, cached?.longitude)
+      const pincode = isValidPincode(cached?.pincode) ? cached.pincode : ''
+      if (cached && (hasCoordinates || pincode)) {
         const savedAddr = localStorage.getItem(DELIVERY_ADDRESS_KEY)
         return {
-          latitude: Number(cached.latitude),
-          longitude: Number(cached.longitude),
-          label: cached.label || nearest?.label || 'Hyderabad',
-          address: cached.address || savedAddr || nearest?.address || `${cached.label || 'Murad Nagar'}, Hyderabad`,
-          locality: cached.locality || nearest?.label || 'Hyderabad',
-          pincode: cached.pincode || nearest?.pincode || '',
+          latitude: hasCoordinates ? Number(cached.latitude) : null,
+          longitude: hasCoordinates ? Number(cached.longitude) : null,
+          label: cached.label || '',
+          address: cached.address || savedAddr || '',
+          locality: cached.locality || '',
+          pincode,
           accuracy: cached.accuracy || null,
           updatedAt: cached.updatedAt || null,
         }
@@ -56,40 +56,47 @@ export function LocationProvider({ children }) {
   // Synchronize when customer profile updates
   useEffect(() => {
     const saved = customer?.location
-    if (isValidCoordinate(saved?.latitude, saved?.longitude)) {
-      const nearest = getNearestLocality(saved.latitude, saved.longitude)
-      const label = nearest?.label || 'Saved Location'
-      const address = customer.address || nearest?.address || `${label}, Hyderabad`
+    const hasCoordinates = isValidCoordinate(saved?.latitude, saved?.longitude)
+    const pincode = isValidPincode(saved?.pincode) ? saved.pincode : ''
+    if (hasCoordinates || pincode) {
+      const label = saved.label || 'Saved location'
+      const address = customer.address || saved.address || ''
       setLocalLoc({
-        latitude: Number(saved.latitude),
-        longitude: Number(saved.longitude),
+        latitude: hasCoordinates ? Number(saved.latitude) : null,
+        longitude: hasCoordinates ? Number(saved.longitude) : null,
         label,
         address,
         locality: label,
-        pincode: nearest?.pincode || '',
+        pincode,
         updatedAt: customer.locationUpdatedAt || null,
       })
     }
-  }, [customer?.location?.latitude, customer?.location?.longitude, customer?.locationUpdatedAt, customer?.address])
+  }, [customer?.location?.latitude, customer?.location?.longitude, customer?.location?.pincode, customer?.locationUpdatedAt, customer?.address])
 
   const location = useMemo(() => {
-    if (!localLoc || !isValidCoordinate(localLoc.latitude, localLoc.longitude)) {
-      return null
-    }
-    return localLoc
+    if (!localLoc) return null
+    return isValidCoordinate(localLoc.latitude, localLoc.longitude) ||
+      isValidPincode(localLoc.pincode)
+      ? localLoc
+      : null
   }, [localLoc])
 
   // Save location to state, localStorage, and backend (if logged in)
   const commitLocation = useCallback(
     async (lat, lng, label, address, pincode, accuracy = null) => {
-      const nearest = getNearestLocality(lat, lng)
-      const resolvedLabel = label || nearest?.label || 'Current Location'
-      const resolvedAddress = address || nearest?.address || `${resolvedLabel}, Hyderabad`
-      const resolvedPincode = pincode || nearest?.pincode || ''
+      const hasCoordinates = isValidCoordinate(lat, lng)
+      const resolvedPincode = isValidPincode(pincode) ? pincode.trim() : ''
+      if (!hasCoordinates && !resolvedPincode) {
+        setError('Select a location with a valid PIN code or coordinates.')
+        return
+      }
+
+      const resolvedLabel = label || 'Current location'
+      const resolvedAddress = address || ''
       const now = new Date().toISOString()
       const newLoc = {
-        latitude: Number(lat),
-        longitude: Number(lng),
+        latitude: hasCoordinates ? Number(lat) : null,
+        longitude: hasCoordinates ? Number(lng) : null,
         label: resolvedLabel,
         address: resolvedAddress,
         pincode: resolvedPincode,
@@ -106,21 +113,36 @@ export function LocationProvider({ children }) {
       }
 
       // If customer is authenticated, sync to profile
+      let profileSyncFailed = false
       if (customer) {
         try {
-          await locationApi.update(lat, lng, resolvedAddress)
+          await locationApi.update(
+            newLoc.latitude,
+            newLoc.longitude,
+            resolvedAddress,
+            resolvedPincode,
+          )
           updateCustomer({
-            location: { latitude: Number(lat), longitude: Number(lng) },
+            location: {
+              latitude: newLoc.latitude,
+              longitude: newLoc.longitude,
+              pincode: resolvedPincode || null,
+            },
             address: resolvedAddress,
             locationUpdatedAt: now,
           })
-        } catch {
-          // background sync fails silently; local state remains active
+        } catch (syncError) {
+          profileSyncFailed = true
+          console.error('Failed to sync customer location:', syncError)
         }
       }
 
       setOpen(false)
-      toast.success(`Location set: ${resolvedLabel}`)
+      if (profileSyncFailed) {
+        toast.error('Location is set on this device, but could not be saved to your account.')
+      } else {
+        toast.success(`Location set: ${resolvedLabel}`)
+      }
     },
     [customer, toast, updateCustomer]
   )
@@ -152,12 +174,8 @@ export function LocationProvider({ children }) {
         console.warn('Backend reverse geocode fallback:', geoErr)
       }
 
-      // Fallback to closest curated Hyderabad locality if reverse geocode is empty
       if (!resolvedAddress) {
-        const nearest = getNearestLocality(latitude, longitude)
-        resolvedLabel = nearest ? nearest.label : 'Current Location'
-        resolvedAddress = nearest ? nearest.address : `Location (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`
-        resolvedPincode = nearest ? nearest.pincode : ''
+        resolvedLabel = 'Current location'
       }
 
       await commitLocation(latitude, longitude, resolvedLabel, resolvedAddress, resolvedPincode, accuracy)
@@ -168,34 +186,35 @@ export function LocationProvider({ children }) {
     }
   }, [commitLocation])
 
-  // Manual fallback selection
-  const selectManualLocation = useCallback(
-    async (locality) => {
-      setError('')
+  const saveManualAddress = useCallback(async () => {
+    const address = searchQuery.trim()
+    if (!address) {
+      setError('Enter your delivery address details.')
+      return
+    }
+    if (pincodeQuery && !isValidPincode(pincodeQuery)) {
+      setError('Enter a valid six-digit PIN code.')
+      return
+    }
+    if (!isValidCoordinate(location?.latitude, location?.longitude)) {
+      setError('Set your current device location before saving address details.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
       await commitLocation(
-        locality.latitude,
-        locality.longitude,
-        locality.label,
-        locality.address,
-        locality.pincode,
-        null
+        location.latitude,
+        location.longitude,
+        location.label || 'Delivery address',
+        address,
+        pincodeQuery || location.pincode,
+        location.accuracy,
       )
-    },
-    [commitLocation]
-  )
-
-  // Filter localities by search query
-  const filteredLocalities = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) return HYDERABAD_LOCALITIES
-    return HYDERABAD_LOCALITIES.filter(
-      (loc) =>
-        loc.label.toLowerCase().includes(q) ||
-        loc.tag?.toLowerCase().includes(q) ||
-        loc.address?.toLowerCase().includes(q) ||
-        loc.pincode?.includes(q)
-    )
-  }, [searchQuery])
+    } finally {
+      setBusy(false)
+    }
+  }, [commitLocation, location, pincodeQuery, searchQuery])
 
   // Auto-detect if browser permission was already granted and no location cached
   useEffect(() => {
@@ -217,14 +236,15 @@ export function LocationProvider({ children }) {
       location,
       openSheet: () => {
         setError('')
-        setSearchQuery('')
+        setSearchQuery(location?.address || '')
+        setPincodeQuery(location?.pincode || '')
         setOpen(true)
       },
-      setManualLocation: selectManualLocation,
+      setManualLocation: saveManualAddress,
       detectLocation: detectAndSave,
       commitLocation,
     }),
-    [location, selectManualLocation, detectAndSave, commitLocation]
+    [location, saveManualAddress, detectAndSave, commitLocation]
   )
 
   return (
@@ -247,7 +267,7 @@ export function LocationProvider({ children }) {
             </div>
             <div>
               <p className="text-xs text-mute leading-relaxed">
-                NearBuy uses your location to discover and calculate distances to nearby kirana shops around Murad Nagar and Hyderabad.
+                NearBuy uses your selected device location to discover and estimate straight-line distances to nearby shops.
               </p>
               {location?.address && (
                 <p className="mt-1 text-[11px] font-semibold text-brand-700 bg-brand-50/60 px-2 py-0.5 rounded-md inline-block">
@@ -260,105 +280,69 @@ export function LocationProvider({ children }) {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-800/80 bg-rose-950/60 p-3 text-xs text-rose-200 space-y-1"
+              className="space-y-1 rounded-xl border border-danger/20 bg-danger-50 p-3 text-xs text-danger"
             >
               <p className="font-semibold">{error}</p>
-              <p className="text-[11px] text-rose-300">
-                You can select any neighborhood from the list below to continue.
-              </p>
             </div>
           )}
 
-          {/* Primary Action: Use GPS / Browser Geolocation */}
           <Button
             full
             loading={busy}
             onClick={detectAndSave}
-            className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white font-bold text-xs py-2.5 shadow-sm active:scale-[0.99]"
+            className="flex items-center justify-center gap-2 text-xs font-bold"
           >
             <Navigation className="h-4 w-4" />
-            {busy ? 'Detecting accurate GPS location...' : 'Use my current GPS location'}
+            {busy ? 'Detecting your location…' : 'Use my current location'}
           </Button>
 
-          {/* Search Localities */}
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#94849A]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search locality or pincode (e.g. Erragadda, Murad Nagar)..."
-              className="w-full bg-[#170F1B] border border-[#593650] rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder:text-[#94849A] outline-none focus:border-[#EC55C8] focus:bg-[#211522] transition"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 text-[#94849A] hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Fallback Section: Neighborhood selection */}
-          <div className="pt-1">
-            <div className="relative flex items-center justify-center mb-2.5">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#593650]" />
-              </div>
-              <span className="relative bg-[#211522] px-2 text-[10px] font-bold uppercase tracking-wider text-[#94849A]">
-                Select Hyderabad Locality
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto pr-1">
-              {filteredLocalities.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#94849A]">
-                  No localities matching &quot;{searchQuery}&quot;. Try searching another area.
-                </div>
-              ) : (
-                filteredLocalities.map((loc) => {
-                  const isSelected =
-                    location &&
-                    ((Math.abs(location.latitude - loc.latitude) < 0.001 &&
-                      Math.abs(location.longitude - loc.longitude) < 0.001) ||
-                      (location.label && location.label.toLowerCase().includes(loc.label.toLowerCase().split(',')[0])))
-
-                  return (
-                    <button
-                      key={loc.id}
-                      type="button"
-                      onClick={() => selectManualLocation(loc)}
-                      className={`flex items-center justify-between rounded-xl border p-2.5 text-left transition active:scale-[0.99] ${
-                        isSelected
-                          ? 'border-[#EC55C8] bg-pink-950/60 text-[#F58AD8] font-semibold shadow-xs'
-                          : 'border-[#593650] bg-[#170F1B] hover:bg-[#2B1B2D] text-white'
-                      }`}
-                    >
-                      <div className="min-w-0 pr-2">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-xs font-bold">{loc.label}</p>
-                          {loc.pincode && (
-                            <span className="text-[10px] bg-[#100A14] border border-[#593650] text-[#C4B4C9] px-1.5 py-0.2 rounded font-mono">
-                              {loc.pincode}
-                            </span>
-                          )}
-                        </div>
-                        <p className="truncate text-[10px] text-[#94849A]">{loc.tag || loc.address}</p>
-                      </div>
-                      {isSelected ? (
-                        <div className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shrink-0">
-                          <Check className="h-3 w-3" />
-                        </div>
-                      ) : (
-                        <span className="text-[10px] font-medium text-[#94849A] shrink-0">Select</span>
-                      )}
-                    </button>
-                  )
-                })
+          <div className="space-y-2">
+            <label htmlFor="manual-delivery-address" className="block text-xs font-semibold text-ink">
+              Delivery address details
+            </label>
+            <div className="relative">
+              <MapPin className="absolute left-3 top-3 h-4 w-4 text-mute" aria-hidden />
+              <textarea
+                id="manual-delivery-address"
+                rows={3}
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Apartment, street, landmark"
+                className="w-full resize-y rounded-control border border-line bg-white py-2.5 pl-10 pr-9 text-sm text-ink outline-none placeholder:text-mute focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear address details"
+                  className="absolute right-2 top-2 rounded-full p-1 text-subtext hover:bg-gray-100 hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               )}
             </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={pincodeQuery}
+              onChange={(event) => setPincodeQuery(event.target.value.replace(/\D/g, ''))}
+              placeholder="PIN code (optional)"
+              aria-label="PIN code"
+              className="w-full rounded-control border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none placeholder:text-mute focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+            />
+            <p className="text-xs leading-5 text-subtext">
+              Address search is not connected yet. These details are saved to the current device location.
+            </p>
+            <Button
+              full
+              variant="soft"
+              loading={busy}
+              disabled={!isValidCoordinate(location?.latitude, location?.longitude)}
+              onClick={saveManualAddress}
+            >
+              Save address details
+            </Button>
           </div>
         </div>
       </Modal>

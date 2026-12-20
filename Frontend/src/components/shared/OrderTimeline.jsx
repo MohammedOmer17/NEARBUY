@@ -21,21 +21,21 @@ export default function OrderTimeline({ order }) {
             <div className="flex flex-col items-center">
               <span className={`grid h-6 w-6 place-items-center rounded-full border-2 ${
                 done
-                  ? 'border-[#20C878] bg-[#20C878] text-white shadow-sm shadow-[#20C878]/30'
+                  ? 'border-[#16A34A] bg-[#16A34A] text-ink shadow-sm shadow-[#16A34A]/30'
                   : active
-                    ? 'border-[#EC55C8] bg-[#211522] shadow-sm shadow-pink-500/20'
-                    : 'border-[#593650] bg-[#170F1B]'
+                    ? 'border-[#F97316] bg-[#FFFFFF] shadow-sm shadow-brand-500/20'
+                    : 'border-[#E5E7EB] bg-[#FFFFFF]'
               }`}>
-                {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : active ? <span className="h-2 w-2 rounded-full bg-[#EC55C8]" /> : null}
+                {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : active ? <span className="h-2 w-2 rounded-full bg-[#F97316]" /> : null}
               </span>
               {i < steps.length - 1 && (
                 <span
-                  className={`my-0.5 w-0.5 flex-1 ${i < current ? 'bg-[#20C878]' : 'bg-[#593650]'}`}
+                  className={`my-0.5 w-0.5 flex-1 ${i < current ? 'bg-[#16A34A]' : 'bg-[#E5E7EB]'}`}
                   style={{ minHeight: 22 }}
                 />
               )}
             </div>
-            <p className={`pb-4 text-xs sm:text-sm ${active ? 'font-bold text-[#EC55C8]' : done ? 'font-semibold text-white' : 'text-[#94849A]'}`}>
+            <p className={`pb-4 text-xs sm:text-sm ${active ? 'font-bold text-[#F97316]' : done ? 'font-semibold text-ink' : 'text-[#6B7280]'}`}>
               {s.label}
             </p>
           </li>

@@ -15,8 +15,8 @@ export default function StackLayout() {
   const showCartBar = isBrowsePage && itemCount > 0
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white flex flex-col items-center">
-      <div className={`relative w-full max-w-md lg:max-w-4xl min-h-screen bg-[#100A14] ${showCartBar ? 'pb-24' : ''}`}>
+    <div className="min-h-screen bg-[#FFF7ED] text-ink flex flex-col items-center">
+      <div className={`relative w-full max-w-md lg:max-w-4xl min-h-screen bg-[#FFF7ED] ${showCartBar ? 'pb-24' : ''}`}>
         <Outlet />
         {showCartBar && <CartBar bottom={0} />}
       </div>

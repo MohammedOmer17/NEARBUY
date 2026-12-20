@@ -186,14 +186,14 @@ export default function CaptainProfilePage() {
   }
 
   return (
-    <div className="pb-28 text-white">
+    <div className="pb-28 text-ink">
       <PageHeader title="Profile & Settings" back={false} />
 
       <div className="mx-auto max-w-4xl space-y-4 p-4">
         {/* Messages */}
         {msg && (
           <div className="flex items-center gap-2 rounded-2xl bg-emerald-950/60 border border-emerald-800/80 p-3 text-xs text-emerald-200">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#20C878]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
             <span>{msg}</span>
           </div>
         )}
@@ -205,27 +205,27 @@ export default function CaptainProfilePage() {
         )}
 
         {/* Profile Card matching Screen 13 */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card">
           <div className="flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-tr from-[#EC55C8] to-[#B65DDA] text-2xl font-black text-white shadow-md">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-tr from-[#F97316] to-[#EA580C] text-2xl font-black text-ink shadow-md">
               {(captain?.name || 'C').slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-lg font-black text-white">{captain?.name || 'Captain Partner'}</h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-950/60 border border-[#20C878]/30 px-2 py-0.5 text-[10px] font-bold text-[#20C878]">
+                <h2 className="truncate text-lg font-black text-ink">{captain?.name || 'Captain Partner'}</h2>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-950/60 border border-[#16A34A]/30 px-2 py-0.5 text-[10px] font-bold text-[#16A34A]">
                   <ShieldCheck className="h-3 w-3" /> Verified
                 </span>
               </div>
-              <p className="truncate text-xs text-[#94849A] mt-0.5">{captain?.email || 'captain@nearbuy.local'}</p>
-              <p className="text-xs text-[#C4B4C9] mt-0.5">{captain?.phone || '+91 98765 43210'}</p>
+              <p className="truncate text-xs text-[#6B7280] mt-0.5">{captain?.email || 'captain@nearbuy.local'}</p>
+              <p className="text-xs text-[#6B7280] mt-0.5">{captain?.phone || '+91 98765 43210'}</p>
             </div>
           </div>
 
           {/* Duty status toggle button matching Screen 12 */}
-          <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#593650] bg-[#170F1B] p-3.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Power className={`h-4 w-4 ${isOnline ? 'text-[#20C878]' : 'text-[#94849A]'}`} />
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+              <Power className={`h-4 w-4 ${isOnline ? 'text-[#16A34A]' : 'text-[#6B7280]'}`} />
               <span>{isOnline ? 'I am Online' : 'I am Offline'}</span>
             </div>
             <button
@@ -233,8 +233,8 @@ export default function CaptainProfilePage() {
               onClick={handleToggleOnline}
               className={`rounded-full px-4 py-1.5 text-xs font-bold transition shadow-sm ${
                 isOnline
-                  ? 'bg-[#20C878] text-black font-black'
-                  : 'bg-[#2B1B2D] border border-[#593650] text-[#94849A]'
+                  ? 'bg-[#16A34A] text-black font-black'
+                  : 'bg-[#FFF7ED] border border-[#E5E7EB] text-[#6B7280]'
               }`}
             >
               {isOnline ? 'ONLINE' : 'OFFLINE'}
@@ -243,11 +243,11 @@ export default function CaptainProfilePage() {
         </div>
 
         {/* Service Areas (Locality Selection) matching Screen 12 "Preferred Zones" */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#EC55C8]" />
-              <h3 className="text-sm font-bold text-white">Preferred Delivery Zones</h3>
+              <MapPin className="h-4 w-4 text-[#F97316]" />
+              <h3 className="text-sm font-bold text-ink">Preferred Delivery Zones</h3>
             </div>
             {areasChanged && (
               <span className="text-[10px] font-bold text-amber-400 bg-amber-950/60 border border-amber-600/40 px-2 py-0.5 rounded-full">
@@ -255,17 +255,17 @@ export default function CaptainProfilePage() {
               </span>
             )}
           </div>
-          <p className="text-xs text-[#94849A] mb-3">
+          <p className="text-xs text-[#6B7280] mb-3">
             Choose your active localities (e.g. Mehdipatnam, Abids, Tolichowki). You will receive delivery dispatch offers for orders within your configured zones.
           </p>
 
           {/* Active Selected Areas */}
           <div className="mb-4">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#94849A] mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mb-2">
               Active Coverage Areas ({serviceAreas.length})
             </label>
             {serviceAreas.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#593650] bg-[#170F1B]/50 p-4 text-center text-xs text-[#94849A]">
+              <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF]/50 p-4 text-center text-xs text-[#6B7280]">
                 No delivery areas selected yet. Search and add localities below to start receiving order dispatches.
               </div>
             ) : (
@@ -275,17 +275,17 @@ export default function CaptainProfilePage() {
                   return (
                     <div
                       key={id}
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-pink-950/60 border border-[#EC55C8]/40 px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-50/60 border border-[#F97316]/40 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm"
                     >
-                      <MapPin className="h-3 w-3 text-[#EC55C8] shrink-0" />
+                      <MapPin className="h-3 w-3 text-[#F97316] shrink-0" />
                       <span>{sa.name}</span>
                       {sa.zone && (
-                        <span className="text-[10px] text-[#C4B4C9] font-normal">({sa.zone})</span>
+                        <span className="text-[10px] text-[#6B7280] font-normal">({sa.zone})</span>
                       )}
                       <button
                         type="button"
                         onClick={() => handleRemoveServiceArea(id)}
-                        className="ml-1 rounded-full p-0.5 text-[#EC55C8] hover:bg-[#EC55C8]/20 transition-colors"
+                        className="ml-1 rounded-full p-0.5 text-[#F97316] hover:bg-[#F97316]/20 transition-colors"
                         title="Remove area"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -299,17 +299,17 @@ export default function CaptainProfilePage() {
 
           {/* Add Locality Search & Quick Chips */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#94849A]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
               Add Verified Localities
             </label>
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-[#94849A]" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-[#6B7280]" />
               <input
                 type="text"
                 value={localitySearch}
                 onChange={(e) => setLocalitySearch(e.target.value)}
                 placeholder="Search localities (e.g. Mehdipatnam, Abids, Tolichowki)..."
-                className="w-full rounded-2xl border border-[#593650] bg-[#170F1B] pl-9 pr-3 py-2.5 text-xs font-medium text-white placeholder-[#94849A] focus:border-[#EC55C8] focus:bg-[#211522] focus:outline-none transition-colors"
+                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] pl-9 pr-3 py-2.5 text-xs font-medium text-ink placeholder-[#6B7280] focus:border-[#F97316] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
               />
             </div>
 
@@ -333,9 +333,9 @@ export default function CaptainProfilePage() {
                     key={loc.id}
                     type="button"
                     onClick={() => handleAddServiceArea(loc)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#170F1B] hover:bg-[#2B1B2D] px-2.5 py-1 text-xs font-medium text-[#C4B4C9] hover:text-white border border-[#593650] transition-colors"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#FFFFFF] hover:bg-[#FFF7ED] px-2.5 py-1 text-xs font-medium text-[#6B7280] hover:text-ink border border-[#E5E7EB] transition-colors"
                   >
-                    <Plus className="h-3 w-3 text-[#EC55C8]" />
+                    <Plus className="h-3 w-3 text-[#F97316]" />
                     <span>{loc.name}</span>
                   </button>
                 ))}
@@ -343,7 +343,7 @@ export default function CaptainProfilePage() {
           </div>
 
           {/* Save Button */}
-          <div className="mt-4 pt-3 border-t border-[#593650]/50 flex justify-end">
+          <div className="mt-4 pt-3 border-t border-[#E5E7EB]/50 flex justify-end">
             <Button
               type="button"
               variant="primary"
@@ -357,11 +357,11 @@ export default function CaptainProfilePage() {
         </div>
 
         {/* Vehicle Details Card */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Bike className="h-4 w-4 text-[#EC55C8]" />
-              <h3 className="text-sm font-bold text-white">Vehicle Details</h3>
+              <Bike className="h-4 w-4 text-[#F97316]" />
+              <h3 className="text-sm font-bold text-ink">Vehicle Details</h3>
             </div>
             {!isEditingVehicle && (
               <button
@@ -372,7 +372,7 @@ export default function CaptainProfilePage() {
                   setVehicleNumber(captain?.vehicle?.number || '')
                   setIsEditingVehicle(true)
                 }}
-                className="text-xs font-bold text-[#EC55C8] hover:text-[#F58AD8]"
+                className="text-xs font-bold text-[#F97316] hover:text-[#FB923C]"
               >
                 Edit
               </button>
@@ -382,11 +382,11 @@ export default function CaptainProfilePage() {
           {isEditingVehicle ? (
             <form onSubmit={handleSaveVehicle} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">Vehicle Type</label>
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">Vehicle Type</label>
                 <select
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value)}
-                  className="w-full rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-semibold text-white focus:border-[#EC55C8] focus:outline-none"
+                  className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-semibold text-ink focus:border-[#F97316] focus:outline-none"
                 >
                   <option value="bike">Motorcycle (Bike)</option>
                   <option value="scooter">Scooter / Scooty</option>
@@ -433,21 +433,21 @@ export default function CaptainProfilePage() {
             </form>
           ) : (
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between rounded-xl border border-[#593650] bg-[#170F1B] p-3">
-                <span className="text-[#94849A]">Type</span>
-                <span className="font-bold capitalize text-white">
+              <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3">
+                <span className="text-[#6B7280]">Type</span>
+                <span className="font-bold capitalize text-ink">
                   {captain?.vehicle?.type || 'Motorcycle (Bike)'}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#593650] bg-[#170F1B] p-3">
-                <span className="text-[#94849A]">Model</span>
-                <span className="font-bold text-white">
+              <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3">
+                <span className="text-[#6B7280]">Model</span>
+                <span className="font-bold text-ink">
                   {captain?.vehicle?.model || 'Hero Splendor'}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#593650] bg-[#170F1B] p-3">
-                <span className="text-[#94849A]">Plate Number</span>
-                <span className="font-bold font-mono text-[#EC55C8]">
+              <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3">
+                <span className="text-[#6B7280]">Plate Number</span>
+                <span className="font-bold font-mono text-[#F97316]">
                   {captain?.vehicle?.number || 'TS 09 XX 1234'}
                 </span>
               </div>
@@ -456,17 +456,17 @@ export default function CaptainProfilePage() {
         </div>
 
         {/* Change Password */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-[#EC55C8]" />
-              <h3 className="text-sm font-bold text-white">Security & Password</h3>
+              <Lock className="h-4 w-4 text-[#F97316]" />
+              <h3 className="text-sm font-bold text-ink">Security & Password</h3>
             </div>
             {!showPasswordChange && (
               <button
                 type="button"
                 onClick={() => setShowPasswordChange(true)}
-                className="text-xs font-bold text-[#EC55C8] hover:text-[#F58AD8]"
+                className="text-xs font-bold text-[#F97316] hover:text-[#FB923C]"
               >
                 Change
               </button>
@@ -516,30 +516,30 @@ export default function CaptainProfilePage() {
               </div>
             </form>
           ) : (
-            <p className="text-xs text-[#94849A]">
+            <p className="text-xs text-[#6B7280]">
               Keep your partner account secure. Update your password regularly.
             </p>
           )}
         </div>
 
         {/* Role Switcher */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card">
-          <h3 className="text-sm font-bold text-white mb-2">Switch NearBuy Mode</h3>
-          <p className="text-xs text-[#94849A] mb-3">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card">
+          <h3 className="text-sm font-bold text-ink mb-2">Switch NearBuy Mode</h3>
+          <p className="text-xs text-[#6B7280] mb-3">
             Access customer shopping or merchant store partner dashboards.
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Link
               to={ROUTES.home}
-              className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white hover:bg-[#2B1B2D] transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink hover:bg-[#FFF7ED] transition-colors"
             >
-              <ArrowRightLeft className="h-3.5 w-3.5 text-[#EC55C8]" /> Customer App
+              <ArrowRightLeft className="h-3.5 w-3.5 text-[#F97316]" /> Customer App
             </Link>
             <Link
               to={ROUTES.ownerLogin}
-              className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white hover:bg-[#2B1B2D] transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink hover:bg-[#FFF7ED] transition-colors"
             >
-              <ArrowRightLeft className="h-3.5 w-3.5 text-[#EC55C8]" /> Shop Owner App
+              <ArrowRightLeft className="h-3.5 w-3.5 text-[#F97316]" /> Shop Owner App
             </Link>
           </div>
         </div>

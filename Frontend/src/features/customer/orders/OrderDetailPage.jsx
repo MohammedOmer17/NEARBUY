@@ -58,12 +58,12 @@ function UpiPanel({ order, onMarkPaid, marking }) {
   const marked = order?.paymentStatus === 'customer_marked_paid'
 
   return (
-    <section className="rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650]">
-      <h2 className="font-bold text-sm text-white">Pay {formatCurrency(order?.totalAmount || 0)} to the shop</h2>
+    <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB]">
+      <h2 className="font-bold text-sm text-ink">Pay {formatCurrency(order?.totalAmount || 0)} to the shop</h2>
       {info.loading ? (
         <Skeleton className="mt-3 h-44 rounded-2xl" />
       ) : info.error ? (
-        <p role="alert" className="mt-3 rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 text-xs text-[#F5A623]">
+        <p role="alert" className="mt-3 rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 text-xs text-[#D97706]">
           {getErrorMessage(info.error, 'Store payment details are not available.')}
         </p>
       ) : (
@@ -72,17 +72,17 @@ function UpiPanel({ order, onMarkPaid, marking }) {
             <img
               src={qrSrc(info.data.qrCode)}
               alt="Shop UPI QR code"
-              className="h-44 w-44 rounded-2xl border border-[#593650] bg-white object-contain p-2"
+              className="h-44 w-44 rounded-2xl border border-[#E5E7EB] bg-white object-contain p-2"
               onError={(e) => { e.currentTarget.style.display = 'none' }}
             />
           ) : (
-            <p className="text-xs text-[#94849A] py-2">The shop has not uploaded a QR code image.</p>
+            <p className="text-xs text-[#6B7280] py-2">The shop has not uploaded a QR code image.</p>
           )}
 
           {info.data?.upiId && (
             <button
               onClick={copy}
-              className="mt-3 flex items-center gap-1.5 rounded-full bg-[#2B1B2D] border border-[#593650] px-4 py-1.5 text-xs font-bold text-[#F58AD8] active:scale-95 transition"
+              className="mt-3 flex items-center gap-1.5 rounded-full bg-[#FFF7ED] border border-[#E5E7EB] px-4 py-1.5 text-xs font-bold text-[#FB923C] active:scale-95 transition"
             >
               <Copy className="h-3.5 w-3.5" /> UPI ID: {info.data.upiId}
             </button>
@@ -91,7 +91,7 @@ function UpiPanel({ order, onMarkPaid, marking }) {
           {upiLink && !marked && (
             <a
               href={upiLink}
-              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#EC55C8] hover:underline"
+              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316] hover:underline"
             >
               <Smartphone className="h-3.5 w-3.5" /> Open installed UPI app
             </a>
@@ -100,12 +100,12 @@ function UpiPanel({ order, onMarkPaid, marking }) {
       )}
 
       {marked ? (
-        <p className="mt-4 rounded-xl bg-amber-500/15 border border-amber-500/30 p-2.5 text-center text-xs font-semibold text-[#F5A623]">
+        <p className="mt-4 rounded-xl bg-amber-500/15 border border-amber-500/30 p-2.5 text-center text-xs font-semibold text-[#D97706]">
           Marked as Paid. Awaiting shop owner confirmation.
         </p>
       ) : (
         <>
-          <p className="mt-3 text-[11px] text-[#94849A] text-center">
+          <p className="mt-3 text-[11px] text-[#6B7280] text-center">
             After sending payment, tap the button below. The shopkeeper confirms upon receipt.
           </p>
           <Button
@@ -132,9 +132,6 @@ export default function OrderDetailPage() {
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [trackingOpen, setTrackingOpen] = useState(false)
-  const [rating, setRating] = useState(5)
-  const [feedback, setFeedback] = useState('')
-  const [reviewSubmitted, setReviewSubmitted] = useState(false)
 
   const { data: order, loading, error, reload } = useAsync(() => orderApi.get(orderId), [orderId])
 
@@ -166,7 +163,7 @@ export default function OrderDetailPage() {
 
   if (loading && !order) {
     return (
-      <div className="min-h-screen bg-[#100A14] text-white">
+      <div className="min-h-screen bg-[#FFF7ED] text-ink">
         <PageHeader title="Order Details" fallback={ROUTES.orders} />
         <div className="space-y-3 p-4">
           <Skeleton className="h-36 rounded-2xl" />
@@ -178,7 +175,7 @@ export default function OrderDetailPage() {
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-[#100A14] text-white">
+      <div className="min-h-screen bg-[#FFF7ED] text-ink">
         <PageHeader title="Order Details" fallback={ROUTES.orders} />
         <ErrorState error={error} onRetry={reload} title="Could not load order" />
       </div>
@@ -229,29 +226,29 @@ export default function OrderDetailPage() {
   const isCompleted = order.status === 'completed'
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-16">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-16">
       <PageHeader title="Order Details" fallback={ROUTES.orders} />
 
       <div className="space-y-4 px-4 pt-3">
         {state?.justPlaced && (
-          <div className="flex items-center gap-3 rounded-2xl bg-[#EC55C8]/15 border border-[#EC55C8]/30 p-3.5 text-[#F58AD8]">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-[#EC55C8]" />
+          <div className="flex items-center gap-3 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/30 p-3.5 text-[#FB923C]">
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-[#F97316]" />
             <div>
-              <p className="text-xs font-bold text-white">Order Placed Successfully</p>
-              <p className="text-[11px] text-[#94849A]">{order.shopName} will accept and prepare your order.</p>
+              <p className="text-xs font-bold text-ink">Order Placed Successfully</p>
+              <p className="text-[11px] text-[#6B7280]">{order.shopName} will accept and prepare your order.</p>
             </div>
           </div>
         )}
 
         {/* Order Header & Status Card */}
-        <section className="rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650] space-y-3">
-          <div className="flex items-start justify-between gap-2 border-b border-[#593650] pb-3">
+        <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB] space-y-3">
+          <div className="flex items-start justify-between gap-2 border-b border-[#E5E7EB] pb-3">
             <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold text-white">{order?.shopName || 'Shop'}</h1>
-              <p className="text-[11px] font-semibold text-[#EC55C8]">
+              <h1 className="truncate text-base font-extrabold text-ink">{order?.shopName || 'Shop'}</h1>
+              <p className="text-[11px] font-semibold text-[#F97316]">
                 Order ID: #{String(order?.id || order?._id || '').slice(-8).toUpperCase()}
               </p>
-              <p className="text-[10px] text-[#94849A]">{formatDateTime(order?.createdAt)}</p>
+              <p className="text-[10px] text-[#6B7280]">{formatDateTime(order?.createdAt)}</p>
             </div>
             <OrderStatusBadge status={order?.status} />
           </div>
@@ -267,7 +264,7 @@ export default function OrderDetailPage() {
               <Button
                 full
                 onClick={() => setTrackingOpen(true)}
-                className="text-xs flex items-center justify-center gap-2 shadow-md shadow-pink-500/25"
+                className="text-xs flex items-center justify-center gap-2 shadow-md shadow-brand-500/25"
               >
                 <Bike className="h-4 w-4" /> Live Delivery Tracking
               </Button>
@@ -281,46 +278,48 @@ export default function OrderDetailPage() {
         )}
 
         {/* Fulfillment Card */}
-        <section className="rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650] space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#94849A] flex items-center gap-1.5">
-            {isPickup ? <Store className="h-4 w-4 text-[#F58AD8]" /> : <Bike className="h-4 w-4 text-[#EC55C8]" />}
+        <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB] space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] flex items-center gap-1.5">
+            {isPickup ? <Store className="h-4 w-4 text-[#FB923C]" /> : <Bike className="h-4 w-4 text-[#F97316]" />}
             {isPickup ? 'Pickup Information' : 'Delivery Address'}
           </h2>
 
           {isPickup ? (
             <div>
-              <p className="text-xs font-bold text-white">{order?.shopName || 'Shop'}</p>
-              <p className="text-xs text-[#94849A] mt-0.5">{order?.shopAddress || 'Collect from store counter'}</p>
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(order?.shopAddress || 'store')}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#EC55C8] hover:underline"
-              >
-                <Navigation className="h-3.5 w-3.5" /> Directions in Maps
-              </a>
+              <p className="text-xs font-bold text-ink">{order?.shopName || 'Shop'}</p>
+              <p className="text-xs text-[#6B7280] mt-0.5">{order?.shopAddress || 'Collect from store counter'}</p>
+              {order?.shopAddress && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.shopAddress)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"
+                >
+                  <Navigation className="h-3.5 w-3.5" /> Directions in Maps
+                </a>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-white font-semibold">{order?.deliveryAddress || 'Address on file'}</p>
+              <p className="text-xs font-semibold text-ink">{order?.deliveryAddress || 'Delivery address unavailable'}</p>
 
               {/* Assigned Partner details */}
               {order?.captainName && (
-                <div className="rounded-xl border border-[#593650] bg-[#170F1B] p-2.5 flex items-center justify-between mt-2">
+                <div className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-2.5 flex items-center justify-between mt-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-[#2B1B2D] border border-[#593650] grid place-items-center text-[#EC55C8] font-bold shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-[#FFF7ED] border border-[#E5E7EB] grid place-items-center text-[#F97316] font-bold shrink-0">
                       <Bike className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold text-[#94849A]">Assigned Partner</p>
-                      <p className="text-xs font-bold text-white">{order.captainName}</p>
-                      <p className="text-[10px] text-[#94849A]">{order.captainVehicle || 'Verified NearBuy Partner'}</p>
+                      <p className="text-[10px] font-semibold text-[#6B7280]">Assigned Partner</p>
+                      <p className="text-xs font-bold text-ink">{order.captainName}</p>
+                      {order.captainVehicle && <p className="text-[10px] text-[#6B7280]">{order.captainVehicle}</p>}
                     </div>
                   </div>
                   {order.captainPhone && (
                     <a
                       href={`tel:${order.captainPhone}`}
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#20C878]/20 text-[#20C878] border border-[#20C878]/30 active:scale-95 transition shrink-0"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#16A34A]/20 text-[#16A34A] border border-[#16A34A]/30 active:scale-95 transition shrink-0"
                       aria-label="Call partner"
                     >
                       <Smartphone className="h-3.5 w-3.5" />
@@ -333,15 +332,15 @@ export default function OrderDetailPage() {
         </section>
 
         {/* Order Items Breakdown */}
-        <section className="rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650] space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#94849A] border-b border-[#593650] pb-2">
+        <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB] space-y-2.5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-2">
             Items ({order?.items?.length || 0})
           </h2>
 
           <ul className="space-y-2 text-xs">
             {(order?.items || []).map((i, idx) => (
-              <li key={i?.productId || idx} className="flex items-center gap-3 text-white">
-                <div className="h-10 w-10 shrink-0 rounded-lg bg-[#170F1B] border border-[#593650] p-0.5 flex items-center justify-center">
+              <li key={i?.productId || idx} className="flex items-center gap-3 text-ink">
+                <div className="h-10 w-10 shrink-0 rounded-lg bg-[#FFFFFF] border border-[#E5E7EB] p-0.5 flex items-center justify-center">
                   <ProductImage src={i?.image} alt={i?.name || ''} category={i?.category || ''}
                     className="h-full w-full object-contain" />
                 </div>
@@ -351,14 +350,14 @@ export default function OrderDetailPage() {
             ))}
           </ul>
 
-          <div className="border-t border-[#593650] pt-2 flex justify-between text-xs text-[#94849A]">
+          <div className="border-t border-[#E5E7EB] pt-2 flex justify-between text-xs text-[#6B7280]">
             <span>Items total</span>
-            <span className="font-semibold text-white">{formatCurrency(order?.itemsTotal || order?.totalAmount || 0)}</span>
+            <span className="font-semibold text-ink">{formatCurrency(order?.itemsTotal || order?.totalAmount || 0)}</span>
           </div>
 
-          <div className="flex justify-between border-t border-[#593650] pt-2 text-sm font-black text-white">
-            <span>Total paid</span>
-            <span className="text-[#EC55C8]">{formatCurrency(order?.totalAmount || 0)}</span>
+          <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-sm font-black text-ink">
+            <span>Total amount</span>
+            <span className="text-[#F97316]">{formatCurrency(order?.totalAmount || 0)}</span>
           </div>
         </section>
 

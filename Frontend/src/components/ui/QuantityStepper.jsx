@@ -17,11 +17,11 @@ export default function QuantityStepper({
           disabled={disabled || value <= min}
           onClick={() => onChange(value - 1)}
           aria-label="Decrease quantity"
-          className="grid h-7 w-7 place-items-center rounded-lg bg-[#2B1B2D] text-[#EC55C8] border border-[#593650] hover:bg-[#38233b] active:scale-95 transition disabled:opacity-30"
+          className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-brand-600 transition hover:bg-brand-50 active:scale-95 disabled:opacity-30"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
-        <span className="min-w-5 text-center text-xs font-bold text-white tabular-nums" aria-live="polite">
+        <span className="min-w-5 text-center text-xs font-bold text-ink tabular-nums" aria-live="polite">
           {value}
         </span>
         <button
@@ -29,7 +29,7 @@ export default function QuantityStepper({
           disabled={disabled || value >= max}
           onClick={() => onChange(value + 1)}
           aria-label="Increase quantity"
-          className="grid h-7 w-7 place-items-center rounded-lg bg-[#2B1B2D] text-[#EC55C8] border border-[#593650] hover:bg-[#38233b] active:scale-95 transition disabled:opacity-30"
+          className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-brand-600 transition hover:bg-brand-50 active:scale-95 disabled:opacity-30"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -40,7 +40,7 @@ export default function QuantityStepper({
   const h = large ? 'h-12' : 'h-10'
   const w = large ? 'w-10' : 'w-9'
   return (
-    <div className={`inline-flex ${h} items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-md shadow-pink-500/20`} role="group" aria-label="Quantity">
+    <div className={`inline-flex ${h} items-center rounded-full bg-brand-gradient text-ink shadow-float`} role="group" aria-label="Quantity">
       <button
         type="button"
         disabled={disabled}

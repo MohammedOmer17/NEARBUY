@@ -30,17 +30,17 @@ export default function CaptainLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#100A14] text-white">
+    <div className="flex min-h-screen flex-col bg-[#FFF7ED] text-ink">
       {/* Brand Header */}
-      <div className="bg-gradient-to-br from-[#170F1B] via-[#211522] to-[#100A14] border-b border-[#593650] px-6 pt-12 pb-10 text-white">
+      <div className="bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#FFF7ED] border-b border-[#E5E7EB] px-6 pt-12 pb-10 text-ink">
         <div className="mx-auto max-w-sm text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#EC55C8]/15 border border-[#EC55C8]/30 px-3 py-1 text-xs font-semibold text-[#F58AD8] backdrop-blur">
-            <Bike className="h-4 w-4 text-[#EC55C8]" /> NearBuy Captain Partner
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#F97316]/15 border border-[#F97316]/30 px-3 py-1 text-xs font-semibold text-[#FB923C] backdrop-blur">
+            <Bike className="h-4 w-4 text-[#F97316]" /> NearBuy Captain Partner
           </div>
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-white">
+          <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
             Delivering local, together.
           </h1>
-          <p className="mt-2 text-xs text-[#C4B4C9]">
+          <p className="mt-2 text-xs text-[#6B7280]">
             Be a delivery partner and earn on your own schedule.
           </p>
         </div>
@@ -48,9 +48,9 @@ export default function CaptainLoginPage() {
 
       {/* Login Card */}
       <div className="flex-1 px-4 py-8">
-        <div className="mx-auto max-w-sm rounded-3xl border border-[#593650] bg-[#211522] p-6 shadow-card">
-          <h2 className="text-xl font-black text-white mb-1">Captain Login</h2>
-          <p className="text-xs text-[#94849A] mb-5">Enter your details to continue.</p>
+        <div className="mx-auto max-w-sm rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-card">
+          <h2 className="text-xl font-black text-ink mb-1">Captain Login</h2>
+          <p className="text-xs text-[#6B7280] mb-5">Enter your details to continue.</p>
 
           {error && (
             <div className="mb-4 rounded-2xl bg-rose-950/60 border border-rose-800/80 p-3 text-xs text-rose-200">
@@ -66,7 +66,7 @@ export default function CaptainLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              leftIcon={<Mail className="h-4 w-4 text-[#94849A]" />}
+              leftIcon={<Mail className="h-4 w-4 text-[#6B7280]" />}
             />
 
             <Input
@@ -76,11 +76,11 @@ export default function CaptainLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              leftIcon={<Lock className="h-4 w-4 text-[#94849A]" />}
+              leftIcon={<Lock className="h-4 w-4 text-[#6B7280]" />}
             />
 
             <div className="flex justify-end">
-              <span className="text-xs text-[#EC55C8] hover:text-[#F58AD8] cursor-pointer">
+              <span className="text-xs text-[#F97316] hover:text-[#FB923C] cursor-pointer">
                 Forgot password?
               </span>
             </div>
@@ -90,7 +90,7 @@ export default function CaptainLoginPage() {
               variant="primary"
               full
               disabled={loading}
-              className="mt-2 bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] py-3.5 font-bold shadow-md"
+              className="mt-2 bg-gradient-to-r from-[#F97316] to-[#EA580C] py-3.5 font-bold shadow-md"
             >
               {loading ? 'Signing in…' : 'Login'}
               <ArrowRight className="h-4 w-4" />
@@ -98,31 +98,31 @@ export default function CaptainLoginPage() {
           </form>
 
           {/* Quick Registration Link */}
-          <div className="mt-6 text-center text-xs text-[#94849A]">
+          <div className="mt-6 text-center text-xs text-[#6B7280]">
             New to NearBuy?{' '}
             <Link
               to={ROUTES.captainRegister}
-              className="font-bold text-[#EC55C8] hover:text-[#F58AD8] underline"
+              className="font-bold text-[#F97316] hover:text-[#FB923C] underline"
             >
               Create account
             </Link>
           </div>
 
           {/* Role Switching */}
-          <div className="mt-6 border-t border-[#593650]/60 pt-4 space-y-2">
+          <div className="mt-6 border-t border-[#E5E7EB]/60 pt-4 space-y-2">
             <Link
               to={ROUTES.login}
-              className="flex items-center justify-between rounded-2xl border border-[#593650] bg-[#170F1B] px-3.5 py-2.5 text-xs font-semibold text-[#C4B4C9] hover:text-white hover:bg-[#2B1B2D] transition-colors"
+              className="flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#6B7280] hover:text-ink hover:bg-[#FFF7ED] transition-colors"
             >
               <span>Continue as Customer</span>
-              <span className="text-[#EC55C8]">&gt;</span>
+              <span className="text-[#F97316]">&gt;</span>
             </Link>
             <Link
               to={ROUTES.ownerLogin}
-              className="flex items-center justify-between rounded-2xl border border-[#593650] bg-[#170F1B] px-3.5 py-2.5 text-xs font-semibold text-[#C4B4C9] hover:text-white hover:bg-[#2B1B2D] transition-colors"
+              className="flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#6B7280] hover:text-ink hover:bg-[#FFF7ED] transition-colors"
             >
               <span>Continue as Shop Owner</span>
-              <span className="text-[#EC55C8]">&gt;</span>
+              <span className="text-[#F97316]">&gt;</span>
             </Link>
           </div>
         </div>

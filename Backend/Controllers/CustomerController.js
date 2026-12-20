@@ -3,11 +3,35 @@ const CustomerService = require('../services/CustomerService');
 const { validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const blackListTokenModel = require('../models/blackListTokenModel');
+const { normalizeIndianPincode } = require('../utils/pincode');
 
-const validateLocationPayload = (latitude, longitude) => {
+const validateLocationPayload = (latitude, longitude, pincode) => {
+    const hasLatitude = latitude !== undefined && latitude !== null && latitude !== '';
+    const hasLongitude = longitude !== undefined && longitude !== null && longitude !== '';
+    const hasPincode = pincode !== undefined && pincode !== null && pincode !== '';
+    const normalizedPincode = normalizeIndianPincode(pincode);
+
+    if (hasPincode && !normalizedPincode) {
+        return { valid: false, message: 'PIN code must be a valid six-digit Indian PIN code' };
+    }
+
+    if (!hasLatitude && !hasLongitude) {
+        if (!normalizedPincode) {
+            return { valid: false, message: 'Provide coordinates or a valid PIN code' };
+        }
+
+        return {
+            valid: true,
+            location: { latitude: null, longitude: null, pincode: normalizedPincode },
+        };
+    }
+
+    if (!hasLatitude || !hasLongitude) {
+        return { valid: false, message: 'Latitude and longitude must be provided together' };
+    }
+
     const lat = Number(latitude);
     const lng = Number(longitude);
-
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
         return { valid: false, message: 'Latitude and longitude must be valid numbers' };
     }
@@ -25,6 +49,7 @@ const validateLocationPayload = (latitude, longitude) => {
         location: {
             latitude: lat,
             longitude: lng,
+            pincode: normalizedPincode,
         },
     };
 };
@@ -143,6 +168,7 @@ module.exports.getCustomerLocation = async (req, res) => {
         return res.status(200).json({
             success: true,
             location: customer.location || null,
+            pincode: customer.location?.pincode || null,
             address: customer.address || null,
             locationUpdatedAt: customer.locationUpdatedAt || null,
         });
@@ -153,8 +179,8 @@ module.exports.getCustomerLocation = async (req, res) => {
 };
 
 module.exports.updateCustomerLocation = async (req, res) => {
-    const { latitude, longitude, address } = req.body;
-    const validation = validateLocationPayload(latitude, longitude);
+    const { latitude, longitude, address, pincode } = req.body;
+    const validation = validateLocationPayload(latitude, longitude, pincode);
 
     if (!validation.valid) {
         return res.status(400).json({ success: false, message: validation.message });
@@ -178,6 +204,7 @@ module.exports.updateCustomerLocation = async (req, res) => {
             success: true,
             message: 'Customer location updated successfully',
             location: customer.location,
+            pincode: customer.location?.pincode || null,
             address: customer.address,
             locationUpdatedAt: customer.locationUpdatedAt,
         });
@@ -186,3 +213,5 @@ module.exports.updateCustomerLocation = async (req, res) => {
         return res.status(500).json({ success: false, message: 'Unable to update customer location' });
     }
 };
+
+module.exports.validateLocationPayload = validateLocationPayload;

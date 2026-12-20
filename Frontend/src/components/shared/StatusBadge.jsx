@@ -1,10 +1,10 @@
 import { STATUS_LABEL, PAYMENT_STATUS_LABEL } from '../../utils/orderMeta'
 
 const TONES = {
-  ok: 'bg-[#20C878]/15 text-[#20C878] border border-[#20C878]/30',
-  warn: 'bg-[#F5A623]/15 text-[#F5A623] border border-[#F5A623]/30',
-  danger: 'bg-[#F05A79]/15 text-[#F05A79] border border-[#F05A79]/30',
-  brand: 'bg-[#EC55C8]/15 text-[#F58AD8] border border-[#EC55C8]/30',
+  ok: 'border border-ok/20 bg-ok-50 text-ok',
+  warn: 'border border-warn/20 bg-warn-50 text-warn',
+  danger: 'border border-danger/20 bg-danger-50 text-danger',
+  brand: 'border border-brand-100 bg-brand-50 text-brand-700',
 }
 
 export function OrderStatusBadge({ status }) {

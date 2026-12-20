@@ -223,7 +223,14 @@ const invalidateShopCache = (shopId) => {
   }
 };
 
-const getShopProducts = async (req, res) => {
+const sanitizeCustomerProduct = (product) => {
+  const customerProduct = product.toObject ? product.toObject() : { ...product };
+  delete customerProduct.quantity;
+  delete customerProduct.lowStockThreshold;
+  return customerProduct;
+};
+
+const getShopProductsResponse = async (req, res, includeInventory) => {
   const { shopId } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(shopId)) {
@@ -234,7 +241,7 @@ const getShopProducts = async (req, res) => {
 
   // Serve from in-memory cache for default full-shop queries to deliver sub-millisecond responses
   const isDefaultQuery = !category && !search && availability === undefined && !countOnly && !page && !limit;
-  if (isDefaultQuery) {
+  if (isDefaultQuery && !includeInventory) {
     const cached = shopProductsCache.get(String(shopId));
     if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
       return res.status(200).json(cached.data);
@@ -275,6 +282,11 @@ const getShopProducts = async (req, res) => {
     }
 
     const rawProducts = await queryBuilder;
+    if (!includeInventory) {
+      rawProducts.forEach((product, index) => {
+        rawProducts[index] = sanitizeCustomerProduct(product);
+      });
+    }
 
     // Strict deduplication safeguard: ensure no shop ever returns duplicate cards for the same product
     const uniqueProducts = [];
@@ -292,7 +304,7 @@ const getShopProducts = async (req, res) => {
 
     const responsePayload = { products: uniqueProducts, totalCount: uniqueProducts.length };
 
-    if (isDefaultQuery) {
+    if (isDefaultQuery && !includeInventory) {
       shopProductsCache.set(String(shopId), {
         data: responsePayload,
         timestamp: Date.now(),
@@ -303,6 +315,27 @@ const getShopProducts = async (req, res) => {
   } catch (error) {
     console.error("Fetch shop products failed:", error);
     return res.status(500).json({ message: "Unable to retrieve products" });
+  }
+};
+
+const getShopProducts = async (req, res) => getShopProductsResponse(req, res, false);
+
+const getOwnerShopProducts = async (req, res) => {
+  const { shopId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(shopId)) {
+    return res.status(400).json({ message: "Invalid shop ID" });
+  }
+
+  try {
+    const shop = await Shop.findOne({ _id: shopId, owner: req.user._id }).select("_id");
+    if (!shop) {
+      return res.status(404).json({ message: "Shop not found for this owner" });
+    }
+
+    return getShopProductsResponse(req, res, true);
+  } catch (error) {
+    console.error("Fetch owner shop products failed:", error);
+    return res.status(500).json({ message: "Unable to retrieve shop products" });
   }
 };
 
@@ -322,7 +355,7 @@ const getProductById = async (req, res) => {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    return res.status(200).json({ product });
+    return res.status(200).json({ product: sanitizeCustomerProduct(product) });
   } catch (error) {
     console.error("Fetch product by ID failed:", error);
     return res.status(500).json({ message: "Unable to retrieve product" });
@@ -702,8 +735,10 @@ const updateProductStock = async (req, res) => {
 module.exports = {
   createProduct,
   getShopProducts,
+  getOwnerShopProducts,
   getProductById,
   getProductOffers,
+  sanitizeCustomerProduct,
   updateProduct,
   deleteProduct,
   updateProductStock,

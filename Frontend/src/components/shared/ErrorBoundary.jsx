@@ -34,14 +34,14 @@ export default class ErrorBoundary extends Component {
         'An unexpected error occurred while displaying this section. Please try reloading.'
 
       return (
-        <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center text-white">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#F05A79]/15 border border-[#F05A79]/30 text-[#F05A79] shadow-sm">
+        <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center text-ink">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/30 text-[#DC2626] shadow-sm">
             <AlertTriangle className="h-7 w-7" />
           </div>
-          <h2 className="text-lg font-bold text-white">
+          <h2 className="text-lg font-bold text-ink">
             {this.props.title || 'Something went wrong'}
           </h2>
-          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#94849A]">
+          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#6B7280]">
             {errorMessage}
           </p>
 
@@ -63,7 +63,7 @@ export default class ErrorBoundary extends Component {
               }}
               className="gap-1.5 font-semibold text-xs"
             >
-              <Home className="h-3.5 w-3.5 text-[#94849A]" />
+              <Home className="h-3.5 w-3.5 text-[#6B7280]" />
               Home
             </Button>
           </div>

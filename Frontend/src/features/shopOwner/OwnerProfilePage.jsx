@@ -85,25 +85,25 @@ export default function OwnerProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-12">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-12">
       <PageHeader title="Store & Owner Profile" back={false} />
 
       <div className="space-y-4 p-4">
         {/* Profile Card */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card text-white">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card text-ink">
           <div className="flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-tr from-[#EC55C8] to-[#B65DDA] text-2xl font-black text-white shadow-md shadow-pink-500/25">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-tr from-[#F97316] to-[#EA580C] text-2xl font-black text-ink shadow-md shadow-brand-500/25">
               {(owner?.name || profile?.shopOwner?.name || 'S').slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-lg font-extrabold text-white">
+              <h2 className="truncate text-lg font-extrabold text-ink">
                 {owner?.name || profile?.shopOwner?.name || 'Shop Owner'}
               </h2>
-              <p className="truncate text-xs text-[#94849A]">
+              <p className="truncate text-xs text-[#6B7280]">
                 {owner?.email || profile?.shopOwner?.email || 'No email registered'}
               </p>
-              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#20C878]/15 border border-[#20C878]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#20C878]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#20C878]" />
+              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/15 border border-[#16A34A]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#16A34A]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                 Verified Merchant
               </div>
             </div>
@@ -111,53 +111,53 @@ export default function OwnerProfilePage() {
         </div>
 
         {/* Shop Overview */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card text-white">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card text-ink">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-white">Store Information</h3>
-            <span className="rounded-full bg-[#2B1B2D] border border-[#593650] px-2.5 py-0.5 text-[10px] font-bold text-[#F58AD8]">
+            <h3 className="text-sm font-bold text-ink">Store Information</h3>
+            <span className="rounded-full bg-[#FFF7ED] border border-[#E5E7EB] px-2.5 py-0.5 text-[10px] font-bold text-[#FB923C]">
               Active Store
             </span>
           </div>
 
-          <div className="space-y-3 text-xs text-[#94849A]">
-            <div className="flex items-start gap-3 rounded-2xl bg-[#170F1B] border border-[#593650] p-3">
-              <Store className="h-4 w-4 shrink-0 text-[#EC55C8] mt-0.5" />
+          <div className="space-y-3 text-xs text-[#6B7280]">
+            <div className="flex items-start gap-3 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-3">
+              <Store className="h-4 w-4 shrink-0 text-[#F97316] mt-0.5" />
               <div>
-                <p className="font-bold text-white text-sm">{shop?.shopName || 'NearBuy Partner Shop'}</p>
-                <p className="text-[11px] text-[#94849A]">{shop?.category || 'General Store'}</p>
+                <p className="font-bold text-ink text-sm">{shop?.shopName || 'NearBuy Partner Shop'}</p>
+                <p className="text-[11px] text-[#6B7280]">{shop?.category || 'General Store'}</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-2xl bg-[#170F1B] border border-[#593650] p-3">
-              <MapPin className="h-4 w-4 shrink-0 text-[#EC55C8] mt-0.5" />
+            <div className="flex items-start gap-3 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-3">
+              <MapPin className="h-4 w-4 shrink-0 text-[#F97316] mt-0.5" />
               <div>
-                <p className="font-semibold text-white">Address</p>
-                <p className="text-[11px] text-[#94849A]">{shop?.address || 'Address not configured'}</p>
+                <p className="font-semibold text-ink">Address</p>
+                <p className="text-[11px] text-[#6B7280]">{shop?.address || 'Address not configured'}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl bg-[#170F1B] border border-[#593650] p-3">
-              <Phone className="h-4 w-4 shrink-0 text-[#EC55C8]" />
+            <div className="flex items-center gap-3 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-3">
+              <Phone className="h-4 w-4 shrink-0 text-[#F97316]" />
               <div>
-                <p className="font-semibold text-white">Contact Number</p>
-                <p className="text-[11px] text-[#94849A]">{shop?.contact || owner?.phone || 'Not configured'}</p>
+                <p className="font-semibold text-ink">Contact Number</p>
+                <p className="text-[11px] text-[#6B7280]">{shop?.contact || owner?.phone || 'Not configured'}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Payment Configuration */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card text-white">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card text-ink">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-[#EC55C8]" />
-              <h3 className="text-sm font-bold text-white">Customer UPI & QR</h3>
+              <CreditCard className="h-4 w-4 text-[#F97316]" />
+              <h3 className="text-sm font-bold text-ink">Customer UPI & QR</h3>
             </div>
             {!isEditingPayment && (
               <button
                 type="button"
                 onClick={() => setIsEditingPayment(true)}
-                className="text-xs font-bold text-[#EC55C8] hover:text-[#F58AD8] transition"
+                className="text-xs font-bold text-[#F97316] hover:text-[#FB923C] transition"
               >
                 Configure
               </button>
@@ -165,8 +165,8 @@ export default function OwnerProfilePage() {
           </div>
 
           {paymentSuccess && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#20C878]/15 border border-[#20C878]/30 p-2.5 text-xs text-[#20C878]">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#20C878]" />
+            <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#16A34A]/15 border border-[#16A34A]/30 p-2.5 text-xs text-[#16A34A]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
               <span>{paymentSuccess}</span>
             </div>
           )}
@@ -193,7 +193,7 @@ export default function OwnerProfilePage() {
                 value={qrCodeUrl}
                 onChange={(e) => setQrCodeUrl(e.target.value)}
               />
-              <p className="text-[10px] text-[#94849A]">
+              <p className="text-[10px] text-[#6B7280]">
                 Customers see this UPI ID and QR code during UPI payment checkout.
               </p>
               <div className="flex gap-2 pt-1">
@@ -217,21 +217,21 @@ export default function OwnerProfilePage() {
             </form>
           ) : (
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between rounded-xl bg-[#170F1B] border border-[#593650] p-3">
-                <span className="text-[#94849A]">UPI ID</span>
-                <span className="font-bold text-white">
-                  {payment?.upiId || <span className="text-[#94849A] font-normal">Not configured</span>}
+              <div className="flex items-center justify-between rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] p-3">
+                <span className="text-[#6B7280]">UPI ID</span>
+                <span className="font-bold text-ink">
+                  {payment?.upiId || <span className="text-[#6B7280] font-normal">Not configured</span>}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-[#170F1B] border border-[#593650] p-3">
-                <span className="text-[#94849A]">QR Code</span>
-                <span className="font-bold text-white">
+              <div className="flex items-center justify-between rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] p-3">
+                <span className="text-[#6B7280]">QR Code</span>
+                <span className="font-bold text-ink">
                   {payment?.qrCode ? (
-                    <span className="inline-flex items-center gap-1 text-[#EC55C8]">
+                    <span className="inline-flex items-center gap-1 text-[#F97316]">
                       <QrCode className="h-3.5 w-3.5" /> Ready
                     </span>
                   ) : (
-                    <span className="text-[#94849A] font-normal">Not configured</span>
+                    <span className="text-[#6B7280] font-normal">Not configured</span>
                   )}
                 </span>
               </div>
@@ -240,23 +240,23 @@ export default function OwnerProfilePage() {
         </div>
 
         {/* Role Switcher */}
-        <div className="rounded-3xl border border-[#593650] bg-[#211522] p-5 shadow-card text-white">
-          <h3 className="text-sm font-bold text-white mb-2">Switch NearBuy Mode</h3>
-          <p className="text-xs text-[#94849A] mb-3">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card text-ink">
+          <h3 className="text-sm font-bold text-ink mb-2">Switch NearBuy Mode</h3>
+          <p className="text-xs text-[#6B7280] mb-3">
             Quickly test or switch between Customer, Shop Owner, and Captain interfaces.
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/home"
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-[#170F1B] border border-[#593650] p-3 text-xs font-bold text-white hover:border-[#EC55C8] transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-3 text-xs font-bold text-ink hover:border-[#F97316] transition-colors"
             >
-              <ArrowRightLeft className="h-3.5 w-3.5 text-[#EC55C8]" /> Customer App
+              <ArrowRightLeft className="h-3.5 w-3.5 text-[#F97316]" /> Customer App
             </Link>
             <Link
               to="/captain/home"
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-[#170F1B] border border-[#593650] p-3 text-xs font-bold text-white hover:border-[#EC55C8] transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-3 text-xs font-bold text-ink hover:border-[#F97316] transition-colors"
             >
-              <ArrowRightLeft className="h-3.5 w-3.5 text-[#B65DDA]" /> Captain App
+              <ArrowRightLeft className="h-3.5 w-3.5 text-[#EA580C]" /> Captain App
             </Link>
           </div>
         </div>

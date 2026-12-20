@@ -8,6 +8,7 @@ import {
   OwnerGuestRoute,
   CaptainProtectedRoute,
   CaptainGuestRoute,
+  EntryRoute,
 } from './ProtectedRoute'
 import AuthLayout from '../layouts/AuthLayout'
 import TabsLayout from '../layouts/TabsLayout'
@@ -81,6 +82,7 @@ export default function AppRouter() {
   return (
     <Suspense fallback={<PageFallback />}>
       <Routes>
+        <Route path="/" element={<EntryRoute />} />
         {/* Customer Guest Routes */}
         <Route element={<GuestRoute />}>
           <Route element={<AuthLayout />}>

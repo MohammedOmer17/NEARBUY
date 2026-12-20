@@ -19,8 +19,8 @@ export default function CategoryChips({ categories = [], value, onChange }) {
             onClick={() => onChange(c === 'All' ? '' : c)}
             className={`h-9 shrink-0 rounded-full px-4 text-xs font-bold transition-all duration-150 ${
               active
-                ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-md shadow-pink-500/25'
-                : 'bg-[#211522] border border-[#593650] text-[#C4B4C9] hover:bg-[#2B1B2D] hover:text-white'
+                ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-md shadow-brand-500/25'
+                : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280] hover:bg-[#FFF7ED] hover:text-ink'
             }`}
           >
             {c}

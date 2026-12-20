@@ -55,6 +55,12 @@ const customerSchema = new mongoose.Schema(
         type: Number,
         default: null,
       },
+      pincode: {
+        type: String,
+        trim: true,
+        default: null,
+        match: [/^[1-9]\d{5}$/, "PIN code must be a valid six-digit Indian PIN code"],
+      },
     },
     address: {
       type: String,

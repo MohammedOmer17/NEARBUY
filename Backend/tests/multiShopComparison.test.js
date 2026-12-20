@@ -34,13 +34,13 @@ async function run() {
 
   console.log('--- TEST 1: Retrieve Shops and Products ---');
   const shopsRes = await request(server, {
-    path: '/shops',
+    path: '/shops/nearby?latitude=17.3824&longitude=78.4418&pincode=500028',
     method: 'GET',
   });
   console.log('Shops status:', shopsRes.statusCode);
   const shops = shopsRes.body?.shops || [];
-  console.log('Found active shops:', shops.length);
-  if (shops.length < 2) throw new Error('Need at least 2 active shops for test');
+  console.log('Found eligible Murad Nagar shops:', shops.length);
+  if (shops.length < 2) throw new Error('Need at least 2 approved shops within Murad Nagar discovery radius for test');
 
   const ShopProduct = require('../models/ShopProduct');
   const testProduct = await ShopProduct.findOne({ name: /Tata Salt/i });

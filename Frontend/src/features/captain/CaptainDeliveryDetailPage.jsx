@@ -135,7 +135,9 @@ export default function CaptainDeliveryDetailPage() {
           longitude: lng,
         })
       }
-      captainApi.updateLocation(lat, lng).catch(() => {})
+      captainApi.updateLocation(lat, lng).catch((locationError) => {
+        setGpsError(locationError?.response?.data?.message || 'Live location could not be saved to the server.')
+      })
     }
 
     const handleError = (err) => {
@@ -254,8 +256,8 @@ export default function CaptainDeliveryDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-[#94849A]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#EC55C8] border-t-transparent mb-2" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-[#6B7280]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent mb-2" />
         <p className="text-sm">Loading delivery mission…</p>
       </div>
     )
@@ -267,8 +269,8 @@ export default function CaptainDeliveryDetailPage() {
         <div className="grid h-12 w-12 place-items-center rounded-full bg-rose-950/60 text-rose-400 border border-rose-800 mx-auto mb-3">
           <AlertCircle className="h-6 w-6" />
         </div>
-        <h2 className="text-base font-bold text-white">{error}</h2>
-        <p className="text-xs text-[#94849A] mt-1">This delivery mission is not currently active.</p>
+        <h2 className="text-base font-bold text-ink">{error}</h2>
+        <p className="text-xs text-[#6B7280] mt-1">This delivery mission is not currently active.</p>
         <Button
           variant="primary"
           className="mt-4"
@@ -285,21 +287,21 @@ export default function CaptainDeliveryDetailPage() {
   const isPaid = delivery?.paymentStatus === 'paid'
 
   return (
-    <div className="min-h-screen bg-[#100A14] pb-28 text-white">
+    <div className="min-h-screen bg-[#FFF7ED] pb-28 text-ink">
       {/* Header bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[#593650] bg-[#170F1B]/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-[#FFFFFF]/95 px-4 py-3 backdrop-blur">
         <button
           type="button"
           onClick={() => navigate(ROUTES.captainHome)}
-          className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#EC55C8] transition-colors"
+          className="flex items-center gap-1.5 text-xs font-bold text-ink hover:text-[#F97316] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Home</span>
         </button>
-        <span className="font-mono text-xs font-black text-[#EC55C8]">
+        <span className="font-mono text-xs font-black text-[#F97316]">
           MISSION #{String(activeId).slice(-6).toUpperCase()}
         </span>
-        <span className="rounded-full bg-[#EC55C8]/15 border border-[#EC55C8]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F58AD8]">
+        <span className="rounded-full bg-[#F97316]/15 border border-[#F97316]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FB923C]">
           {status.replace(/_/g, ' ')}
         </span>
       </div>
@@ -307,67 +309,40 @@ export default function CaptainDeliveryDetailPage() {
       <div className="mx-auto max-w-4xl space-y-4 p-4">
         {/* Alerts */}
         {error && (
-          <div className="flex items-center gap-2 rounded-2xl bg-rose-950/60 border border-rose-800/80 p-3 text-xs text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2 rounded-2xl border border-danger/20 bg-danger-50 p-3 text-xs text-danger">
+            <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
         {successMsg && (
-          <div className="flex items-center gap-2 rounded-2xl bg-emerald-950/60 border border-emerald-800/80 p-3 text-xs text-emerald-200">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#20C878]" />
+          <div className="flex items-center gap-2 rounded-2xl border border-ok/20 bg-ok-50 p-3 text-xs text-ok">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {/* Completion celebration view matching Screen 9 */}
         {status === 'completed' ? (
-          <div className="rounded-3xl border border-[#593650] bg-[#211522] p-6 text-center shadow-card">
-            <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-[#20C878]/20 text-[#20C878] ring-4 ring-[#20C878]/30">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-card">
+            <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-[#16A34A]/20 text-[#16A34A] ring-4 ring-[#16A34A]/30">
               <CheckCircle2 className="h-10 w-10" />
             </div>
-            <h2 className="text-xl font-black text-white">Delivery Completed!</h2>
-            <p className="mt-1 font-mono text-xs text-[#94849A]">
+            <h2 className="text-xl font-black text-ink">Delivery Completed!</h2>
+            <p className="mt-1 font-mono text-xs text-[#6B7280]">
               Order #{String(activeId).slice(-8).toUpperCase()}
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-left">
-                <span className="text-[11px] text-[#94849A]">Order Earnings</span>
-                <p className="mt-1 text-lg font-black text-[#20C878]">₹45</p>
-              </div>
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-left">
-                <span className="text-[11px] text-[#94849A]">Delivery Status</span>
-                <p className="mt-1 text-sm font-bold text-white">Settled</p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs">
-              <span className="text-[#C4B4C9]">Payment Collection</span>
-              <span className="rounded-full bg-emerald-950/60 border border-[#20C878]/40 px-2 py-0.5 text-[10px] font-bold text-[#20C878]">
-                {isCod ? 'Cash Collected (COD)' : 'Prepaid Online'}
-              </span>
-            </div>
-
-            {/* Rate Customer (Optional) */}
-            <div className="mt-6 border-t border-[#593650] pt-4">
-              <p className="text-xs font-semibold text-[#C4B4C9] mb-2">Rate Delivery Experience (Optional)</p>
-              <div className="flex justify-center gap-2">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    className="text-2xl text-amber-400 hover:scale-110 transition-transform"
-                  >
-                    ★
-                  </button>
-                ))}
-              </div>
+            <div className="mt-5 rounded-2xl border border-line bg-brand-50 p-4 text-left">
+              <span className="text-xs font-semibold text-subtext">Payment method</span>
+              <p className="mt-1 text-sm font-bold text-ink">
+                {isCod ? 'Cash on delivery' : 'Paid online'}
+              </p>
             </div>
 
             <Button
               variant="primary"
               full
-              className="mt-6 bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] py-3.5 text-sm font-bold shadow-md"
+              className="mt-6 bg-gradient-to-r from-[#F97316] to-[#EA580C] py-3.5 text-sm font-bold shadow-md"
               onClick={() => navigate(ROUTES.captainHome)}
             >
               Back to Home
@@ -434,73 +409,73 @@ export default function CaptainDeliveryDetailPage() {
             />
 
             {/* Milestone Steps Bar */}
-            <div className="rounded-3xl border border-[#593650] bg-[#211522] p-4 shadow-card">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#94849A]">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
                 <div
                   className={`flex flex-col items-center gap-1 ${
-                    hasArrivedAtShop || status !== 'ready' ? 'text-[#EC55C8] font-bold' : ''
+                    hasArrivedAtShop || status !== 'ready' ? 'text-[#F97316] font-bold' : ''
                   }`}
                 >
                   <div
                     className={`grid h-6 w-6 place-items-center rounded-full text-[10px] ${
                       hasArrivedAtShop || status !== 'ready'
-                        ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white font-bold'
-                        : 'bg-[#170F1B] border border-[#593650] text-[#94849A]'
+                        ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink font-bold'
+                        : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280]'
                     }`}
                   >
                     1
                   </div>
                   <span>Arrive</span>
                 </div>
-                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${hasArrivedAtShop || status !== 'ready' ? 'bg-[#EC55C8]' : 'bg-[#593650]'}`} />
+                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${hasArrivedAtShop || status !== 'ready' ? 'bg-[#F97316]' : 'bg-[#E5E7EB]'}`} />
                 <div
                   className={`flex flex-col items-center gap-1 ${
                     status === 'picked_up' || status === 'out_for_delivery' || status === 'completed'
-                      ? 'text-[#EC55C8] font-bold'
+                      ? 'text-[#F97316] font-bold'
                       : ''
                   }`}
                 >
                   <div
                     className={`grid h-6 w-6 place-items-center rounded-full text-[10px] ${
                       status === 'picked_up' || status === 'out_for_delivery' || status === 'completed'
-                        ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white font-bold'
-                        : 'bg-[#170F1B] border border-[#593650] text-[#94849A]'
+                        ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink font-bold'
+                        : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280]'
                     }`}
                   >
                     2
                   </div>
                   <span>Pickup</span>
                 </div>
-                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${status === 'picked_up' || status === 'out_for_delivery' || status === 'completed' ? 'bg-[#EC55C8]' : 'bg-[#593650]'}`} />
+                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${status === 'picked_up' || status === 'out_for_delivery' || status === 'completed' ? 'bg-[#F97316]' : 'bg-[#E5E7EB]'}`} />
                 <div
                   className={`flex flex-col items-center gap-1 ${
                     status === 'out_for_delivery' || status === 'completed'
-                      ? 'text-[#EC55C8] font-bold'
+                      ? 'text-[#F97316] font-bold'
                       : ''
                   }`}
                 >
                   <div
                     className={`grid h-6 w-6 place-items-center rounded-full text-[10px] ${
                       status === 'out_for_delivery' || status === 'completed'
-                        ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white font-bold'
-                        : 'bg-[#170F1B] border border-[#593650] text-[#94849A]'
+                        ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink font-bold'
+                        : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280]'
                     }`}
                   >
                     3
                   </div>
                   <span>On Way</span>
                 </div>
-                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${status === 'completed' ? 'bg-[#20C878]' : 'bg-[#593650]'}`} />
+                <div className={`h-0.5 flex-1 mx-1 -mt-4 ${status === 'completed' ? 'bg-[#16A34A]' : 'bg-[#E5E7EB]'}`} />
                 <div
                   className={`flex flex-col items-center gap-1 ${
-                    status === 'completed' ? 'text-[#20C878] font-bold' : ''
+                    status === 'completed' ? 'text-[#16A34A] font-bold' : ''
                   }`}
                 >
                   <div
                     className={`grid h-6 w-6 place-items-center rounded-full text-[10px] ${
                       status === 'completed'
-                        ? 'bg-[#20C878] text-white font-bold'
-                        : 'bg-[#170F1B] border border-[#593650] text-[#94849A]'
+                        ? 'bg-[#16A34A] text-ink font-bold'
+                        : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280]'
                     }`}
                   >
                     4
@@ -511,72 +486,72 @@ export default function CaptainDeliveryDetailPage() {
             </div>
 
             {/* Merchant Store Pickup Card */}
-            <div className="rounded-3xl border border-[#593650] bg-[#211522] p-4 shadow-card">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Store className="h-4 w-4 text-[#B65DDA]" />
-                  <h3 className="text-xs font-bold text-white">Merchant Pickup</h3>
+                  <Store className="h-4 w-4 text-[#EA580C]" />
+                  <h3 className="text-xs font-bold text-ink">Merchant Pickup</h3>
                 </div>
-                <span className="rounded-full bg-purple-950/60 border border-[#B65DDA]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#B65DDA]">
+                <span className="rounded-full bg-brand-50/60 border border-[#EA580C]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#EA580C]">
                   Store
                 </span>
               </div>
 
               <div className="space-y-1 text-xs">
-                <p className="font-bold text-white text-sm">{delivery?.shopName || 'Shop'}</p>
-                <p className="text-[#94849A] text-[11px]">{delivery?.shopAddress || 'Address on file'}</p>
+                <p className="font-bold text-ink text-sm">{delivery?.shopName || 'Shop'}</p>
+                <p className="text-[#6B7280] text-[11px]">{delivery?.shopAddress || 'Address on file'}</p>
               </div>
 
               {delivery?.shopContact && (
                 <a
                   href={`tel:${delivery.shopContact}`}
-                  className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl border border-[#593650] bg-[#170F1B] py-2.5 text-xs font-bold text-[#EC55C8] hover:bg-[#2B1B2D] transition"
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] py-2.5 text-xs font-bold text-[#F97316] hover:bg-[#FFF7ED] transition"
                 >
-                  <Phone className="h-3.5 w-3.5 text-[#EC55C8]" />
+                  <Phone className="h-3.5 w-3.5 text-[#F97316]" />
                   <span>Call Shop ({delivery.shopContact})</span>
                 </a>
               )}
             </div>
 
             {/* Customer Drop-off Card */}
-            <div className="rounded-3xl border border-[#593650] bg-[#211522] p-4 shadow-card">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[#EC55C8]" />
-                  <h3 className="text-xs font-bold text-white">Customer Delivery</h3>
+                  <MapPin className="h-4 w-4 text-[#F97316]" />
+                  <h3 className="text-xs font-bold text-ink">Customer Delivery</h3>
                 </div>
-                <span className="rounded-full bg-pink-950/60 border border-[#EC55C8]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#EC55C8]">
+                <span className="rounded-full bg-brand-50/60 border border-[#F97316]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#F97316]">
                   Destination
                 </span>
               </div>
 
               <div className="space-y-1 text-xs">
-                <p className="font-bold text-white text-sm">{delivery?.customerName || 'Customer'}</p>
-                <p className="text-[#94849A] text-[11px]">{delivery?.deliveryAddress || 'Address on file'}</p>
+                <p className="font-bold text-ink text-sm">{delivery?.customerName || 'Customer'}</p>
+                <p className="text-[#6B7280] text-[11px]">{delivery?.deliveryAddress || 'Address on file'}</p>
               </div>
 
               {delivery?.customerPhone && (
                 <a
                   href={`tel:${delivery.customerPhone}`}
-                  className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl border border-[#593650] bg-[#170F1B] py-2.5 text-xs font-bold text-[#EC55C8] hover:bg-[#2B1B2D] transition"
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] py-2.5 text-xs font-bold text-[#F97316] hover:bg-[#FFF7ED] transition"
                 >
-                  <Phone className="h-3.5 w-3.5 text-[#EC55C8]" />
+                  <Phone className="h-3.5 w-3.5 text-[#F97316]" />
                   <span>Call Customer ({delivery.customerPhone})</span>
                 </a>
               )}
             </div>
 
             {/* Order Items & Checklist Card */}
-            <div className="rounded-3xl border border-[#593650] bg-[#211522] p-4 shadow-card">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Package className="h-4 w-4 text-[#EC55C8]" />
-                  <h3 className="text-xs font-bold text-white">Package Verification</h3>
+                  <Package className="h-4 w-4 text-[#F97316]" />
+                  <h3 className="text-xs font-bold text-ink">Package Verification</h3>
                 </div>
-                <span className="text-[11px] text-[#94849A]">{delivery?.items?.length || 0} items</span>
+                <span className="text-[11px] text-[#6B7280]">{delivery?.items?.length || 0} items</span>
               </div>
 
-              <div className="divide-y divide-[#593650]/50 text-xs">
+              <div className="divide-y divide-[#E5E7EB]/50 text-xs">
                 {(delivery?.items || []).map((item, idx) => (
                   <div
                     key={idx}
@@ -587,37 +562,37 @@ export default function CaptainDeliveryDetailPage() {
                       <div
                         className={`grid h-5 w-5 place-items-center rounded-lg border transition ${
                           checkedItems[idx]
-                            ? 'border-[#EC55C8] bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white'
-                            : 'border-[#593650] bg-[#170F1B]'
+                            ? 'border-[#F97316] bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink'
+                            : 'border-[#E5E7EB] bg-[#FFFFFF]'
                         }`}
                       >
                         {checkedItems[idx] && <Check className="h-3 w-3" />}
                       </div>
                       <div>
-                        <p className="font-semibold text-white">{item.name}</p>
-                        <p className="text-[10px] text-[#94849A]">
+                        <p className="font-semibold text-ink">{item.name}</p>
+                        <p className="text-[10px] text-[#6B7280]">
                           Qty: {item.quantity} {item.unit ? `• ${item.unit}` : ''}
                         </p>
                       </div>
                     </div>
-                    <span className="font-bold text-white">{formatCurrency(item.price * item.quantity)}</span>
+                    <span className="font-bold text-ink">{formatCurrency(item.price * item.quantity)}</span>
                   </div>
                 ))}
               </div>
 
               {/* Payment Status Summary */}
-              <div className="mt-3 rounded-2xl border border-[#593650] bg-[#170F1B] p-3 flex items-center justify-between text-xs">
+              <div className="mt-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 flex items-center justify-between text-xs">
                 <div>
-                  <p className="font-bold text-white">Bill Total: {formatCurrency(delivery?.totalAmount ?? 0)}</p>
-                  <p className="text-[10px] text-[#94849A] capitalize">
+                  <p className="font-bold text-ink">Bill Total: {formatCurrency(delivery?.totalAmount ?? 0)}</p>
+                  <p className="text-[10px] text-[#6B7280] capitalize">
                     Method: {isCod ? 'Cash on Delivery (Collect Cash)' : 'Paid Online'}
                   </p>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
                     isPaid
-                      ? 'bg-emerald-950/60 border-[#20C878]/30 text-[#20C878]'
-                      : 'bg-amber-950/60 border-amber-600/30 text-[#F5A623]'
+                      ? 'bg-emerald-950/60 border-[#16A34A]/30 text-[#16A34A]'
+                      : 'bg-amber-950/60 border-amber-600/30 text-[#D97706]'
                   }`}
                 >
                   {isPaid ? 'Paid' : 'Payment Pending'}
@@ -627,19 +602,19 @@ export default function CaptainDeliveryDetailPage() {
 
             {/* Cash Collection Alert for COD */}
             {isCod && !isPaid && status === 'out_for_delivery' && (
-              <div className="rounded-3xl border border-amber-500/50 bg-[#211522] p-4 shadow-sm text-xs">
+              <div className="rounded-3xl border border-amber-500/50 bg-[#FFFFFF] p-4 shadow-sm text-xs">
                 <div className="flex items-center gap-2 font-bold text-amber-400 mb-1">
                   <DollarSign className="h-4 w-4 text-amber-400" />
                   <span>Cash Collection Required</span>
                 </div>
-                <p className="text-[#C4B4C9] text-[11px] mb-3">
+                <p className="text-[#6B7280] text-[11px] mb-3">
                   Please collect {formatCurrency(delivery.totalAmount)} from customer before handing over the parcel.
                 </p>
                 <Button
                   variant="primary"
                   full
                   disabled={actionLoading}
-                  className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold py-2.5"
+                  className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-ink font-bold py-2.5"
                   onClick={handleCollectPayment}
                 >
                   {actionLoading ? 'Collecting…' : `Collect Cash: ${formatCurrency(delivery.totalAmount)}`}
@@ -652,13 +627,13 @@ export default function CaptainDeliveryDetailPage() {
 
       {/* Floating Bottom Action Progression Button */}
       {status !== 'completed' && (
-        <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-[#593650] bg-[#170F1B]/95 p-4 backdrop-blur shadow-up">
+        <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-[#E5E7EB] bg-[#FFFFFF]/95 p-4 backdrop-blur shadow-up">
           {status === 'ready' && !hasArrivedAtShop && (
             <Button
               variant="primary"
               full
               disabled={actionLoading}
-              className="bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] py-3.5 text-sm font-bold shadow-md"
+              className="bg-gradient-to-r from-[#F97316] to-[#EA580C] py-3.5 text-sm font-bold shadow-md"
               onClick={handleConfirmArrival}
             >
               {actionLoading ? 'Confirming…' : 'I Have Arrived at Merchant Store'}
@@ -670,7 +645,7 @@ export default function CaptainDeliveryDetailPage() {
               variant="primary"
               full
               disabled={actionLoading}
-              className="bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] py-3.5 text-sm font-bold shadow-md"
+              className="bg-gradient-to-r from-[#F97316] to-[#EA580C] py-3.5 text-sm font-bold shadow-md"
               onClick={handleConfirmPickup}
             >
               {actionLoading ? 'Confirming…' : 'Received from Merchant / Confirm Pickup'}
@@ -682,7 +657,7 @@ export default function CaptainDeliveryDetailPage() {
               variant="primary"
               full
               disabled={actionLoading}
-              className="bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] py-3.5 text-sm font-bold shadow-md"
+              className="bg-gradient-to-r from-[#F97316] to-[#EA580C] py-3.5 text-sm font-bold shadow-md"
               onClick={handleStartDelivery}
             >
               {actionLoading ? 'Starting…' : 'Start Delivery to Customer'}
@@ -696,8 +671,8 @@ export default function CaptainDeliveryDetailPage() {
               disabled={actionLoading || (isCod && !isPaid)}
               className={`py-3.5 text-sm font-bold shadow-md ${
                 isCod && !isPaid
-                  ? 'bg-[#2B1B2D] text-[#94849A] border border-[#593650] cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#20C878] to-emerald-600 hover:brightness-110 text-white'
+                  ? 'bg-[#FFF7ED] text-[#6B7280] border border-[#E5E7EB] cursor-not-allowed'
+                  : 'bg-gradient-to-r from-[#16A34A] to-emerald-600 hover:brightness-110 text-ink'
               }`}
               onClick={handleCompleteDelivery}
             >

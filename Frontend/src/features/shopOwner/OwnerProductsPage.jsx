@@ -340,7 +340,7 @@ export default function OwnerProductsPage() {
   })
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-28">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-28">
       <PageHeader title="Product Management" back={false} />
 
       <div className="px-4 pt-3 space-y-3">
@@ -352,13 +352,13 @@ export default function OwnerProductsPage() {
 
         {/* Search input matching Storyboard Screen 7 */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94849A]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products in inventory..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#170F1B] border border-[#593650] text-xs font-medium text-white outline-none focus:border-[#EC55C8] shadow-xs"
+            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] text-xs font-medium text-ink outline-none focus:border-[#F97316] shadow-xs"
           />
         </div>
 
@@ -375,8 +375,8 @@ export default function OwnerProductsPage() {
               onClick={() => setFilter(key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 filter === key
-                  ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-md shadow-pink-500/20'
-                  : 'bg-[#211522] text-[#94849A] border border-[#593650] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-md shadow-brand-500/20'
+                  : 'bg-[#FFFFFF] text-[#6B7280] border border-[#E5E7EB] hover:text-ink'
               }`}
             >
               {label}
@@ -387,10 +387,10 @@ export default function OwnerProductsPage() {
         {/* Products List matching Storyboard Screen 7 */}
         <div className="space-y-2.5 pt-1">
           {loading ? (
-            <p className="text-center py-8 text-xs text-[#94849A] font-medium">Loading products...</p>
+            <p className="text-center py-8 text-xs text-[#6B7280] font-medium">Loading products...</p>
           ) : filteredProducts.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#593650] bg-[#211522] p-8 text-center text-xs text-[#94849A]">
-              <PackageSearch className="mx-auto h-8 w-8 text-[#94849A] mb-2" />
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center text-xs text-[#6B7280]">
+              <PackageSearch className="mx-auto h-8 w-8 text-[#6B7280] mb-2" />
               No products found matching your filter.
             </div>
           ) : (
@@ -399,26 +399,26 @@ export default function OwnerProductsPage() {
               return (
                 <div
                   key={p._id}
-                  className="rounded-2xl border border-[#593650] bg-[#211522] p-3.5 shadow-card flex items-center justify-between gap-3 text-white"
+                  className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 shadow-card flex items-center justify-between gap-3 text-ink"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="h-14 w-14 shrink-0 rounded-xl bg-[#170F1B] border border-[#593650] overflow-hidden grid place-items-center text-[#EC55C8]">
+                    <div className="h-14 w-14 shrink-0 rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] overflow-hidden grid place-items-center text-[#F97316]">
                       <ProductImage src={p.canonicalProduct?.image || p.image} alt={p.name}
                         category={p.canonicalProduct?.category || p.category} className="h-full w-full object-contain p-1" />
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="truncate font-bold text-xs text-white">{p.canonicalProduct?.name || p.name}</h3>
-                      <p className="text-[11px] text-[#94849A]">
+                      <h3 className="truncate font-bold text-xs text-ink">{p.canonicalProduct?.name || p.name}</h3>
+                      <p className="text-[11px] text-[#6B7280]">
                         {p.canonicalProduct?.unit || p.unit || 'Standard'} · {p.canonicalProduct?.category || p.category}
                       </p>
                       <div className="mt-1 flex items-center gap-2">
-                        <span className="font-black text-xs text-white">{formatCurrency(p.price)}</span>
+                        <span className="font-black text-xs text-ink">{formatCurrency(p.price)}</span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             inStock
-                              ? 'bg-[#20C878]/15 text-[#20C878] border border-[#20C878]/30'
-                              : 'bg-[#F05A79]/15 text-[#F05A79] border border-[#F05A79]/30'
+                              ? 'bg-[#16A34A]/15 text-[#16A34A] border border-[#16A34A]/30'
+                              : 'bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30'
                           }`}
                         >
                           {inStock ? `In Stock (${p.quantity})` : 'Out of Stock'}
@@ -431,7 +431,7 @@ export default function OwnerProductsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(p)}
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-[#170F1B] text-[#94849A] hover:text-[#EC55C8] transition active:scale-95"
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-[#FFFFFF] text-[#6B7280] hover:text-[#F97316] transition active:scale-95"
                       aria-label="Edit product"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
@@ -439,7 +439,7 @@ export default function OwnerProductsPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteConfirmId(p._id)}
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-[#170F1B] text-[#94849A] hover:text-danger transition active:scale-95"
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-[#FFFFFF] text-[#6B7280] hover:text-danger transition active:scale-95"
                       aria-label="Delete product"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -457,7 +457,7 @@ export default function OwnerProductsPage() {
         <Button
           full
           onClick={handleOpenAdd}
-          className="text-xs py-3 shadow-lg shadow-pink-500/30 flex items-center justify-center gap-1.5"
+          className="text-xs py-3 shadow-lg shadow-brand-500/30 flex items-center justify-center gap-1.5"
         >
           <Plus className="h-4 w-4" /> Add New Product
         </Button>
@@ -466,15 +466,15 @@ export default function OwnerProductsPage() {
       {/* Add / Edit Product Modal matching Storyboard Screen 8 */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#211522] border border-[#593650] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-white">
-            <div className="flex items-center justify-between border-b border-[#593650] px-5 py-4">
-              <h3 className="text-base font-extrabold text-white">
+          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#FFFFFF] border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-ink">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+              <h3 className="text-base font-extrabold text-ink">
                 {editingProduct ? 'Edit Product' : 'Add Product'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="grid h-8 w-8 place-items-center rounded-full bg-[#170F1B] text-[#94849A] hover:text-white"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#FFFFFF] text-[#6B7280] hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -501,11 +501,11 @@ export default function OwnerProductsPage() {
 
               {/* Product Photo preview / upload URL */}
               <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">Product Photo</label>
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">Product Photo</label>
                 <div className="flex items-center gap-3">
                   <div
                     onClick={() => !form.canonicalProductId && fileInputRef.current?.click()}
-                    className="relative h-16 w-16 shrink-0 rounded-2xl bg-[#170F1B] border border-[#593650] grid place-items-center overflow-hidden cursor-pointer hover:border-[#EC55C8] transition group"
+                    className="relative h-16 w-16 shrink-0 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] grid place-items-center overflow-hidden cursor-pointer hover:border-[#F97316] transition group"
                     title="Click to upload image file"
                   >
                     {form.image ? (
@@ -513,8 +513,8 @@ export default function OwnerProductsPage() {
                         className="h-full w-full object-contain p-1" />
                     ) : (
                       <div className="flex flex-col items-center">
-                        <Camera className="h-5 w-5 text-[#94849A] group-hover:text-[#EC55C8] transition" />
-                        <span className="text-[9px] text-[#94849A] font-medium mt-0.5">Upload</span>
+                        <Camera className="h-5 w-5 text-[#6B7280] group-hover:text-[#F97316] transition" />
+                        <span className="text-[9px] text-[#6B7280] font-medium mt-0.5">Upload</span>
                       </div>
                     )}
                   </div>
@@ -533,7 +533,7 @@ export default function OwnerProductsPage() {
                       onChange={updateField('image')}
                       placeholder={form.image.startsWith('data:') ? 'Image uploaded from device' : 'Paste image URL (optional)'}
                       disabled={Boolean(form.canonicalProductId)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-[#593650] bg-[#170F1B] text-white outline-none focus:border-[#EC55C8]"
+                      className="w-full text-xs p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-ink outline-none focus:border-[#F97316]"
                     />
                     {form.image && (
                       <button
@@ -551,11 +551,11 @@ export default function OwnerProductsPage() {
 
               {/* Dynamic Product Name Input with Live Autocomplete Suggestions */}
               <div className="relative" ref={dropdownContainerRef}>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">
                   Product Name
                   {form.canonicalProductId && (
-                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-bold text-[#F58AD8] bg-[#EC55C8]/15 px-2 py-0.5 rounded-full border border-[#EC55C8]/30">
-                      <CheckCircle2 className="h-3 w-3 text-[#EC55C8]" />
+                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-bold text-[#FB923C] bg-[#F97316]/15 px-2 py-0.5 rounded-full border border-[#F97316]/30">
+                      <CheckCircle2 className="h-3 w-3 text-[#F97316]" />
                       Catalogue Linked
                     </span>
                   )}
@@ -577,16 +577,16 @@ export default function OwnerProductsPage() {
                       setIsTypingName(true)
                     }}
                     onKeyDown={handleNameKeyDown}
-                    className="w-full text-xs p-2.5 rounded-xl border border-[#593650] bg-[#170F1B] outline-none focus:border-[#EC55C8] font-medium text-white pr-8"
+                    className="w-full text-xs p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] outline-none focus:border-[#F97316] font-medium text-ink pr-8"
                   />
                   {suggestionsLoading && (
                     <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
-                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#EC55C8] border-t-transparent" />
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent" />
                     </div>
                   )}
                 </div>
                 {editingProduct && form.canonicalProductId && (
-                  <p className="mt-1 text-[10px] text-[#94849A]">
+                  <p className="mt-1 text-[10px] text-[#6B7280]">
                     This name is standardized by the shared catalogue. To list a different product, add it as a new item.
                   </p>
                 )}
@@ -595,23 +595,23 @@ export default function OwnerProductsPage() {
                 {showSuggestions && isTypingName && !editingProduct && form.name.trim().length >= 2 && (
                   <div
                     role="listbox"
-                    className="absolute left-0 right-0 top-full mt-1 max-h-64 overflow-y-auto rounded-2xl border border-[#593650] bg-[#211522] shadow-2xl z-50 p-1.5 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150 text-white"
+                    className="absolute left-0 right-0 top-full mt-1 max-h-64 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-2xl z-50 p-1.5 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150 text-ink"
                   >
                     {suggestionsLoading && suggestions.length === 0 && (
-                      <div className="p-3 text-center text-xs text-[#94849A] flex items-center justify-center gap-2">
-                        <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#EC55C8] border-t-transparent" />
+                      <div className="p-3 text-center text-xs text-[#6B7280] flex items-center justify-center gap-2">
+                        <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent" />
                         Searching shared catalogue...
                       </div>
                     )}
 
                     {suggestionsError && (
-                      <div className="p-2.5 text-[11px] text-[#F5A623] bg-[#F5A623]/15 rounded-xl border border-[#F5A623]/30">
+                      <div className="p-2.5 text-[11px] text-[#D97706] bg-[#D97706]/15 rounded-xl border border-[#D97706]/30">
                         Unable to load suggestions. You can still save this as a new product.
                       </div>
                     )}
 
                     {!suggestionsLoading && suggestions.length === 0 && !suggestionsError && (
-                      <div className="p-2.5 text-center text-xs text-[#94849A]">
+                      <div className="p-2.5 text-center text-xs text-[#6B7280]">
                         No matching items in shared catalogue.
                       </div>
                     )}
@@ -628,30 +628,30 @@ export default function OwnerProductsPage() {
                           onMouseEnter={() => setActiveSuggestionIndex(idx)}
                           className={`flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition w-full text-left ${
                             isActive
-                              ? 'bg-[#2B1B2D] border border-[#EC55C8]'
-                              : 'hover:bg-[#170F1B] border border-transparent'
+                              ? 'bg-[#FFF7ED] border border-[#F97316]'
+                              : 'hover:bg-[#FFFFFF] border border-transparent'
                           }`}
                         >
-                          <div className="h-10 w-10 shrink-0 rounded-lg bg-[#170F1B] border border-[#593650] overflow-hidden p-0.5 flex items-center justify-center">
+                          <div className="h-10 w-10 shrink-0 rounded-lg bg-[#FFFFFF] border border-[#E5E7EB] overflow-hidden p-0.5 flex items-center justify-center">
                             <ProductImage src={item.image} alt={item.name} category={item.category}
                               className="h-full w-full object-contain" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="text-xs font-bold text-white truncate">{item.name}</p>
+                              <p className="text-xs font-bold text-ink truncate">{item.name}</p>
                               {item.brand && (
-                                <span className="text-[10px] font-semibold text-[#F58AD8] bg-[#EC55C8]/15 px-1.5 py-0.2 rounded border border-[#EC55C8]/30">
+                                <span className="text-[10px] font-semibold text-[#FB923C] bg-[#F97316]/15 px-1.5 py-0.2 rounded border border-[#F97316]/30">
                                   {item.brand}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[10px] text-[#94849A] mt-0.5">
+                            <div className="flex items-center gap-1.5 text-[10px] text-[#6B7280] mt-0.5">
                               <span>{item.category}</span>
                               {item.unit && <span>• {item.unit}</span>}
                               {item.packSize && <span>({item.packSize})</span>}
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-[#EC55C8] bg-[#2B1B2D] px-2 py-0.5 rounded-full border border-[#593650] shrink-0">
+                          <span className="text-[10px] font-bold text-[#F97316] bg-[#FFF7ED] px-2 py-0.5 rounded-full border border-[#E5E7EB] shrink-0">
                             Select
                           </span>
                         </button>
@@ -668,14 +668,14 @@ export default function OwnerProductsPage() {
                         onMouseEnter={() => setActiveSuggestionIndex(suggestions.length)}
                         className={`flex items-center gap-2 p-2.5 rounded-xl cursor-pointer transition border border-dashed w-full text-left ${
                           activeSuggestionIndex === suggestions.length
-                            ? 'bg-[#20C878]/20 border-[#20C878] text-white'
-                            : 'bg-[#20C878]/10 border-[#20C878]/40 text-[#20C878] hover:bg-[#20C878]/20'
+                            ? 'bg-[#16A34A]/20 border-[#16A34A] text-ink'
+                            : 'bg-[#16A34A]/10 border-[#16A34A]/40 text-[#16A34A] hover:bg-[#16A34A]/20'
                         }`}
                       >
-                        <Plus className="h-4 w-4 text-[#20C878] shrink-0" />
+                        <Plus className="h-4 w-4 text-[#16A34A] shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold truncate text-white">Create New Product</p>
-                          <p className="text-[10px] text-[#20C878]">
+                          <p className="text-xs font-bold truncate text-ink">Create New Product</p>
+                          <p className="text-[10px] text-[#16A34A]">
                             Add &quot;{form.name.trim()}&quot; to the shared catalogue
                           </p>
                         </div>
@@ -694,15 +694,15 @@ export default function OwnerProductsPage() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">Category</label>
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">Category</label>
                 <select
                   value={form.category}
                   onChange={updateField('category')}
                   disabled={Boolean(form.canonicalProductId)}
-                  className="w-full text-xs font-semibold text-white bg-[#170F1B] border border-[#593650] p-3 rounded-xl outline-none focus:border-[#EC55C8]"
+                  className="w-full text-xs font-semibold text-ink bg-[#FFFFFF] border border-[#E5E7EB] p-3 rounded-xl outline-none focus:border-[#F97316]"
                 >
                   {CATEGORIES.map((c) => (
-                    <option key={c} value={c} className="bg-[#170F1B] text-white">
+                    <option key={c} value={c} className="bg-[#FFFFFF] text-ink">
                       {c}
                     </option>
                   ))}
@@ -721,15 +721,15 @@ export default function OwnerProductsPage() {
                 />
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">Measurement Unit</label>
+                  <label className="block text-xs font-semibold text-[#6B7280] mb-1">Measurement Unit</label>
                   <select
                     value={form.unit}
                     onChange={updateField('unit')}
                     disabled={Boolean(form.canonicalProductId)}
-                    className="w-full text-xs font-semibold text-white bg-[#170F1B] border border-[#593650] p-3 rounded-xl outline-none focus:border-[#EC55C8]"
+                    className="w-full text-xs font-semibold text-ink bg-[#FFFFFF] border border-[#E5E7EB] p-3 rounded-xl outline-none focus:border-[#F97316]"
                   >
                     {UNITS.map((u) => (
-                      <option key={u} value={u} className="bg-[#170F1B] text-white">
+                      <option key={u} value={u} className="bg-[#FFFFFF] text-ink">
                         {u}
                       </option>
                     ))}
@@ -755,7 +755,7 @@ export default function OwnerProductsPage() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">
                   Description (Optional)
                 </label>
                 <textarea
@@ -763,7 +763,7 @@ export default function OwnerProductsPage() {
                   value={form.description}
                   onChange={updateField('description')}
                   placeholder="Iodized salt for daily cooking."
-                  className="w-full text-xs p-2.5 rounded-xl border border-[#593650] bg-[#170F1B] text-white outline-none focus:border-[#EC55C8]"
+                  className="w-full text-xs p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-ink outline-none focus:border-[#F97316]"
                 />
               </div>
 
@@ -771,7 +771,7 @@ export default function OwnerProductsPage() {
                 type="submit"
                 full
                 loading={saving}
-                className="mt-3 text-xs py-3 shadow-md shadow-pink-500/25"
+                className="mt-3 text-xs py-3 shadow-md shadow-brand-500/25"
               >
                 Save Product
               </Button>
@@ -801,7 +801,7 @@ export default function OwnerProductsPage() {
           </div>
         }
       >
-        <p className="text-xs text-[#94849A] py-1">
+        <p className="text-xs text-[#6B7280] py-1">
           Are you sure you want to remove this product from your shop inventory?
         </p>
       </Modal>

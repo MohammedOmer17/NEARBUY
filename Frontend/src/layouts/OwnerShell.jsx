@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, ShoppingBag, Package2, BarChart3, CreditCard, Store, Settings, UserCircle2 } from 'lucide-react'
+import { LayoutDashboard, ShoppingBag, Package2, BarChart3, Store, UserCircle2 } from 'lucide-react'
 import { ROUTES } from '../config/routes'
 
 const MOBILE_NAV = [
@@ -15,29 +15,24 @@ const DESKTOP_NAV = [
   { to: ROUTES.ownerOrders, label: 'Orders', icon: ShoppingBag },
   { to: ROUTES.ownerProducts, label: 'Products', icon: Package2 },
   { to: ROUTES.ownerSales, label: 'Analytics', icon: BarChart3 },
-  { to: ROUTES.ownerProfile, label: 'Payments', icon: CreditCard },
-  { to: ROUTES.ownerProfile, label: 'Shop Info', icon: Store },
-  { to: ROUTES.ownerProfile, label: 'Settings', icon: Settings },
+  { to: ROUTES.ownerProfile, label: 'Profile & payments', icon: Store },
 ]
 
 export default function OwnerShell() {
   return (
-    <div className="min-h-screen bg-[#100A14] text-white flex flex-col lg:flex-row">
-      {/* Desktop Left Sidebar (>= lg) matching near-buy-4.png */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-[#593650] bg-[#170F1B] p-5 h-screen sticky top-0">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink lg:flex-row">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-5 lg:flex">
         <div className="space-y-6">
-          {/* Logo */}
           <div className="flex items-center gap-3 px-2">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-tr from-[#EC55C8] to-[#B65DDA] shadow-md shadow-pink-500/25">
-              <Store className="h-5 w-5 text-white" />
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient shadow-float">
+              <Store className="h-5 w-5 text-ink" />
             </div>
             <div>
-              <span className="text-xl font-black tracking-tight text-white">NearBuy</span>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#EC55C8]">Shop Owner</span>
+              <span className="nearbuy-heading font-brand text-xl font-black tracking-tight text-ink" data-brand="nearbuy">NearBuy</span>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-600">Shop owner</span>
             </div>
           </div>
 
-          {/* Navigation Items */}
           <nav className="space-y-1.5" aria-label="Owner desktop navigation">
             {DESKTOP_NAV.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -45,10 +40,9 @@ export default function OwnerShell() {
                 to={to}
                 end={to === ROUTES.ownerDashboard}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition-all duration-150 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#EC55C8]/20 to-[#B65DDA]/20 text-white border border-[#EC55C8]/40 shadow-sm'
-                      : 'text-[#94849A] hover:bg-[#211522] hover:text-white'
+                  `flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition-all duration-150 ${isActive
+                    ? 'border border-brand-100 bg-brand-50 text-brand-700'
+                    : 'text-subtext hover:bg-gray-50 hover:text-ink'
                   }`
                 }
               >
@@ -59,20 +53,18 @@ export default function OwnerShell() {
           </nav>
         </div>
 
-        <div className="border-t border-[#593650]/60 pt-4">
-          <p className="text-[11px] text-[#94849A] px-2 font-medium">NearBuy Partner Portal</p>
+        <div className="border-t border-line pt-4">
+          <p className="px-2 text-[11px] font-medium text-subtext">NearBuy Partner Portal</p>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 min-h-screen bg-[#100A14] flex flex-col">
-        <div className="mx-auto w-full max-w-md lg:max-w-6xl flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-8">
+      <main className="flex min-h-screen flex-1 flex-col bg-canvas">
+        <div className="mx-auto w-full max-w-md flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:max-w-6xl lg:pb-8">
           <Outlet />
         </div>
 
-        {/* Mobile Bottom Navigation (< lg) matching near-buy-3.png */}
         <nav
-          className="lg:hidden fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md border-t border-[#593650] bg-[#170F1B]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
           aria-label="Shop owner mobile navigation"
         >
           {MOBILE_NAV.map(({ to, label, icon: Icon }) => (
@@ -81,8 +73,7 @@ export default function OwnerShell() {
               to={to}
               end={to === ROUTES.ownerDashboard}
               className={({ isActive }) =>
-                `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all duration-150 ${
-                  isActive ? 'text-[#EC55C8]' : 'text-[#94849A] hover:text-white'
+                `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all duration-150 ${isActive ? 'text-brand-600' : 'text-subtext hover:text-ink'
                 }`
               }
             >

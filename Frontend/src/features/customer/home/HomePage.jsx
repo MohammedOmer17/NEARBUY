@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, ChevronDown, MapPin, ShoppingBag, SearchX, Store, Zap, Tag } from 'lucide-react'
+import { Bell, ChevronDown, MapPin, ShoppingBag, SearchX, Store } from 'lucide-react'
 import { useLocation } from '../../../context/LocationContext'
 import { useCart } from '../../../context/CartContext'
 import { useNotifications } from '../../../context/NotificationContext'
 import { orderApi, productApi, shopApi } from '../../../services/api'
 import { groupProductsByIdentity } from '../../../services/normalizers'
-import { haversineDistanceKm, isValidCoordinate } from '../../../utils/geo'
+import {
+  getShopDiscoveryCacheKey,
+  isValidCoordinate,
+  isValidIndianPincode,
+} from '../../../utils/geo'
 import { ROUTES } from '../../../config/routes'
 import { formatDateTime } from '../../../utils/format'
 import SearchBar from '../../../components/shared/SearchBar'
@@ -20,16 +24,6 @@ import Button from '../../../components/ui/Button'
 
 const matches = (q, ...fields) => fields.some((f) => f?.toLowerCase().includes(q))
 
-// Helper to read/write sessionStorage safely
-const readStorage = (key) => {
-  try {
-    const raw = sessionStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
-
 const writeStorage = (key, val) => {
   try {
     sessionStorage.setItem(key, JSON.stringify(val))
@@ -42,8 +36,11 @@ const writeStorage = (key, val) => {
 let homeDataCache = {
   key: null,
   timestamp: 0,
-  shopsList: readStorage('nb_cached_shops') || [],
-  allProducts: readStorage('nb_cached_products') || [],
+  shopsList: [],
+  allProducts: [],
+  nearbyAvailable: false,
+  discoveryRadiusKm: null,
+  discoveryError: '',
 }
 
 export default function HomePage() {
@@ -53,78 +50,58 @@ export default function HomePage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   
-  const cacheKey = `${location?.latitude || ''}:${location?.longitude || ''}`
-  const hasWarmData = homeDataCache.shopsList.length > 0
-  const isCacheFresh = homeDataCache.key === cacheKey && (Date.now() - homeDataCache.timestamp < 120000)
+  const cacheKey = getShopDiscoveryCacheKey(location)
+  const isCacheFresh =
+    homeDataCache.key === cacheKey && Date.now() - homeDataCache.timestamp < 120000
+  const [homeData, setHomeData] = useState(homeDataCache)
+  const [loading, setLoading] = useState(!isCacheFresh)
+  const hasDataForLocation = homeData.key === cacheKey
+  const shopsList = hasDataForLocation ? homeData.shopsList : []
+  const allProducts = hasDataForLocation ? homeData.allProducts : []
+  const nearbyAvailable = hasDataForLocation && homeData.nearbyAvailable === true
+  const discoveryError = hasDataForLocation ? homeData.discoveryError : ''
 
-  const [loading, setLoading] = useState(!hasWarmData)
-  const [shopsList, setShopsList] = useState(homeDataCache.shopsList)
-  const [allProducts, setAllProducts] = useState(homeDataCache.allProducts)
-
-  // Load nearby shops based on customer location (or all active shops if location unset)
+  // Load only shops eligible for the selected PIN code and coordinates.
   useEffect(() => {
     let alive = true
     async function loadData() {
-      if (!hasWarmData) {
+      if (!hasDataForLocation) {
         setLoading(true)
+        writeStorage('nb_cached_shop_ids', [])
+        writeStorage('nb_cached_shops', [])
+        writeStorage('nb_cached_products', [])
       }
       try {
         let fetchedShops = []
-        const hasCustomerLocation = isValidCoordinate(location?.latitude, location?.longitude)
+        let nearbyAvailable = false
+        let discoveryRadiusKm = null
+        let discoveryError = ''
+        const hasDiscoveryLocation =
+          isValidIndianPincode(location?.pincode) ||
+          isValidCoordinate(location?.latitude, location?.longitude)
 
-        // 1. Fetch nearby shops ranked by distance if customer location is set
-        if (hasCustomerLocation) {
+        if (hasDiscoveryLocation) {
           try {
-            fetchedShops = await shopApi.nearby(location.latitude, location.longitude)
+            const discovery = await shopApi.nearby(
+              location?.latitude,
+              location?.longitude,
+              location?.pincode,
+            )
+            fetchedShops = discovery.shops
+            nearbyAvailable = discovery.nearbyAvailable
+            discoveryRadiusKm = discovery.discoveryRadiusKm
           } catch (err) {
-            console.error('Failed to fetch nearby shops:', err)
-          }
-        }
-
-        // 2. Fallback to active shops listing if nearby returned empty or location not yet set
-        if (!fetchedShops.length) {
-          try {
-            fetchedShops = await shopApi.list()
-            if (hasCustomerLocation) {
-              fetchedShops = fetchedShops
-                .map((s) => {
-                  const dist =
-                    s.distanceKm != null
-                      ? s.distanceKm
-                      : isValidCoordinate(s.location?.latitude, s.location?.longitude)
-                        ? haversineDistanceKm(
-                            location.latitude,
-                            location.longitude,
-                            s.location.latitude,
-                            s.location.longitude
-                          )
-                        : null
-                  return { ...s, distanceKm: dist }
-                })
-                .sort((a, b) => {
-                  if (a.distanceKm == null && b.distanceKm == null) return 0
-                  if (a.distanceKm == null) return 1
-                  if (b.distanceKm == null) return -1
-                  return a.distanceKm - b.distanceKm
-                })
-            }
-          } catch (err) {
-            console.error('Failed to list shops:', err)
+            console.error('Failed to fetch location-matched shops:', err)
+            discoveryError = 'Unable to load shops for this location right now. Please try again later.'
           }
         }
 
         // Cache known shop IDs for seamless cross-page navigation
         const ids = fetchedShops.map((s) => s.id).filter(Boolean)
-        if (ids.length) {
-          writeStorage('nb_cached_shop_ids', ids)
-          writeStorage('nb_cached_shops', fetchedShops)
-        }
+        writeStorage('nb_cached_shop_ids', ids)
+        writeStorage('nb_cached_shops', fetchedShops)
 
-        if (alive && fetchedShops.length) {
-          setShopsList(fetchedShops)
-        }
-
-        // 3. Fetch products across top nearby shops in parallel for multi-shop comparison
+        // Load products for the closest shops so comparisons follow the same location ranking.
         let prods = []
         try {
           const productPromises = fetchedShops.slice(0, 5).map(async (shop) => {
@@ -142,18 +119,18 @@ export default function HomePage() {
         }
 
         if (alive) {
-          setShopsList(fetchedShops)
-          if (prods.length) {
-            setAllProducts(prods)
-            writeStorage('nb_cached_products', prods)
-          }
-          // Update memory cache
           homeDataCache = {
             key: cacheKey,
             timestamp: Date.now(),
             shopsList: fetchedShops,
-            allProducts: prods.length ? prods : allProducts,
+            allProducts: prods,
+            nearbyAvailable,
+            discoveryRadiusKm,
+            discoveryError,
           }
+          setHomeData(homeDataCache)
+          writeStorage('nb_cached_shops', fetchedShops)
+          writeStorage('nb_cached_products', prods)
         }
       } catch (err) {
         console.error('Home load error:', err)
@@ -169,7 +146,7 @@ export default function HomePage() {
     return () => {
       alive = false
     }
-  }, [location?.latitude, location?.longitude, isCacheFresh, cacheKey])
+  }, [location?.latitude, location?.longitude, location?.pincode, isCacheFresh, cacheKey])
 
   // Group cross-shop products by canonical/normalized identity
   const canonicalProducts = useMemo(() => {
@@ -208,9 +185,9 @@ export default function HomePage() {
   const noResults = Boolean(query) && !visibleProducts.length && !visibleShops.length
 
   return (
-    <div className="min-h-full bg-[#100A14] text-white">
+    <div className="min-h-full bg-[#FFF7ED] text-ink">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#593650] bg-[#100A14]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-[#FFF7ED]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -218,15 +195,15 @@ export default function HomePage() {
             aria-label="Change delivery location"
             className="flex-1 text-left transition active:opacity-75"
           >
-            <span className="flex items-center gap-1 text-[11px] font-bold tracking-wide text-[#EC55C8]">
-              <MapPin className="h-3.5 w-3.5 text-[#EC55C8]" /> Deliver to
+            <span className="flex items-center gap-1 text-[11px] font-bold tracking-wide text-[#F97316]">
+              <MapPin className="h-3.5 w-3.5 text-[#F97316]" /> Deliver to
             </span>
-            <span className="flex items-center gap-1 text-sm sm:text-base font-extrabold tracking-tight truncate max-w-[240px] text-white">
-              {location ? (location.label || 'Hyderabad') : 'Set your location'}
-              <ChevronDown className="h-4 w-4 shrink-0 text-[#C4B4C9]" />
+            <span className="flex items-center gap-1 text-sm sm:text-base font-extrabold tracking-tight truncate max-w-[240px] text-ink">
+              {location ? (location.label || location.address || 'Saved location') : 'Set your location'}
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#6B7280]" />
             </span>
             {location?.updatedAt && (
-              <span className="block text-[10px] text-[#94849A]">
+              <span className="block text-[10px] text-[#6B7280]">
                 Updated {formatDateTime(location.updatedAt)}
               </span>
             )}
@@ -237,11 +214,11 @@ export default function HomePage() {
               type="button"
               onClick={openCart}
               aria-label={`Cart, ${itemCount} items`}
-              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#211522] border border-[#593650] text-white hover:border-[#EC55C8] transition active:scale-95"
+              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-ink hover:border-[#F97316] transition active:scale-95"
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-1 text-[11px] font-bold text-white shadow">
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-1 text-[11px] font-bold text-ink shadow">
                   {itemCount}
                 </span>
               )}
@@ -249,11 +226,11 @@ export default function HomePage() {
             <Link
               to={ROUTES.notifications}
               aria-label={`Notifications, ${unread} unread`}
-              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#211522] border border-[#593650] text-white hover:border-[#EC55C8] transition active:scale-95"
+              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-ink hover:border-[#F97316] transition active:scale-95"
             >
               <Bell className="h-5 w-5" />
               {unread > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-1 text-[11px] font-bold text-white shadow">
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-1 text-[11px] font-bold text-ink shadow">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
@@ -270,36 +247,27 @@ export default function HomePage() {
       </header>
 
       <div className="space-y-6 px-4 pb-8 pt-4">
-        {/* Promotional Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#593650] bg-gradient-to-r from-[#2B1B2D] via-[#481c4c] to-[#2B1B2D] p-4 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#EC55C8]/20 border border-[#EC55C8]/40 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#F58AD8] backdrop-blur-sm">
-                <Zap className="h-3.5 w-3.5 text-yellow-300 fill-yellow-300" />
-                Zapping Delivery in 14 mins
-              </span>
-              <h2 className="text-lg font-black tracking-tight pt-1 text-white">Get ₹100 OFF</h2>
-              <p className="text-xs text-[#C4B4C9]">on your first order with NearBuy</p>
-              <div className="pt-1.5">
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15">
-                  <Tag className="h-3 w-3 text-[#EC55C8]" /> USE CODE: ZAP100
-                </span>
-              </div>
+        <div className="relative overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-brand-50 p-5 shadow-card">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">NearBuy</p>
+              <h2 className="mt-1 text-lg font-extrabold tracking-tight text-ink">Everyday essentials, closer.</h2>
+              <p className="mt-1 text-sm text-subtext">Compare products from shops serving your selected location.</p>
             </div>
-            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[#EC55C8]/15 border border-[#EC55C8]/30 shadow-inner text-3xl font-extrabold text-white">
-              🛍️
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-float">
+              <ShoppingBag className="h-7 w-7" aria-hidden />
             </div>
           </div>
         </div>
 
         {/* Location setup prompt if not yet set */}
         {!location && (
-          <div className="flex items-center gap-3 rounded-2xl border border-[#593650] bg-[#211522] p-4 shadow-card">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#2B1B2D] text-[#EC55C8] border border-[#593650]">
+          <div className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FFF7ED] text-[#F97316] border border-[#E5E7EB]">
               <MapPin className="h-5 w-5" />
             </div>
-            <p className="flex-1 text-xs font-semibold text-white">
-              Set your location to see kirana shops near you.
+            <p className="flex-1 text-xs font-semibold text-ink">
+              Set your current location to discover shops that serve your area.
             </p>
             <Button size="sm" onClick={openSheet} className="text-xs">
               Set Location
@@ -321,11 +289,11 @@ export default function HomePage() {
         ) : (
           <>
             {/* Nearby Shops Section */}
-            <section>
+            <section id="popular-products">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-bold text-white">Nearby Shops</h2>
+                <h2 className="text-base font-bold text-ink">Nearby Shops</h2>
                 {visibleShops.length > 0 && (
-                  <span className="text-xs font-bold text-[#EC55C8] cursor-pointer hover:underline">See All &gt;</span>
+                  <span className="text-xs font-semibold text-subtext">{visibleShops.length} found</span>
                 )}
               </div>
 
@@ -341,28 +309,42 @@ export default function HomePage() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-dashed border-[#593650] bg-[#211522] p-5 text-center">
-                  <Store className="mx-auto h-8 w-8 text-[#94849A]" />
-                  <p className="mt-2 text-xs font-semibold text-white">No registered shops found yet</p>
-                  <p className="mt-1 text-[11px] text-[#94849A]">
-                    Register a shop with the Shop Owner app to begin listing products in this area.
+                <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-5 text-center">
+                  <Store className="mx-auto h-8 w-8 text-[#6B7280]" />
+                  <p className="mt-2 text-xs font-semibold text-ink">
+                    {discoveryError
+                      ? discoveryError
+                      : !location
+                      ? 'Choose a location to find shops'
+                      : nearbyAvailable
+                        ? `No approved shops within ${homeData.discoveryRadiusKm || 3} km`
+                        : isValidIndianPincode(location.pincode)
+                          ? `No approved shops found in PIN code ${location.pincode}`
+                          : 'Nearby shop discovery is unavailable for this location'}
                   </p>
-                  <Link
-                    to={ROUTES.ownerRegister}
-                    className="mt-3 inline-block rounded-full bg-[#2B1B2D] border border-[#593650] px-4 py-1.5 text-xs font-bold text-[#F58AD8] hover:bg-[#38233b]"
-                  >
-                    Open Shop Owner App
-                  </Link>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {discoveryError
+                      ? 'Please check your connection and try again.'
+                      : !location
+                      ? 'Use your current location to see shops that serve your area.'
+                      : 'Try another location or check back when approved shops are available nearby.'}
+                  </p>
                 </div>
               )}
             </section>
 
+            {location && !nearbyAvailable && isValidIndianPincode(location.pincode) && (
+              <p className="text-[11px] text-[#6B7280]" role="status">
+                Nearby distance matching is unavailable. Showing shops in PIN code {location.pincode} only.
+              </p>
+            )}
+
             {/* Popular Products Near You Section */}
-            <section>
+            <section id="popular-products">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-bold text-white">Popular Products Near You</h2>
+                <h2 className="text-base font-bold text-ink">Popular Products Near You</h2>
                 {visibleProducts.length > 0 && (
-                  <span className="text-xs font-bold text-[#EC55C8] cursor-pointer hover:underline">See All &gt;</span>
+                  <a href="#popular-products" className="text-xs font-bold text-brand-700 hover:underline">See All &gt;</a>
                 )}
               </div>
 

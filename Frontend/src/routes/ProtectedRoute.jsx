@@ -3,16 +3,29 @@ import { useAuth } from '../context/AuthContext'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 import { useCaptainAuth } from '../context/CaptainAuthContext'
 import { ROUTES } from '../config/routes'
+import RoleSelectionPage from '../features/auth/RoleSelectionPage'
 
 export function Splash() {
   return (
-    <div className="grid min-h-dvh place-items-center bg-gradient-to-br from-brand-900 via-purple-950 to-brand-700 text-white">
-      <div className="flex flex-col items-center gap-2">
-        <span className="animate-pulse text-4xl font-extrabold tracking-tight">NearBuy</span>
-        <span className="text-xs uppercase tracking-widest text-brand-200">Local shopping, made easy</span>
+    <div className="grid min-h-dvh place-items-center bg-canvas text-ink">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" aria-hidden="true" />
+        <span className="text-xs font-semibold text-subtext">Restoring your session</span>
       </div>
     </div>
   )
+}
+
+export function EntryRoute() {
+  const { status } = useAuth()
+  if (status === 'loading') return <Splash />
+  if (status === 'authed') return <Navigate to={ROUTES.home} replace />
+
+  const ownerSession = window.localStorage.getItem('nearbuy_owner_token')
+  const captainSession = window.localStorage.getItem('nearbuy_captain_token')
+  if (ownerSession && !captainSession) return <Navigate to={ROUTES.ownerDashboard} replace />
+  if (captainSession && !ownerSession) return <Navigate to={ROUTES.captainHome} replace />
+  return <RoleSelectionPage />
 }
 
 export function ProtectedRoute() {

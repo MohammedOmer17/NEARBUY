@@ -60,8 +60,8 @@ export default function RegisterPage() {
   return (
     <form onSubmit={submit} noValidate className="space-y-3.5">
       <div>
-        <h2 className="text-xl font-bold text-white">Create Your Account</h2>
-        <p className="mt-1 text-xs text-[#94849A]">Join NearBuy and shop from nearby kirana stores.</p>
+        <h2 className="text-xl font-bold text-ink">Create Your Account</h2>
+        <p className="mt-1 text-xs text-[#6B7280]">Join NearBuy and shop from nearby kirana stores.</p>
       </div>
 
       {serverError && (
@@ -128,27 +128,27 @@ export default function RegisterPage() {
 
       {/* Terms checkbox */}
       <div>
-        <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#C4B4C9] select-none">
+        <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#6B7280] select-none">
           <button
             type="button"
             onClick={() => setForm((f) => ({ ...f, agreeTerms: !f.agreeTerms }))}
-            className="mt-0.5 text-[#EC55C8] focus:outline-none"
+            className="mt-0.5 text-[#F97316] focus:outline-none"
             aria-checked={form.agreeTerms}
             role="checkbox"
           >
             {form.agreeTerms ? (
               <CheckSquare className="h-4 w-4" />
             ) : (
-              <Square className="h-4 w-4 text-[#94849A]" />
+              <Square className="h-4 w-4 text-[#6B7280]" />
             )}
           </button>
           <span>
             I agree to the{' '}
-            <span className="font-semibold text-[#EC55C8] hover:underline">
+            <span className="font-semibold text-[#F97316] hover:underline">
               Terms & Conditions
             </span>{' '}
             and{' '}
-            <span className="font-semibold text-[#EC55C8] hover:underline">
+            <span className="font-semibold text-[#F97316] hover:underline">
               Privacy Policy
             </span>
           </span>
@@ -162,14 +162,14 @@ export default function RegisterPage() {
         type="submit"
         full
         loading={submitting}
-        className="mt-2 text-sm shadow-md shadow-pink-500/25"
+        className="mt-2 text-sm shadow-md shadow-brand-500/25"
       >
         Create Account
       </Button>
 
-      <p className="pt-1 text-center text-xs text-[#94849A]">
+      <p className="pt-1 text-center text-xs text-[#6B7280]">
         Already have an account?{' '}
-        <Link to={ROUTES.login} className="font-bold text-[#EC55C8] hover:underline">
+        <Link to={ROUTES.login} className="font-bold text-[#F97316] hover:underline">
           Login
         </Link>
       </p>

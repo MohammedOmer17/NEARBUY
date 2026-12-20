@@ -8,6 +8,25 @@ export const isValidCoordinate = (lat, lng) =>
   Math.abs(Number(lat)) <= 90 &&
   Math.abs(Number(lng)) <= 180;
 
+export const DEFAULT_SHOP_DISCOVERY_RADIUS_KM = 3;
+export const isValidIndianPincode = (value) => /^[1-9]\d{5}$/.test(String(value || '').trim());
+
+export function getShopDiscoveryCacheKey(location) {
+  const latitude = isValidCoordinate(location?.latitude, location?.longitude)
+    ? Number(location.latitude)
+    : '';
+  const longitude = isValidCoordinate(location?.latitude, location?.longitude)
+    ? Number(location.longitude)
+    : '';
+  const pincode = isValidIndianPincode(location?.pincode) ? location.pincode : '';
+  return `${latitude}:${longitude}:${pincode}`;
+}
+
+export function getShopAreaLabel(shop) {
+  if (typeof shop?.samePincode !== 'boolean') return null
+  return shop.samePincode ? 'Same area' : 'Nearby area'
+}
+
 /**
  * Two-tier device geolocation:
  * 1. Attempts high accuracy GPS first (6s timeout)
@@ -49,15 +68,15 @@ export function getPosition() {
 export function geoErrorMessage(err) {
   switch (err?.code) {
     case 1:
-      return 'Location access was blocked. Please allow location permission in your browser or select an area below.';
+      return 'Location access was blocked. Allow browser location permission or enter your address details below.';
     case 2:
-      return 'Device location could not be determined. Please choose your locality from the list below.';
+      return 'Device location could not be determined. Try again or enter your address details below.';
     case 3:
-      return 'Location request timed out. Please try again or select your locality below.';
+      return 'Location request timed out. Try again or enter your address details below.';
     case 0:
-      return 'This browser does not support automatic location. Pick your locality below.';
+      return 'This browser does not support automatic location. Enter your address details below.';
     default:
-      return err?.message || 'Could not retrieve location. Please choose your locality below.';
+      return err?.message || 'Could not retrieve location. Try again or enter your address details below.';
   }
 }
 
@@ -88,6 +107,38 @@ export function haversineDistanceKm(lat1, lon1, lat2, lon2) {
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Number((R * c).toFixed(2));
+}
+
+export function rankShopsByDistance(
+  shops,
+  latitude,
+  longitude,
+  maxDistanceKm = DEFAULT_SHOP_DISCOVERY_RADIUS_KM,
+) {
+  const radius = Number(maxDistanceKm);
+  if (
+    !Array.isArray(shops) ||
+    !isValidCoordinate(latitude, longitude) ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  ) {
+    return [];
+  }
+
+  return shops
+    .map((shop) => ({
+      ...shop,
+      distanceKm: isValidCoordinate(shop?.location?.latitude, shop?.location?.longitude)
+        ? haversineDistanceKm(
+            latitude,
+            longitude,
+            shop.location.latitude,
+            shop.location.longitude,
+          )
+        : null,
+    }))
+    .filter((shop) => shop.distanceKm !== null && shop.distanceKm <= radius)
+    .sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
 export function formatDistance(val, fallback = '') {
@@ -126,6 +177,13 @@ export function formatDistance(val, fallback = '') {
     }
   }
   return fallback;
+}
+
+export function formatShopDistance(val, shop, fallback = '') {
+  const distance = formatDistance(val)
+  if (!distance) return fallback
+  const isApproximate = shop?.locationVerified !== true || shop?.isApproximate === true
+  return `${isApproximate ? 'Approx. ' : ''}${distance} (straight-line)`
 }
 
 export function formatDuration(val, fallback = '') {
@@ -307,6 +365,33 @@ export const HYDERABAD_LOCALITIES = [
     address: 'Nampally Station Road, Hyderabad - 500001',
     latitude: 17.392,
     longitude: 78.468,
+    pincode: '500001',
+  },
+  {
+    id: 'abids',
+    label: 'Abids, Hyderabad',
+    tag: 'Abids Road / Methodist College',
+    address: 'Abids, Hyderabad - 500001',
+    latitude: 17.393,
+    longitude: 78.473,
+    pincode: '500001',
+  },
+  {
+    id: 'troop-bazaar',
+    label: 'Troop Bazaar, Hyderabad',
+    tag: 'Troop Bazaar / Koti',
+    address: 'Troop Bazaar, Koti, Hyderabad - 500001',
+    latitude: 17.3852114,
+    longitude: 78.4779789,
+    pincode: '500001',
+  },
+  {
+    id: 'jagdish-market',
+    label: 'Jagdish Market, Hyderabad',
+    tag: 'Jagdish Market Road / Abids',
+    address: 'Jagdish Market Road, Abids, Hyderabad - 500001',
+    latitude: 17.3919974,
+    longitude: 78.4753794,
     pincode: '500001',
   },
   {

@@ -1,10 +1,17 @@
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const Shop = require('../models/ShopModel');
+const ShopOwner = require('../models/ShopOwnerModel');
 const CustomerModel = require('../models/CustomerModel');
+const { getShopDiscoveryRadiusKm } = require('../config/shopDiscovery');
+const {
+    extractIndianPincode,
+    getShopPincode,
+    normalizeIndianPincode,
+} = require('../utils/pincode');
 
 const allowedStatuses = ['active', 'inactive', 'suspended'];
-const editableFields = ['shopName', 'address', 'latitude', 'longitude', 'contact'];
+const editableFields = ['shopName', 'address', 'latitude', 'longitude', 'contact', 'pincode'];
 
 const getAuthenticatedOwnerId = (req, res) => {
     const ownerId = req.user?._id;
@@ -43,6 +50,16 @@ const updateMyShop = async (req, res) => {
             }
             updates[field] = req.body[field].trim();
         }
+    }
+
+    if (Object.hasOwn(req.body, 'pincode')) {
+        const pincode = normalizeIndianPincode(req.body.pincode);
+        if (!pincode) {
+            return res.status(400).json({ message: 'pincode must be a valid six-digit Indian PIN code' });
+        }
+        updates.pincode = pincode;
+    } else if (typeof updates.address === 'string') {
+        updates.pincode = extractIndianPincode(updates.address);
     }
 
     for (const field of ['latitude', 'longitude']) {
@@ -142,18 +159,84 @@ const calculateHaversineDistanceKm = (lat1, lon1, lat2, lon2) => {
 const isValidCoord = (num, min, max) =>
     num !== null && num !== undefined && typeof num === 'number' && Number.isFinite(num) && num >= min && num <= max;
 
+const rankNearbyShops = (shops, { latitude, longitude, pincode, radiusKm }) => {
+    const hasCustomerCoords =
+        isValidCoord(latitude, -90, 90) && isValidCoord(longitude, -180, 180);
+    const customerPincode = normalizeIndianPincode(pincode);
+
+    if (!hasCustomerCoords && !customerPincode) return [];
+
+    return shops
+        .filter((shop) =>
+            shop?.status === 'active' &&
+            shop.owner?.accountStatus === 'approved' &&
+            shop.owner?.isActive === true
+        )
+        .map((shop) => {
+            const { owner, ...customerShop } = shop;
+            const shopPincode = getShopPincode(shop);
+            const samePincode = Boolean(customerPincode && shopPincode === customerPincode);
+            const hasShopCoords =
+                shop?.location &&
+                isValidCoord(shop.location.latitude, -90, 90) &&
+                isValidCoord(shop.location.longitude, -180, 180);
+            const sortDistanceKm = hasCustomerCoords && hasShopCoords
+                ? calculateHaversineDistanceKm(
+                    latitude,
+                    longitude,
+                    shop.location.latitude,
+                    shop.location.longitude
+                )
+                : null;
+
+            return {
+                ...customerShop,
+                pincode: shopPincode,
+                samePincode,
+                sortDistanceKm,
+                isApproximate: shop.isApproximate === true || shop.locationVerified !== true,
+            };
+        })
+        .filter((shop) => {
+            if (!shop.pincode) return false;
+            if (!hasCustomerCoords) return shop.samePincode;
+            return shop.sortDistanceKm !== null && shop.sortDistanceKm <= radiusKm;
+        })
+        .sort((a, b) => {
+            if (a.samePincode !== b.samePincode) return a.samePincode ? -1 : 1;
+            if (a.sortDistanceKm === null && b.sortDistanceKm === null) {
+                return a.name?.localeCompare(b.name) || a.shopName?.localeCompare(b.shopName) || 0;
+            }
+            return a.sortDistanceKm - b.sortDistanceKm;
+        })
+        .map(({ sortDistanceKm, ...shop }) => ({
+            ...shop,
+            distanceKm: sortDistanceKm === null ? null : Number(sortDistanceKm.toFixed(2)),
+        }));
+};
+
 const getNearbyShops = async (req, res) => {
     try {
-        const { latitude, longitude, maxDistanceKm } = req.query;
+        const { latitude, longitude } = req.query;
         let lat = latitude !== undefined && latitude !== null && latitude !== '' ? Number(latitude) : null;
         let lng = longitude !== undefined && longitude !== null && longitude !== '' ? Number(longitude) : null;
-        const maxDist =
-            maxDistanceKm !== undefined && Number.isFinite(Number(maxDistanceKm)) && Number(maxDistanceKm) > 0
-                ? Number(maxDistanceKm)
-                : 30; // default 30 km radius
+        let pincode = normalizeIndianPincode(req.query.pincode);
 
-        // If coordinates not passed in query, fallback to customer profile location if authenticated
-        if ((lat === null || lng === null) && (req.cookies?.token || req.headers.authorization)) {
+        if (req.query.pincode && !pincode) {
+            return res.status(400).json({ success: false, message: 'pincode must be a valid six-digit Indian PIN code' });
+        }
+
+        const hasLatitude = latitude !== undefined && latitude !== null && latitude !== '';
+        const hasLongitude = longitude !== undefined && longitude !== null && longitude !== '';
+        if (hasLatitude !== hasLongitude) {
+            return res.status(400).json({ success: false, message: 'latitude and longitude must be provided together' });
+        }
+        if (hasLatitude && (!isValidCoord(lat, -90, 90) || !isValidCoord(lng, -180, 180))) {
+            return res.status(400).json({ success: false, message: 'latitude and longitude must be valid coordinates' });
+        }
+
+        // Use the authenticated customer's saved location only when the request omitted it.
+        if (!hasLatitude && !pincode && (req.cookies?.token || req.headers.authorization)) {
             try {
                 const token = req.cookies?.token || req.headers.authorization?.split(' ')[1];
                 if (token) {
@@ -167,63 +250,43 @@ const getNearbyShops = async (req, res) => {
                         lat = customer.location.latitude;
                         lng = customer.location.longitude;
                     }
+                    pincode = normalizeIndianPincode(customer?.location?.pincode);
                 }
             } catch {
-                // Ignore optional auth token extraction failure
+                // Optional authentication does not block public PIN-code discovery.
             }
         }
 
+        const radiusKm = getShopDiscoveryRadiusKm();
         const filter = { status: 'active' };
         const shops = await Shop.find(filter)
-            .select('shopName address location contact status paymentDetails')
+            .select('owner shopName address pincode location locationSource locationVerified locationType isApproximate contact googleMapsUrl status paymentDetails')
+            .populate({
+                path: 'owner',
+                match: { accountStatus: 'approved', isActive: true },
+                select: 'accountStatus isActive',
+                model: ShopOwner,
+            })
             .lean();
 
-        res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+        const rankedShops = rankNearbyShops(shops, {
+            latitude: lat,
+            longitude: lng,
+            pincode,
+            radiusKm,
+        });
+        const hasCustomerCoords =
+            isValidCoord(lat, -90, 90) && isValidCoord(lng, -180, 180);
+        const nearbyAvailable = hasCustomerCoords;
+        res.setHeader('Cache-Control', 'private, max-age=15, stale-while-revalidate=30');
 
-        const hasCustomerCoords = lat !== null && lng !== null && isValidCoord(lat, -90, 90) && isValidCoord(lng, -180, 180);
-
-        if (hasCustomerCoords) {
-            const rankedShops = shops
-                .map((shop) => {
-                    const hasShopCoords =
-                        shop &&
-                        shop.location &&
-                        isValidCoord(shop.location.latitude, -90, 90) &&
-                        isValidCoord(shop.location.longitude, -180, 180);
-
-                    const distanceKm = hasShopCoords
-                        ? Number(
-                              calculateHaversineDistanceKm(
-                                  lat,
-                                  lng,
-                                  shop.location.latitude,
-                                  shop.location.longitude
-                              ).toFixed(2)
-                          )
-                        : null;
-
-                    return {
-                        ...shop,
-                        distanceKm,
-                    };
-                })
-                .filter((shop) => shop.distanceKm === null || shop.distanceKm <= maxDist)
-                .sort((a, b) => {
-                    if (a.distanceKm == null && b.distanceKm == null) return 0;
-                    if (a.distanceKm == null) return 1;
-                    if (b.distanceKm == null) return -1;
-                    return a.distanceKm - b.distanceKm;
-                });
-
-            return res.status(200).json({ success: true, count: rankedShops.length, shops: rankedShops });
-        }
-
-        const shopsWithoutDist = shops.map((shop) => ({
-            ...shop,
-            distanceKm: null,
-        }));
-
-        return res.status(200).json({ success: true, count: shopsWithoutDist.length, shops: shopsWithoutDist });
+        return res.status(200).json({
+            success: true,
+            count: rankedShops.length,
+            shops: rankedShops,
+            nearbyAvailable,
+            discoveryRadiusKm: radiusKm,
+        });
     } catch (error) {
         console.error('Failed to retrieve nearby shops:', error);
         return res.status(500).json({ success: false, message: 'Unable to retrieve nearby shops' });
@@ -237,4 +300,5 @@ module.exports = {
     updateShopStatus,
     getNearbyShops,
     calculateHaversineDistanceKm,
+    rankNearbyShops,
 };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { groupProductsByIdentity, normalizeProduct } from './normalizers.js'
+import { groupProductsByIdentity, normalizeProduct, normalizeShop } from './normalizers.js'
 
 test('groups same branded product offers while preserving shop IDs and prices', () => {
   const base = { name: 'Bath Soap', brand: 'Fresh Day', category: 'Personal Care', unit: 'piece' }
@@ -97,4 +97,20 @@ test('normalizeProduct accurately normalizes prices, units, and availability for
 
   assert.equal(missingPrice.price, 0)
   assert.equal(missingPrice.shopId, 'shop-azhar')
+})
+
+test('normalizeShop preserves PIN priority and marks unverified location distance approximate', () => {
+  const shop = normalizeShop({
+    _id: 'shop-demo-location',
+    shopName: 'Demo Kirana',
+    pincode: '500001',
+    samePincode: true,
+    distanceKm: 1.24,
+    locationVerified: false,
+  })
+
+  assert.equal(shop.pincode, '500001')
+  assert.equal(shop.samePincode, true)
+  assert.equal(shop.distanceKm, 1.24)
+  assert.equal(shop.isApproximate, true)
 })

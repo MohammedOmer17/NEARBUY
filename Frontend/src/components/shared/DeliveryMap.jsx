@@ -17,28 +17,28 @@ import { formatDistance, formatDuration, isValidCoordinate } from '../../utils/g
 
 // Helper to construct custom Leaflet DivIcons
 function createMarkerIcon({ type, label, pulsing = false }) {
-  let bgClass = 'bg-brand-600 text-white shadow-brand-500/30'
+  let bgClass = 'bg-brand-600 text-ink shadow-brand-500/30'
   let iconSvg = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
 
   if (type === 'captain') {
-    bgClass = 'bg-pink-600 text-white shadow-pink-500/40'
+    bgClass = 'bg-brand-600 text-ink shadow-brand-500/40'
     iconSvg = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.5 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7zm13 0a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM9 13.5l3-6h4.5M16 11l2-3.5h3"/></svg>'
   } else if (type === 'shop') {
-    bgClass = 'bg-purple-700 text-white shadow-purple-500/40'
+    bgClass = 'bg-brand-700 text-ink shadow-brand-500/40'
     iconSvg = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18l-2 9H5L3 3zm2 9v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>'
   } else if (type === 'customer') {
-    bgClass = 'bg-emerald-600 text-white shadow-emerald-500/40'
+    bgClass = 'bg-emerald-600 text-ink shadow-emerald-500/40'
     iconSvg = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>'
   }
 
   const pulseRing = pulsing
     ? `<span class="absolute -inset-1 rounded-full animate-ping opacity-75 ${
-        type === 'captain' ? 'bg-pink-400' : 'bg-brand-400'
+        type === 'captain' ? 'bg-brand-500' : 'bg-brand-400'
       }"></span>`
     : ''
 
   const labelHtml = label
-    ? `<div class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900/90 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm pointer-events-none">${label}</div>`
+    ? `<div class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900/90 px-1.5 py-0.5 text-[9px] font-black text-ink shadow-sm pointer-events-none">${label}</div>`
     : ''
 
   return L.divIcon({
@@ -78,6 +78,7 @@ export default function DeliveryMap({
 }) {
   const mapContainerRef = useRef(null)
   const mapInstanceRef = useRef(null)
+  const initialCenterRef = useRef(null)
   const markersLayerRef = useRef(null)
   const routeLayerRef = useRef(null)
   const [mapReady, setMapReady] = useState(false)
@@ -94,6 +95,19 @@ export default function DeliveryMap({
   const customerLat = customer?.latitude ?? customer?.location?.latitude
   const customerLng = customer?.longitude ?? customer?.location?.longitude
   const hasCustomer = isValidCoordinate(customerLat, customerLng)
+  const routeCoordinates = route?.coordinates || route?.route?.coordinates
+  const initialCenter = useMemo(() => {
+    if (hasCaptain) return [Number(captainLat), Number(captainLng)]
+    if (hasShop) return [Number(shopLat), Number(shopLng)]
+    if (hasCustomer) return [Number(customerLat), Number(customerLng)]
+    const firstRoutePoint = routeCoordinates?.[0]
+    if (Array.isArray(firstRoutePoint) && isValidCoordinate(firstRoutePoint[0], firstRoutePoint[1])) {
+      return [Number(firstRoutePoint[0]), Number(firstRoutePoint[1])]
+    }
+    return null
+  }, [hasCaptain, captainLat, captainLng, hasShop, shopLat, shopLng, hasCustomer, customerLat, customerLng, routeCoordinates])
+  const hasMapLocation = Boolean(initialCenter)
+  initialCenterRef.current = initialCenter
 
   // Compute active navigation destination and origin for Google Maps
   const navUrl = useMemo(() => {
@@ -148,13 +162,11 @@ export default function DeliveryMap({
 
   // Initialize Leaflet Map
   useEffect(() => {
-    if (!mapContainerRef.current) return
+    if (!mapContainerRef.current || !hasMapLocation) return
     if (mapInstanceRef.current) return
 
-    // Default center to Hyderabad (Murad Nagar hub)
-    const initialCenter = [17.3824, 78.4418]
     const map = L.map(mapContainerRef.current, {
-      center: initialCenter,
+      center: initialCenterRef.current,
       zoom: 14,
       zoomControl: false,
       attributionControl: false,
@@ -210,7 +222,7 @@ export default function DeliveryMap({
       routeLayerRef.current = null
       setMapReady(false)
     }
-  }, [])
+  }, [hasMapLocation])
 
   // Update Markers and Route on data changes
   useEffect(() => {
@@ -261,7 +273,7 @@ export default function DeliveryMap({
       })
       const shopPopup = `
         <div class="text-xs p-1">
-          <p class="font-extrabold text-purple-950">${shop?.name || 'Merchant Shop'}</p>
+          <p class="font-extrabold text-brand-50">${shop?.name || 'Merchant Shop'}</p>
           <p class="text-[10px] text-slate-600">${shop?.address || 'Pickup Point'}</p>
         </div>
       `
@@ -399,18 +411,18 @@ export default function DeliveryMap({
   const formattedDur = !isOutOfRange ? formatDuration(duration) : ''
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl border border-[#593650] bg-[#211522] shadow-card ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-card ${className}`}>
       {/* Header bar / Title */}
-      <div className="flex items-center justify-between border-b border-[#593650] bg-[#170F1B]/95 px-4 py-3 text-white backdrop-blur z-20 relative">
+      <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#FFFFFF]/95 px-4 py-3 text-ink backdrop-blur z-20 relative">
         <div className="flex items-center gap-2">
-          <div className="grid h-7 w-7 place-items-center rounded-xl bg-[#EC55C8]/20 text-[#EC55C8]">
+          <div className="grid h-7 w-7 place-items-center rounded-xl bg-[#F97316]/20 text-[#F97316]">
             <Navigation className="h-4 w-4" />
           </div>
           <div>
-            <span className="text-xs font-black tracking-tight text-white block">
+            <span className="text-xs font-black tracking-tight text-ink block">
               {title || (activeLeg === 'captain_to_shop' ? 'Route to Merchant Store' : 'Route to Customer Drop')}
             </span>
-            <span className="text-[10px] text-[#94849A] block font-medium">
+            <span className="text-[10px] text-[#6B7280] block font-medium">
               {activeLeg === 'captain_to_shop'
                 ? `Pickup: ${shop?.name || 'Merchant Shop'}`
                 : `Destination: ${customer?.name || 'Customer'}`}
@@ -420,8 +432,8 @@ export default function DeliveryMap({
 
         {/* Live Route Distance & Duration Pill */}
         {(formattedDist || formattedDur) && (
-          <div className="flex items-center gap-1.5 rounded-full bg-[#100A14] px-2.5 py-1 text-[11px] font-bold text-white border border-[#593650] shadow-sm">
-            <Clock className="h-3 w-3 text-[#EC55C8]" />
+          <div className="flex items-center gap-1.5 rounded-full bg-[#FFF7ED] px-2.5 py-1 text-[11px] font-bold text-ink border border-[#E5E7EB] shadow-sm">
+            <Clock className="h-3 w-3 text-[#F97316]" />
             <span>
               {formattedDur ? `${formattedDur}` : ''}
               {formattedDur && formattedDist ? ' • ' : ''}
@@ -432,15 +444,17 @@ export default function DeliveryMap({
       </div>
 
       {/* Map Canvas */}
-      <div className={`relative w-full ${height} z-10 bg-[#100A14]`}>
-        <div ref={mapContainerRef} className="h-full w-full" />
+      <div className={`relative w-full ${height} z-10 bg-[#FFF7ED]`}>
+        {initialCenter ? (
+          <>
+            <div ref={mapContainerRef} className="h-full w-full" />
 
         {/* Floating Map Zoom & Recenter Controls */}
         <div className="absolute top-3 right-3 z-[400] flex flex-col gap-1.5 shadow-md">
           <button
             type="button"
             onClick={handleZoomIn}
-            className="grid h-8 w-8 place-items-center rounded-xl bg-[#211522]/95 border border-[#593650] text-white hover:bg-[#2B1B2D] active:scale-95 shadow transition"
+            className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFFFFF]/95 border border-[#E5E7EB] text-ink hover:bg-[#FFF7ED] active:scale-95 shadow transition"
             aria-label="Zoom in"
           >
             <Plus className="h-4 w-4" />
@@ -448,7 +462,7 @@ export default function DeliveryMap({
           <button
             type="button"
             onClick={handleZoomOut}
-            className="grid h-8 w-8 place-items-center rounded-xl bg-[#211522]/95 border border-[#593650] text-white hover:bg-[#2B1B2D] active:scale-95 shadow transition"
+            className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFFFFF]/95 border border-[#E5E7EB] text-ink hover:bg-[#FFF7ED] active:scale-95 shadow transition"
             aria-label="Zoom out"
           >
             <Minus className="h-4 w-4" />
@@ -456,7 +470,7 @@ export default function DeliveryMap({
           <button
             type="button"
             onClick={handleRecenter}
-            className="grid h-8 w-8 place-items-center rounded-xl bg-[#211522]/95 border border-[#593650] text-[#EC55C8] hover:bg-[#2B1B2D] active:scale-95 shadow transition"
+            className="grid h-8 w-8 place-items-center rounded-xl bg-[#FFFFFF]/95 border border-[#E5E7EB] text-[#F97316] hover:bg-[#FFF7ED] active:scale-95 shadow transition"
             aria-label="Fit route"
             title="Recenter Map"
           >
@@ -466,41 +480,51 @@ export default function DeliveryMap({
 
         {/* Live GPS Broadcast Indicator Overlay */}
         <div className="absolute top-3 left-3 z-[400] max-w-[210px] sm:max-w-xs">
-          {gpsActive ? (
-            <div className="flex items-center gap-1.5 rounded-full bg-[#100A14]/90 px-2.5 py-1 text-[10px] font-bold text-[#20C878] border border-[#593650] backdrop-blur shadow-sm">
+          {gpsError ? (
+            <div className="flex items-center gap-1.5 rounded-xl border border-danger/20 bg-danger-50/95 px-2.5 py-1 text-[10px] font-medium text-danger backdrop-blur shadow-sm">
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              <span className="truncate">{gpsError}</span>
+            </div>
+          ) : gpsActive ? (
+            <div className="flex items-center gap-1.5 rounded-full bg-[#FFF7ED]/90 px-2.5 py-1 text-[10px] font-bold text-[#16A34A] border border-[#E5E7EB] backdrop-blur shadow-sm">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#20C878] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#20C878]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16A34A] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#16A34A]"></span>
               </span>
               <span>Live GPS Broadcast</span>
-            </div>
-          ) : gpsError ? (
-            <div className="flex items-center gap-1.5 rounded-xl bg-rose-950/90 px-2.5 py-1 text-[10px] font-medium text-rose-300 border border-rose-800/80 backdrop-blur shadow-sm">
-              <AlertCircle className="h-3 w-3 shrink-0 text-rose-400" />
-              <span className="truncate">{gpsError}</span>
             </div>
           ) : null}
         </div>
 
         {/* Legend Overlay at Bottom Left */}
-        <div className="absolute bottom-3 left-3 z-[400] hidden sm:flex items-center gap-2 rounded-xl bg-[#170F1B]/90 px-2.5 py-1 text-[10px] font-semibold text-[#C4B4C9] border border-[#593650] backdrop-blur pointer-events-none">
+        <div className="absolute bottom-3 left-3 z-[400] hidden sm:flex items-center gap-2 rounded-xl bg-[#FFFFFF]/90 px-2.5 py-1 text-[10px] font-semibold text-[#6B7280] border border-[#E5E7EB] backdrop-blur pointer-events-none">
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#EC55C8] inline-block" /> Captain
+            <span className="h-2 w-2 rounded-full bg-[#F97316] inline-block" /> Captain
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#B65DDA] inline-block" /> Shop
+            <span className="h-2 w-2 rounded-full bg-[#EA580C] inline-block" /> Shop
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#20C878] inline-block" /> Customer
+            <span className="h-2 w-2 rounded-full bg-[#16A34A] inline-block" /> Customer
           </span>
         </div>
+          </>
+        ) : (
+          <div className="grid h-full place-items-center px-6 text-center">
+            <div className="max-w-xs">
+              <MapPin className="mx-auto h-7 w-7 text-brand-600" aria-hidden />
+              <p className="mt-2 text-sm font-semibold text-ink">Map location unavailable</p>
+              <p className="mt-1 text-xs leading-5 text-subtext">The delivery service has not provided coordinates for this route.</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Action Footer: Prominent "Navigate in Google Maps" Button */}
       {showGoogleNavButton && navUrl && (
-        <div className="border-t border-[#593650] bg-[#170F1B] px-4 py-2.5 flex items-center justify-between text-xs z-20 relative">
-          <div className="text-[11px] text-[#C4B4C9] flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-[#EC55C8]" />
+        <div className="border-t border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 flex items-center justify-between text-xs z-20 relative">
+          <div className="text-[11px] text-[#6B7280] flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-[#F97316]" />
             <span>
               {activeLeg === 'captain_to_shop'
                 ? `Destination: ${shop?.name || 'Merchant Shop'}`
@@ -512,7 +536,7 @@ export default function DeliveryMap({
             href={navUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-3.5 py-1.5 text-xs font-bold text-white shadow-md hover:brightness-110 active:scale-95 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#EA580C] px-3.5 py-1.5 text-xs font-bold text-ink shadow-md hover:brightness-110 active:scale-95 transition"
           >
             <span>Navigate in Google Maps</span>
             <ExternalLink className="h-3.5 w-3.5" />

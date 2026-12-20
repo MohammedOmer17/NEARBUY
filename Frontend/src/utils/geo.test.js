@@ -3,8 +3,12 @@ import test from 'node:test'
 import {
   isValidCoordinate,
   haversineDistanceKm,
+  rankShopsByDistance,
   formatDistance,
+  formatShopDistance,
   formatDuration,
+  getShopAreaLabel,
+  getShopDiscoveryCacheKey,
   getNearestLocality,
   getNearestLocalityLabel,
   HYDERABAD_LOCALITIES,
@@ -30,6 +34,36 @@ test('haversineDistanceKm computes accurate distance between Erragadda and Murad
   assert.ok(distance >= 7.8 && distance <= 8.8, `Expected ~8.1 km, got ${distance}`)
 })
 
+test('rankShopsByDistance sorts nearest first and excludes unknown or out-of-radius shops', () => {
+  const shops = [
+    { id: 'far', location: { latitude: 17.45, longitude: 78.44 } },
+    { id: 'unknown', location: null },
+    { id: 'near', location: { latitude: 17.393, longitude: 78.473 } },
+    { id: 'middle', location: { latitude: 17.3852, longitude: 78.478 } },
+  ]
+
+  const ranked = rankShopsByDistance(shops, 17.392, 78.477, 2)
+
+  assert.deepEqual(ranked.map((shop) => shop.id), ['near', 'middle'])
+  assert.ok(ranked[0].distanceKm < ranked[1].distanceKm)
+})
+
+test('location-keyed shop discovery refreshes for changed PIN codes and coordinates', () => {
+  const troopBazaar = { latitude: 17.3852114, longitude: 78.4779789, pincode: '500001' }
+  const changedPincode = { ...troopBazaar, pincode: '500028' }
+  const changedCoordinates = { ...troopBazaar, latitude: 17.3824 }
+
+  assert.notEqual(getShopDiscoveryCacheKey(troopBazaar), getShopDiscoveryCacheKey(changedPincode))
+  assert.notEqual(getShopDiscoveryCacheKey(troopBazaar), getShopDiscoveryCacheKey(changedCoordinates))
+  assert.equal(getShopDiscoveryCacheKey({ pincode: '500001' }), '::500001')
+})
+
+test('shop area labels reflect backend PIN-code priority', () => {
+  assert.equal(getShopAreaLabel({ samePincode: true }), 'Same area')
+  assert.equal(getShopAreaLabel({ samePincode: false }), 'Nearby area')
+  assert.equal(getShopAreaLabel({}), null)
+})
+
 test('formatDistance formats km cleanly', () => {
   assert.equal(formatDistance(1.234), '1.2 km')
   assert.equal(formatDistance(0.55), '0.6 km')
@@ -38,6 +72,18 @@ test('formatDistance formats km cleanly', () => {
   assert.equal(formatDistance({ meters: 1500 }), '1.5 km')
   assert.equal(formatDistance({ text: '3.4 km' }), '3.4 km')
   assert.equal(formatDistance('1.4 km'), '1.4 km')
+})
+
+test('formatShopDistance labels unverified coordinates as approximate straight-line distances', () => {
+  assert.equal(
+    formatShopDistance(1.234, { locationSource: 'manual_demo', locationVerified: false }),
+    'Approx. 1.2 km (straight-line)',
+  )
+  assert.equal(
+    formatShopDistance(1.234, { locationVerified: true }),
+    '1.2 km (straight-line)',
+  )
+  assert.equal(formatShopDistance(null, {}, 'Distance unavailable'), 'Distance unavailable')
 })
 
 test('formatDuration formats minutes and seconds cleanly', () => {
@@ -64,6 +110,12 @@ test('getNearestLocality resolves Murad Nagar accurately for Murad Nagar coordin
   assert.equal(locality.pincode, '500028')
 })
 
+test('getNearestLocality resolves the recently added Hyderabad localities', () => {
+  assert.equal(getNearestLocality(17.393, 78.473).id, 'abids')
+  assert.equal(getNearestLocality(17.3852114, 78.4779789).id, 'troop-bazaar')
+  assert.equal(getNearestLocality(17.3919974, 78.4753794).id, 'jagdish-market')
+})
+
 test('getNearestLocalityLabel returns clean locality name', () => {
   const label = getNearestLocalityLabel(17.3824, 78.4418)
   assert.equal(label, 'Murad Nagar, Hyderabad')
@@ -78,4 +130,26 @@ test('HYDERABAD_LOCALITIES has valid data for all entries', () => {
     assert.ok(isValidCoordinate(loc.latitude, loc.longitude), `Invalid coords for ${loc.label}`)
     assert.ok(loc.pincode && /^\d{6}$/.test(loc.pincode), `Invalid pincode for ${loc.label}`)
   }
+})
+
+test('Abids, Troop Bazaar, and Jagdish Market are searchable selectable localities', () => {
+  const expectedLocalities = [
+    ['abids', 'Abids, Hyderabad'],
+    ['troop-bazaar', 'Troop Bazaar, Hyderabad'],
+    ['jagdish-market', 'Jagdish Market, Hyderabad'],
+  ]
+
+  for (const [id, label] of expectedLocalities) {
+    const locality = HYDERABAD_LOCALITIES.find((entry) => entry.id === id)
+    assert.ok(locality, `${label} should be available in the location selector`)
+    assert.equal(locality.label, label)
+    assert.equal(locality.pincode, '500001')
+    assert.ok(isValidCoordinate(locality.latitude, locality.longitude))
+    assert.ok(locality.label.toLowerCase().includes(label.split(',')[0].toLowerCase()))
+  }
+
+  const muradNagar = HYDERABAD_LOCALITIES.find((entry) => entry.id === 'murad-nagar')
+  assert.equal(muradNagar.latitude, 17.3824)
+  assert.equal(muradNagar.longitude, 78.4418)
+  assert.equal(muradNagar.pincode, '500028')
 })

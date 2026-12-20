@@ -21,10 +21,10 @@ export default function OrdersPage() {
   const shown = orders.filter((o) => (tab === 'active') === !TERMINAL.includes(o.status))
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-12">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-12">
       <PageHeader title="Your orders" back={false} />
       <div className="px-4 pt-4">
-        <div className="grid grid-cols-2 rounded-full bg-[#170F1B] border border-[#593650] p-1 shadow-card" role="tablist">
+        <div className="grid grid-cols-2 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] p-1 shadow-card" role="tablist">
           {[['active', 'Active'], ['past', 'Past']].map(([k, label]) => (
             <button
               key={k}
@@ -33,8 +33,8 @@ export default function OrdersPage() {
               onClick={() => setTab(k)}
               className={`h-10 rounded-full text-xs font-bold transition-all duration-150 ${
                 tab === k
-                  ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-md shadow-pink-500/25'
-                  : 'text-[#94849A] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-md shadow-brand-500/25'
+                  : 'text-[#6B7280] hover:text-ink'
               }`}
             >
               {label}
@@ -57,19 +57,19 @@ export default function OrdersPage() {
                 <Link
                   key={o?.id || o?._id}
                   to={ROUTES.order(o?.id || o?._id)}
-                  className="block rounded-2xl border border-[#593650] bg-[#211522] p-4 shadow-card transition duration-150 hover:border-[#EC55C8]/60 active:scale-[0.99]"
+                  className="block rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card transition duration-150 hover:border-[#F97316]/60 active:scale-[0.99]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-bold text-white text-sm">{o?.shopName || 'Shop'}</p>
-                      <p className="text-xs text-[#94849A]">{formatDateTime(o?.createdAt)}</p>
+                      <p className="truncate font-bold text-ink text-sm">{o?.shopName || 'Shop'}</p>
+                      <p className="text-xs text-[#6B7280]">{formatDateTime(o?.createdAt)}</p>
                     </div>
                     <OrderStatusBadge status={o?.status} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 text-sm pt-2 border-t border-[#593650]/60">
+                  <div className="mt-3 flex items-center justify-between gap-3 text-sm pt-2 border-t border-[#E5E7EB]/60">
                     <div className="flex min-w-0 items-center gap-2">
                       {firstItem && (
-                        <div className="h-9 w-9 shrink-0 rounded-lg bg-[#170F1B] border border-[#593650] p-0.5 flex items-center justify-center">
+                        <div className="h-9 w-9 shrink-0 rounded-lg bg-[#FFFFFF] border border-[#E5E7EB] p-0.5 flex items-center justify-center">
                           <ProductImage
                             src={firstItem.image}
                             alt={firstItem.name || ''}
@@ -78,13 +78,13 @@ export default function OrdersPage() {
                           />
                         </div>
                       )}
-                      <span className="truncate text-xs text-[#94849A]">
+                      <span className="truncate text-xs text-[#6B7280]">
                         {orderItems.length} {orderItems.length === 1 ? 'item' : 'items'} · {o?.fulfillmentType === 'delivery' ? 'Delivery' : 'Pickup'}
                       </span>
                     </div>
-                    <span className="flex shrink-0 items-center font-bold text-white gap-1">
+                    <span className="flex shrink-0 items-center font-bold text-ink gap-1">
                       {formatCurrency(o?.totalAmount || 0)}
-                      <ChevronRight className="h-4 w-4 text-[#94849A]" />
+                      <ChevronRight className="h-4 w-4 text-[#6B7280]" />
                     </span>
                   </div>
                 </Link>

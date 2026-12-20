@@ -56,11 +56,11 @@ export default function PageHeader({
         type="button"
         onClick={openCart}
         aria-label={`Cart, ${itemCount} items`}
-        className="relative grid h-10 w-10 place-items-center rounded-full bg-[#211522] border border-[#593650] text-white hover:border-[#EC55C8] transition active:scale-95 shadow-sm"
+        className="relative grid h-10 w-10 place-items-center rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-ink hover:border-[#F97316] transition active:scale-95 shadow-sm"
       >
-        <ShoppingBag className="h-5 w-5 text-white" />
+        <ShoppingBag className="h-5 w-5 text-ink" />
         {itemCount > 0 && (
-          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-1 text-[11px] font-bold text-white shadow">
+          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-1 text-[11px] font-bold text-ink shadow">
             {itemCount}
           </span>
         )}
@@ -68,17 +68,17 @@ export default function PageHeader({
     ) : null
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[#593650] bg-[#100A14]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur text-white">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[#E5E7EB] bg-[#FFF7ED]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur text-ink">
       {back && (
         <button
           onClick={goBack}
           aria-label="Go back"
-          className="grid h-10 w-10 place-items-center rounded-full text-white hover:bg-white/10 active:scale-95 transition"
+          className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-white/10 active:scale-95 transition"
         >
-          <ChevronLeft className="h-6 w-6 text-white" />
+          <ChevronLeft className="h-6 w-6 text-ink" />
         </button>
       )}
-      <h1 className={`min-w-0 flex-1 truncate text-lg font-black text-white ${back ? '' : 'pl-2'}`}>{title}</h1>
+      <h1 className={`min-w-0 flex-1 truncate text-lg font-black text-ink ${back ? '' : 'pl-2'}`}>{title}</h1>
       {right !== undefined ? right : defaultRight}
     </header>
   )

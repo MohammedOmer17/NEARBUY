@@ -19,17 +19,50 @@ const shopSchema = new mongoose.Schema(
     },
     shopName: requiredTrimmedString("Shop name"),
     address: requiredTrimmedString("Address"),
+    pincode: {
+      type: String,
+      trim: true,
+      default: null,
+      match: [/^[1-9]\d{5}$/, "PIN code must be a valid six-digit Indian PIN code"],
+    },
     location: {
       latitude: {
         type: Number,
-        required: [true, "Latitude is required"],
+        default: null,
       },
       longitude: {
         type: Number,
-        required: [true, "Longitude is required"],
+        default: null,
       },
     },
-    contact: requiredTrimmedString("Contact"),
+    locationSource: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    locationVerified: {
+      type: Boolean,
+      default: false,
+    },
+    locationType: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    isApproximate: {
+      type: Boolean,
+      default: false,
+    },
+    contact: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    googleMapsUrl: {
+      type: String,
+      trim: true,
+      default: null,
+    },
     paymentDetails: {
       upiId: {
         type: String,

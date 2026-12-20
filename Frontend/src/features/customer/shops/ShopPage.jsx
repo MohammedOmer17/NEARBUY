@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation as useRouterLocation, useParams } from 'react-router-dom'
-import { MapPin, PackageSearch, Store, Star, Heart, ShoppingBag } from 'lucide-react'
+import { PackageSearch, Store, Star, ShoppingBag } from 'lucide-react'
 import { useAsync } from '../../../hooks/useAsync'
 import { useLocation } from '../../../context/LocationContext'
 import { useCart } from '../../../context/CartContext'
 import { productApi, shopApi } from '../../../services/api'
-import { haversineDistanceKm, isValidCoordinate, formatDistance } from '../../../utils/geo'
+import { haversineDistanceKm, isValidCoordinate, formatShopDistance } from '../../../utils/geo'
 import PageHeader from '../../../components/shared/PageHeader'
 import SearchBar from '../../../components/shared/SearchBar'
 import CategoryChips from '../../../components/shared/CategoryChips'
@@ -21,7 +21,6 @@ export default function ShopPage() {
   const { itemCount, openCart, addItem, quantityOf } = useCart()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
-  const [isFavorite, setIsFavorite] = useState(false)
   const [fetchedShop, setFetchedShop] = useState(null)
   const { data: products, loading, error, reload } = useAsync(() => productApi.byShop(shopId), [shopId])
 
@@ -96,9 +95,16 @@ export default function ShopPage() {
     }
 
     return {
-      name: fromNav?.name || uniqueProducts?.[0]?.shopName || 'Local Kirana Store',
-      address: fromNav?.address || uniqueProducts?.[0]?.shopAddress || 'Murad Nagar, Hyderabad',
+      name: fromNav?.name || uniqueProducts?.[0]?.shopName || '',
+      address: fromNav?.address || uniqueProducts?.[0]?.shopAddress || '',
+      rating: fromNav?.rating ?? uniqueProducts?.[0]?.shopRating,
+      ratingCount: fromNav?.ratingCount ?? uniqueProducts?.[0]?.shopRatingCount,
+      googleMapsUrl: fromNav?.googleMapsUrl || null,
       distanceKm: computedDistance,
+      locationSource: fromNav?.locationSource || null,
+      locationVerified: fromNav?.locationVerified,
+      locationType: fromNav?.locationType || null,
+      isApproximate: fromNav?.isApproximate === true,
     }
   }, [state?.shop, fetchedShop, uniqueProducts, location])
 
@@ -108,6 +114,8 @@ export default function ShopPage() {
   )
 
   const q = query.trim().toLowerCase()
+  const shopRating = Number(shop.rating)
+  const hasShopRating = Number.isFinite(shopRating) && shopRating > 0
   const visible = (uniqueProducts || []).filter(
     (p) =>
       (!category || category === 'All' || p.category === category) &&
@@ -118,33 +126,23 @@ export default function ShopPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-24">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-24">
       <PageHeader
-        title={shop.name}
+        title={shop.name || 'Shop'}
         right={
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={openCart}
               aria-label={`Cart, ${itemCount} items`}
-              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#211522] border border-[#593650] text-white hover:border-[#EC55C8] transition active:scale-95"
+              className="relative grid h-10 w-10 place-items-center rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-ink hover:border-[#F97316] transition active:scale-95"
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-1 text-[11px] font-bold text-white shadow">
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-1 text-[11px] font-bold text-ink shadow">
                   {itemCount}
                 </span>
               )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsFavorite((f) => !f)}
-              className="grid h-10 w-10 place-items-center rounded-full bg-[#211522] border border-[#593650] text-white hover:border-[#EC55C8] transition active:scale-95"
-              aria-label="Save shop to favorites"
-            >
-              <Heart
-                className={`h-5 w-5 transition ${isFavorite ? 'fill-[#EC55C8] text-[#EC55C8]' : 'text-[#94849A]'}`}
-              />
             </button>
           </div>
         }
@@ -152,21 +150,35 @@ export default function ShopPage() {
 
       <div className="px-4 pb-6 pt-3 space-y-4">
         {/* Shop Card */}
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#593650] bg-[#211522] p-4 shadow-card">
-          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#2B1B2D] text-[#EC55C8] border border-[#593650] font-bold text-xl">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#FFF7ED] text-[#F97316] border border-[#E5E7EB] font-bold text-xl">
             <Store className="h-7 w-7" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-extrabold text-white">{shop.name}</h2>
+            <h2 className="truncate text-base font-extrabold text-ink">{shop.name}</h2>
             <div className="mt-1 flex items-center gap-2 text-xs">
-              <span className="flex items-center gap-1 font-bold text-[#F5A623] bg-[#F5A623]/15 border border-[#F5A623]/30 px-2 py-0.5 rounded-full">
-                <Star className="h-3 w-3 fill-[#F5A623] text-[#F5A623]" /> 4.5 (210+)
-              </span>
-              <span className="text-[#94849A] font-medium">
-                {formatDistance(shop.distanceKm, 'Distance unavailable')}
+              {hasShopRating && (
+                <span className="flex items-center gap-1 rounded-full border border-warn/20 bg-warn-50 px-2 py-0.5 font-bold text-warn">
+                  <Star className="h-3 w-3 fill-current" />
+                  {shopRating.toFixed(1)}
+                  {Number(shop.ratingCount) > 0 && ` (${shop.ratingCount})`}
+                </span>
+              )}
+              <span className="text-[#6B7280] font-medium">
+                {formatShopDistance(shop.distanceKm, shop, 'Distance unavailable')}
               </span>
             </div>
-            {shop.address && <p className="mt-1 truncate text-xs text-[#94849A]">{shop.address}</p>}
+            {shop.address && <p className="mt-1 truncate text-xs text-[#6B7280]">{shop.address}</p>}
+            {shop.googleMapsUrl && (
+              <a
+                href={shop.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#FB923C] hover:text-ink"
+              >
+                Open in Google Maps
+              </a>
+            )}
           </div>
         </div>
 

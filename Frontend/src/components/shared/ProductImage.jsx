@@ -13,7 +13,7 @@ const placeholderColors = [
   ['Snacks', 'bg-orange-50 text-orange-300'],
   ['Beverages', 'bg-cyan-50 text-cyan-300'],
   ['Breakfast', 'bg-lime-50 text-lime-300'],
-  ['Personal Care', 'bg-pink-50 text-pink-300'],
+  ['Personal Care', 'bg-brand-50 text-brand-700'],
   ['Household', 'bg-teal-50 text-teal-300'],
 ]
 

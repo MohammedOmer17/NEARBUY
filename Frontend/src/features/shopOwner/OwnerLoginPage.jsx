@@ -54,23 +54,23 @@ export default function OwnerLoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#100A14] bg-radial from-[#2B1B2D]/60 via-[#170F1B] to-[#100A14] p-4 text-white">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#FFF7ED] bg-radial from-[#FFF7ED]/60 via-[#FFFFFF] to-[#FFF7ED] p-4 text-ink">
       <div className="w-full max-w-md flex flex-col">
         {/* Brand Header */}
-        <div className="px-6 pb-6 pt-6 text-center text-white">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#EC55C8] to-[#B65DDA] shadow-lg shadow-pink-500/30">
-            <Store className="h-7 w-7 text-white" />
+        <div className="px-6 pb-6 pt-6 text-center text-ink">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#F97316] to-[#EA580C] shadow-lg shadow-brand-500/30">
+            <Store className="h-7 w-7 text-ink" />
           </div>
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-white">NearBuy</h1>
-          <p className="mt-1 text-sm font-bold text-[#F58AD8]">Local shopping, made easy.</p>
-          <p className="mt-1 text-xs text-[#94849A]">Manage your shop and grow your business.</p>
+          <h1 className="mt-4 text-3xl font-black tracking-tight text-ink nearbuy-heading font-brand" data-brand="nearbuy">NearBuy</h1>
+          <p className="mt-1 text-sm font-bold text-[#FB923C]">Local shopping, made easy.</p>
+          <p className="mt-1 text-xs text-[#6B7280]">Manage your shop and grow your business.</p>
         </div>
 
         {/* Card Body */}
-        <main className="rounded-[28px] border border-[#593650] bg-[#211522] px-6 py-7 shadow-2xl">
+        <main className="rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF] px-6 py-7 shadow-2xl">
           <div className="mb-5">
-            <h2 className="text-xl font-bold text-white">Shop Owner Login</h2>
-            <p className="mt-1 text-xs text-[#94849A]">Enter your details to continue.</p>
+            <h2 className="text-xl font-bold text-ink">Shop Owner Login</h2>
+            <p className="mt-1 text-xs text-[#6B7280]">Enter your details to continue.</p>
           </div>
 
           {serverError && (
@@ -106,7 +106,7 @@ export default function OwnerLoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
-                  className="text-xs font-semibold text-[#EC55C8] hover:text-[#F58AD8] transition"
+                  className="text-xs font-semibold text-[#F97316] hover:text-[#FB923C] transition"
                 >
                   Forgot password?
                 </button>
@@ -117,37 +117,37 @@ export default function OwnerLoginPage() {
               type="submit"
               full
               loading={submitting}
-              className="mt-2 text-sm shadow-md shadow-pink-500/25"
+              className="mt-2 text-sm shadow-md shadow-brand-500/25"
             >
               Login →
             </Button>
 
-            <p className="pt-2 text-center text-xs text-[#94849A]">
+            <p className="pt-2 text-center text-xs text-[#6B7280]">
               New to NearBuy?{' '}
-              <Link to={ROUTES.ownerRegister} className="font-bold text-[#EC55C8] hover:underline">
+              <Link to={ROUTES.ownerRegister} className="font-bold text-[#F97316] hover:underline">
                 Create account
               </Link>
             </p>
           </form>
 
           {/* Switch Portal Section */}
-          <div className="mt-7 border-t border-[#593650] pt-5">
-            <p className="text-center text-[10px] font-bold uppercase tracking-[0.16em] text-[#94849A]">
+          <div className="mt-7 border-t border-[#E5E7EB] pt-5">
+            <p className="text-center text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B7280]">
               Or continue as
             </p>
             <div className="mt-3.5 grid grid-cols-2 gap-3">
               <Link
                 to={ROUTES.login}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white transition hover:border-[#EC55C8] hover:bg-[#2B1B2D]"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink transition hover:border-[#F97316] hover:bg-[#FFF7ED]"
               >
-                <User className="h-4 w-4 text-[#EC55C8]" />
+                <User className="h-4 w-4 text-[#F97316]" />
                 <span>Customer</span>
               </Link>
               <Link
                 to={ROUTES.captainLogin}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white transition hover:border-[#EC55C8] hover:bg-[#2B1B2D]"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink transition hover:border-[#F97316] hover:bg-[#FFF7ED]"
               >
-                <Bike className="h-4 w-4 text-[#B65DDA]" />
+                <Bike className="h-4 w-4 text-[#EA580C]" />
                 <span>Delivery Partner</span>
               </Link>
             </div>
@@ -165,7 +165,7 @@ export default function OwnerLoginPage() {
           </Button>
         }
       >
-        <p className="text-xs text-[#C4B4C9] leading-relaxed">
+        <p className="text-xs text-[#6B7280] leading-relaxed">
           Default seed accounts share standard credentials. If you forgot your store credentials,
           please contact support or re-register.
         </p>

@@ -12,13 +12,13 @@ import {
   Square,
   ArrowRight,
   ArrowLeft,
-  Camera,
 } from 'lucide-react'
 import { useOwnerAuth } from '../../context/OwnerAuthContext'
 import { ROUTES } from '../../config/routes'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
 import { getErrorMessage } from '../../services/apiClient'
+import { getPosition, geoErrorMessage, isValidCoordinate } from '../../utils/geo'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -43,8 +43,8 @@ const INITIAL_FORM = {
   address: '',
   landmark: '',
   contact: '',
-  latitude: '17.4447',
-  longitude: '78.4664',
+  latitude: '',
+  longitude: '',
 }
 
 export default function OwnerRegisterPage() {
@@ -60,27 +60,25 @@ export default function OwnerRegisterPage() {
   const updateField = (key) => (event) =>
     setForm((current) => ({ ...current, [key]: event.target.value }))
 
-  const handleAutoDetectLocation = () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser')
-      return
-    }
+  const handleAutoDetectLocation = async () => {
     setDetectingLocation(true)
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setForm((f) => ({
-          ...f,
-          latitude: pos.coords.latitude.toFixed(6),
-          longitude: pos.coords.longitude.toFixed(6),
-        }))
-        setDetectingLocation(false)
-      },
-      () => {
-        setDetectingLocation(false)
-        alert('Could not detect location automatically. You can enter coordinates manually.')
-      },
-      { timeout: 8000 },
-    )
+    setErrors((current) => ({ ...current, latitude: '', longitude: '' }))
+    try {
+      const position = await getPosition()
+      const { latitude, longitude } = position.coords
+      if (!isValidCoordinate(latitude, longitude)) {
+        throw new Error('The device returned invalid coordinates.')
+      }
+      setForm((current) => ({
+        ...current,
+        latitude: latitude.toFixed(6),
+        longitude: longitude.toFixed(6),
+      }))
+    } catch (locationError) {
+      setErrors((current) => ({ ...current, latitude: geoErrorMessage(locationError) }))
+    } finally {
+      setDetectingLocation(false)
+    }
   }
 
   const validateStep1 = () => {
@@ -109,7 +107,11 @@ export default function OwnerRegisterPage() {
     if (!form.shopName.trim()) nextErrors.shopName = 'Shop name is required'
     if (!form.address.trim()) nextErrors.address = 'Shop address is required'
     if (!form.contact.trim()) nextErrors.contact = 'Shop contact phone is required'
-    if (!Number.isFinite(Number(form.latitude)) || !Number.isFinite(Number(form.longitude))) {
+    if (
+      !form.latitude.trim() ||
+      !form.longitude.trim() ||
+      !isValidCoordinate(Number(form.latitude), Number(form.longitude))
+    ) {
       nextErrors.latitude = 'Valid latitude is required'
       nextErrors.longitude = 'Valid longitude is required'
     }
@@ -155,12 +157,12 @@ export default function OwnerRegisterPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#100A14] bg-radial from-[#2B1B2D]/60 via-[#170F1B] to-[#100A14] p-4 text-white">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#FFF7ED] bg-radial from-[#FFF7ED]/60 via-[#FFFFFF] to-[#FFF7ED] p-4 text-ink">
       <div className="w-full max-w-md flex flex-col">
         {/* Brand Header */}
-        <div className="px-6 pb-6 pt-6 text-center text-white">
-          <h1 className="text-2xl font-black tracking-tight text-white">Register Your Shop</h1>
-          <p className="mt-1 text-xs text-[#F58AD8]">
+        <div className="px-6 pb-6 pt-6 text-center text-ink">
+          <h1 className="text-2xl font-black tracking-tight text-ink">Register Your Shop</h1>
+          <p className="mt-1 text-xs text-[#FB923C]">
             Join NearBuy and start accepting orders from nearby customers
           </p>
 
@@ -169,29 +171,29 @@ export default function OwnerRegisterPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
-                  step >= 1 ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-sm' : 'bg-[#2B1B2D] text-[#94849A] border border-[#593650]'
+                  step >= 1 ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-sm' : 'bg-[#FFF7ED] text-[#6B7280] border border-[#E5E7EB]'
                 }`}
               >
                 1
               </span>
-              <span className={`text-[11px] font-bold ${step >= 1 ? 'text-white' : 'text-[#94849A]'}`}>Owner Details</span>
+              <span className={`text-[11px] font-bold ${step >= 1 ? 'text-ink' : 'text-[#6B7280]'}`}>Owner Details</span>
             </div>
-            <div className={`h-0.5 w-8 ${step >= 2 ? 'bg-[#EC55C8]' : 'bg-[#593650]'}`} />
+            <div className={`h-0.5 w-8 ${step >= 2 ? 'bg-[#F97316]' : 'bg-[#E5E7EB]'}`} />
             <div className="flex items-center gap-2">
               <span
                 className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
-                  step >= 2 ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-sm' : 'bg-[#2B1B2D] text-[#94849A] border border-[#593650]'
+                  step >= 2 ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-sm' : 'bg-[#FFF7ED] text-[#6B7280] border border-[#E5E7EB]'
                 }`}
               >
                 2
               </span>
-              <span className={`text-[11px] font-bold ${step >= 2 ? 'text-white' : 'text-[#94849A]'}`}>Shop Details</span>
+              <span className={`text-[11px] font-bold ${step >= 2 ? 'text-ink' : 'text-[#6B7280]'}`}>Shop Details</span>
             </div>
           </div>
         </div>
 
         {/* Card Body */}
-        <main className="rounded-[28px] border border-[#593650] bg-[#211522] px-6 py-7 shadow-2xl">
+        <main className="rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF] px-6 py-7 shadow-2xl">
           {serverError && (
             <p role="alert" className="mb-4 rounded-xl bg-danger/15 border border-danger/30 p-3 text-xs font-semibold text-danger">
               {serverError}
@@ -202,8 +204,8 @@ export default function OwnerRegisterPage() {
             /* Step 1: Owner Information matching Storyboard Screen 2 */
             <form onSubmit={handleNext} noValidate className="space-y-3.5">
               <div>
-                <h2 className="text-lg font-bold text-white">Owner Information</h2>
-                <p className="text-xs text-[#94849A]">Tell us about yourself as the shop proprietor.</p>
+                <h2 className="text-lg font-bold text-ink">Owner Information</h2>
+                <p className="text-xs text-[#6B7280]">Tell us about yourself as the shop proprietor.</p>
               </div>
 
               <Input
@@ -247,7 +249,7 @@ export default function OwnerRegisterPage() {
               />
 
               <div className="pt-1">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#C4B4C9] select-none">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#6B7280] select-none">
                   <input
                     type="checkbox"
                     className="sr-only"
@@ -255,14 +257,14 @@ export default function OwnerRegisterPage() {
                     onChange={(e) => setForm((f) => ({ ...f, agreeTerms: e.target.checked }))}
                   />
                   {form.agreeTerms ? (
-                    <CheckSquare className="h-4 w-4 shrink-0 text-[#EC55C8] mt-0.5" />
+                    <CheckSquare className="h-4 w-4 shrink-0 text-[#F97316] mt-0.5" />
                   ) : (
-                    <Square className="h-4 w-4 shrink-0 text-[#94849A] mt-0.5" />
+                    <Square className="h-4 w-4 shrink-0 text-[#6B7280] mt-0.5" />
                   )}
                   <span>
                     I agree to the{' '}
-                    <span className="font-semibold text-[#EC55C8] underline">Terms & Conditions</span>{' '}
-                    and <span className="font-semibold text-[#EC55C8] underline">Privacy Policy</span>
+                    <span className="font-semibold text-[#F97316] underline">Terms & Conditions</span>{' '}
+                    and <span className="font-semibold text-[#F97316] underline">Privacy Policy</span>
                   </span>
                 </label>
                 {errors.agreeTerms && (
@@ -273,14 +275,14 @@ export default function OwnerRegisterPage() {
               <Button
                 type="submit"
                 full
-                className="mt-3 text-xs py-3 shadow-md shadow-pink-500/25 flex items-center justify-center gap-1.5"
+                className="mt-3 text-xs py-3 shadow-md shadow-brand-500/25 flex items-center justify-center gap-1.5"
               >
                 Next: Shop Details <ArrowRight className="h-4 w-4" />
               </Button>
 
-              <p className="pt-2 text-center text-xs text-[#94849A]">
+              <p className="pt-2 text-center text-xs text-[#6B7280]">
                 Already have an account?{' '}
-                <Link to={ROUTES.ownerLogin} className="font-bold text-[#EC55C8] hover:underline">
+                <Link to={ROUTES.ownerLogin} className="font-bold text-[#F97316] hover:underline">
                   Login
                 </Link>
               </p>
@@ -290,13 +292,13 @@ export default function OwnerRegisterPage() {
             <form onSubmit={onSubmit} noValidate className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-white">Shop Details</h2>
-                  <p className="text-xs text-[#94849A]">Step 2 of 2: Location and store details</p>
+                  <h2 className="text-lg font-bold text-ink">Shop Details</h2>
+                  <p className="text-xs text-[#6B7280]">Step 2 of 2: Location and store details</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="flex items-center gap-1 text-xs font-bold text-[#EC55C8] hover:underline"
+                  className="flex items-center gap-1 text-xs font-bold text-[#F97316] hover:underline"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Back
                 </button>
@@ -305,21 +307,21 @@ export default function OwnerRegisterPage() {
               <Input
                 label="Shop Name"
                 icon={Store}
-                placeholder="e.g. Ravi Kirana Store"
+                placeholder="Enter your shop name"
                 value={form.shopName}
                 onChange={updateField('shopName')}
                 error={errors.shopName}
               />
 
               <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1">Shop Category</label>
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1">Shop Category</label>
                 <select
                   value={form.category}
                   onChange={updateField('category')}
-                  className="w-full text-xs font-semibold text-white bg-[#170F1B] border border-[#593650] p-3 rounded-xl outline-none focus:border-[#EC55C8]"
+                  className="w-full text-xs font-semibold text-ink bg-[#FFFFFF] border border-[#E5E7EB] p-3 rounded-xl outline-none focus:border-[#F97316]"
                 >
                   {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat} className="bg-[#170F1B] text-white">
+                    <option key={cat} value={cat} className="bg-[#FFFFFF] text-ink">
                       {cat}
                     </option>
                   ))}
@@ -329,7 +331,7 @@ export default function OwnerRegisterPage() {
               <Input
                 label="Shop Address"
                 icon={MapPin}
-                placeholder="e.g. Shop #4, Sultan Bhag, Erragadda"
+                placeholder="Building, street, city and PIN code"
                 value={form.address}
                 onChange={updateField('address')}
                 error={errors.address}
@@ -338,7 +340,7 @@ export default function OwnerRegisterPage() {
               <Input
                 label="Landmark (Optional)"
                 icon={MapPin}
-                placeholder="e.g. Opposite Community Hall"
+                placeholder="Nearby landmark"
                 value={form.landmark}
                 onChange={updateField('landmark')}
               />
@@ -353,63 +355,55 @@ export default function OwnerRegisterPage() {
               />
 
               {/* GPS Coordinates & Auto Detect Button */}
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-3 space-y-2">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white flex items-center gap-1">
-                    <Navigation className="h-3.5 w-3.5 text-[#EC55C8]" /> Shop GPS Coordinates
+                  <span className="text-xs font-bold text-ink flex items-center gap-1">
+                    <Navigation className="h-3.5 w-3.5 text-[#F97316]" /> Shop GPS Coordinates
                   </span>
                   <button
                     type="button"
                     onClick={handleAutoDetectLocation}
                     disabled={detectingLocation}
-                    className="text-xs font-bold text-[#EC55C8] hover:underline disabled:opacity-50"
+                    className="text-xs font-bold text-[#F97316] hover:underline disabled:opacity-50"
                   >
                     {detectingLocation ? 'Detecting...' : 'Auto-detect Location'}
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-[10px] text-[#94849A] block">Latitude</span>
+                    <span className="text-[10px] text-[#6B7280] block">Latitude</span>
                     <input
                       type="number"
                       step="0.0001"
                       value={form.latitude}
                       onChange={updateField('latitude')}
-                      className="w-full p-2 bg-[#211522] rounded-lg border border-[#593650] text-xs font-mono font-semibold text-white"
+                      className="w-full p-2 bg-[#FFFFFF] rounded-lg border border-[#E5E7EB] text-xs font-mono font-semibold text-ink"
                     />
+                    {errors.latitude && <p role="alert" className="mt-1 text-[10px] text-danger">{errors.latitude}</p>}
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#94849A] block">Longitude</span>
+                    <span className="text-[10px] text-[#6B7280] block">Longitude</span>
                     <input
                       type="number"
                       step="0.0001"
                       value={form.longitude}
                       onChange={updateField('longitude')}
-                      className="w-full p-2 bg-[#211522] rounded-lg border border-[#593650] text-xs font-mono font-semibold text-white"
+                      className="w-full p-2 bg-[#FFFFFF] rounded-lg border border-[#E5E7EB] text-xs font-mono font-semibold text-ink"
                     />
+                    {errors.longitude && <p role="alert" className="mt-1 text-[10px] text-danger">{errors.longitude}</p>}
                   </div>
                 </div>
               </div>
 
-              {/* Shop Photos Area */}
-              <div>
-                <label className="block text-xs font-semibold text-[#C4B4C9] mb-1.5">Shop Photos</label>
-                <div className="flex items-center gap-3">
-                  <div className="h-16 w-20 rounded-xl bg-[#2B1B2D] border-2 border-dashed border-[#EC55C8]/50 grid place-items-center text-center p-2 text-[#EC55C8] cursor-pointer">
-                    <Camera className="h-5 w-5" />
-                    <span className="text-[9px] font-bold mt-0.5">+ Add Photo</span>
-                  </div>
-                  <p className="text-[11px] text-[#94849A] leading-tight">
-                    Upload storefront photos so nearby customers can easily identify your shop.
-                  </p>
-                </div>
-              </div>
+              <p className="rounded-xl bg-brand-50 p-3 text-xs leading-5 text-subtext">
+                Storefront photo upload is not available in the current registration service.
+              </p>
 
               <Button
                 type="submit"
                 full
                 loading={submitting}
-                className="mt-4 text-xs py-3 shadow-md shadow-pink-500/25"
+                className="mt-4 text-xs py-3 shadow-md shadow-brand-500/25"
               >
                 Complete Registration & Open Dashboard
               </Button>

@@ -14,8 +14,10 @@ The Vite dev server proxies `/api/*` (prefix stripped) and `/socket.io` to the b
 cookie stays same-site. Backend `FRONTEND_URL` must be `http://localhost:5173`.
 Seed demo shops first with `npm run seed:test-data` in the backend.
 
-For a deployed build set `VITE_API_BASE_URL` (and `VITE_SOCKET_URL`) to the backend origin, and make sure the
-backend allows that origin with credentials.
+Deployed builds default `VITE_API_BASE_URL` and `VITE_SOCKET_URL` to
+`https://nearbuy-1-2zao.onrender.com`. `VITE_API_BASE_URL` should be the backend origin without an `/api`
+suffix because the backend serves routes such as `/User` directly. Set either variable to override the backend
+origin, and make sure the backend allows the frontend origin with credentials.
 
 ## Structure
 

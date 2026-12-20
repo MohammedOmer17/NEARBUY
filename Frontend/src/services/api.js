@@ -10,6 +10,7 @@ import {
   normalizeCaptainDelivery,
 } from './normalizers'
 
+
 const list = (data, ...keys) => {
   const v = unwrap(data, ...keys)
   return Array.isArray(v) ? v : []
@@ -29,8 +30,8 @@ export const authApi = {
 
 export const locationApi = {
   get: () => apiClient.get('/User/location').then((r) => r.data),
-  update: (latitude, longitude, address) =>
-    apiClient.patch('/User/location', { latitude, longitude, address }).then((r) => r.data),
+  update: (latitude, longitude, address, pincode) =>
+    apiClient.patch('/User/location', { latitude, longitude, address, pincode }).then((r) => r.data),
   reverseGeocode: (latitude, longitude) =>
     apiClient
       .get('/maps/reverse-geocode', { params: { lat: latitude, lng: longitude } })
@@ -38,12 +39,22 @@ export const locationApi = {
 }
 
 export const shopApi = {
-  // Discover nearby active shops ranked by distance to given customer coordinates
-  nearby: (latitude, longitude, maxDistanceKm = 30) =>
+  // The backend enforces approval, PIN-code priority, and the configured radius.
+  nearby: (latitude, longitude, pincode) =>
     apiClient
-      .get('/shops/nearby', { params: { latitude, longitude, maxDistanceKm } })
-      .then((r) => list(r.data, 'shops', 'data').map(normalizeShop).filter((s) => s.id)),
-  // List all active shops
+      .get('/shops/nearby', {
+        params: {
+          ...(latitude !== null && latitude !== undefined ? { latitude } : {}),
+          ...(longitude !== null && longitude !== undefined ? { longitude } : {}),
+          ...(pincode ? { pincode } : {}),
+        },
+      })
+      .then((r) => ({
+        shops: list(r.data, 'shops', 'data').map(normalizeShop).filter((s) => s.id),
+        nearbyAvailable: r.data?.nearbyAvailable === true,
+        discoveryRadiusKm: r.data?.discoveryRadiusKm ?? null,
+      })),
+  // PIN-less listing remains location-aware: the backend returns no shops without a customer location.
   list: () =>
     apiClient
       .get('/shops')
@@ -165,12 +176,12 @@ export const shopOwnerApi = {
     apiClient.patch(`/shop/orders/${id}/payment/confirm-cod`, null, { role: 'owner' }).then((r) => r.data),
   productCount: async (shopId) => {
     if (!shopId) return 0
-    const res = await apiClient.get(`/shop-products/shop/${shopId}`, { params: { countOnly: true }, role: 'owner' })
+    const res = await apiClient.get(`/shop-products/owner/shop/${shopId}`, { params: { countOnly: true }, role: 'owner' })
     return res.data?.totalCount ?? res.data?.count ?? 0
   },
   listProducts: async (shopId) => {
     if (!shopId) throw new Error('Shop ID is required')
-    const res = await apiClient.get(`/shop-products/shop/${shopId}`, { role: 'owner' })
+    const res = await apiClient.get(`/shop-products/owner/shop/${shopId}`, { role: 'owner' })
     return res.data?.products ?? []
   },
   createProduct: (payload) => apiClient.post('/shop-products', payload, { role: 'owner' }).then((r) => r.data),

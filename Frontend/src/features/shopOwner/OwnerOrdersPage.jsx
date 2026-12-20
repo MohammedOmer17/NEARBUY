@@ -100,6 +100,7 @@ export default function OwnerOrdersPage() {
 
   const handleAction = async (orderId, action, status) => {
     setActionLoading(true)
+    setError('')
     try {
       if (action === 'accept') {
         await shopOwnerApi.acceptOrder(orderId)
@@ -116,7 +117,7 @@ export default function OwnerOrdersPage() {
         setSelectedOrder(updated)
       }
     } catch (err) {
-      alert(err?.response?.data?.message || 'Unable to update order.')
+      setError(err?.response?.data?.message || 'Unable to update order.')
     } finally {
       setActionLoading(false)
     }
@@ -135,7 +136,7 @@ export default function OwnerOrdersPage() {
   })
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-16">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-16">
       <PageHeader title="Order Management" back={false} />
 
       <div className="px-4 pt-3 space-y-3">
@@ -159,8 +160,8 @@ export default function OwnerOrdersPage() {
               onClick={() => setActiveTab(key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 activeTab === key
-                  ? 'bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] text-white shadow-md shadow-pink-500/20'
-                  : 'bg-[#211522] text-[#94849A] border border-[#593650] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#F97316] to-[#EA580C] text-ink shadow-md shadow-brand-500/20'
+                  : 'bg-[#FFFFFF] text-[#6B7280] border border-[#E5E7EB] hover:text-ink'
               }`}
             >
               {label}
@@ -171,55 +172,55 @@ export default function OwnerOrdersPage() {
         {/* Orders List matching Storyboard Screen 5 */}
         <div className="space-y-3 pt-1">
           {loading ? (
-            <p className="text-center py-8 text-xs text-[#94849A] font-medium">Loading incoming orders...</p>
+            <p className="text-center py-8 text-xs text-[#6B7280] font-medium">Loading incoming orders...</p>
           ) : visibleOrders.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#593650] bg-[#211522] p-8 text-center text-xs text-[#94849A]">
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center text-xs text-[#6B7280]">
               No orders found in this section.
             </div>
           ) : (
             visibleOrders.map((o) => (
               <div
                 key={o._id}
-                className="rounded-2xl border border-[#593650] bg-[#211522] p-4 shadow-card space-y-3 text-white"
+                className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card space-y-3 text-ink"
               >
-                <div className="flex items-start justify-between gap-2 border-b border-[#593650] pb-2.5">
+                <div className="flex items-start justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
                   <div>
-                    <span className="font-extrabold text-xs text-white">
+                    <span className="font-extrabold text-xs text-ink">
                       #{o._id.slice(-8).toUpperCase()}
                     </span>
-                    <p className="text-[11px] text-[#94849A] flex items-center gap-1 mt-0.5">
-                      <MapPin className="h-3 w-3 text-[#EC55C8]" />
+                    <p className="text-[11px] text-[#6B7280] flex items-center gap-1 mt-0.5">
+                      <MapPin className="h-3 w-3 text-[#F97316]" />
                       {o.deliveryAddress || 'Pickup from Shop'}
                     </p>
                   </div>
                   <div className="text-right">
                     <OrderStatusBadge status={o.orderStatus} />
-                    <span className="text-[10px] text-[#94849A] block mt-1">
+                    <span className="text-[10px] text-[#6B7280] block mt-1">
                       {formatDateTime(o.createdAt)}
                     </span>
                   </div>
                 </div>
 
                 {/* Items Summary */}
-                <div className="text-xs text-[#C4B4C9] space-y-1">
+                <div className="text-xs text-[#6B7280] space-y-1">
                   {(o.items || []).map((i, idx) => (
                     <div key={idx} className="flex justify-between">
                       <span className="font-medium truncate">
                         {i.name} ({i.unit}) x {i.quantity}
                       </span>
-                      <span className="font-bold text-white shrink-0 ml-2">
+                      <span className="font-bold text-ink shrink-0 ml-2">
                         {formatCurrency(i.price * i.quantity)}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#593650] pt-2 text-xs">
+                <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-2 text-xs">
                   <div>
-                    <span className="text-[#94849A] font-medium">Total Amount: </span>
-                    <strong className="text-white font-black text-sm">{formatCurrency(o.totalAmount)}</strong>
+                    <span className="text-[#6B7280] font-medium">Total Amount: </span>
+                    <strong className="text-ink font-black text-sm">{formatCurrency(o.totalAmount)}</strong>
                   </div>
-                  <span className="text-[11px] font-bold text-[#F58AD8] bg-[#EC55C8]/15 border border-[#EC55C8]/30 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-bold text-[#FB923C] bg-[#F97316]/15 border border-[#F97316]/30 px-2 py-0.5 rounded-full">
                     {o.fulfillmentType === 'delivery' ? 'Delivery' : 'Pickup'}
                   </span>
                 </div>
@@ -230,15 +231,16 @@ export default function OwnerOrdersPage() {
                     <>
                       <button
                         type="button"
-                        onClick={() => alert('Order rejection is not supported by the backend model. Orders remain active for fulfillment or customer cancellation.')}
-                        className="flex-1 py-2 rounded-xl border border-[#593650] bg-[#170F1B] text-xs font-bold text-[#94849A] hover:text-danger hover:border-danger/30 transition"
+                        disabled
+                        title="Order rejection is not supported by the current backend."
+                        className="flex-1 cursor-not-allowed rounded-xl border border-line bg-gray-50 py-2 text-xs font-bold text-mute"
                       >
-                        Reject
+                        Rejection unavailable
                       </button>
                       <Button
                         loading={actionLoading}
                         onClick={() => handleAction(o._id, 'accept')}
-                        className="flex-1 text-xs py-2 shadow-md shadow-pink-500/20"
+                        className="flex-1 text-xs py-2 shadow-md shadow-brand-500/20"
                       >
                         Accept Order
                       </Button>
@@ -250,7 +252,7 @@ export default function OwnerOrdersPage() {
                       full
                       loading={actionLoading}
                       onClick={() => handleAction(o._id, 'status', 'preparing')}
-                      className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs py-2"
+                      className="bg-gradient-to-r from-brand-600 to-indigo-600 text-ink font-bold text-xs py-2"
                     >
                       Mark as Preparing
                     </Button>
@@ -261,7 +263,7 @@ export default function OwnerOrdersPage() {
                       full
                       loading={actionLoading}
                       onClick={() => handleAction(o._id, 'status', 'ready')}
-                      className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs py-2"
+                      className="bg-gradient-to-r from-emerald-600 to-teal-600 text-ink font-bold text-xs py-2"
                     >
                       Mark as Ready for Pickup
                     </Button>
@@ -279,7 +281,7 @@ export default function OwnerOrdersPage() {
                   )}
 
                   {o.orderStatus === 'ready' && o.fulfillmentType === 'delivery' && (
-                    <div className="flex-1 text-center py-2 text-xs font-semibold text-[#F58AD8] bg-[#2B1B2D] rounded-xl border border-[#593650]">
+                    <div className="flex-1 text-center py-2 text-xs font-semibold text-[#FB923C] bg-[#FFF7ED] rounded-xl border border-[#E5E7EB]">
                       Waiting for captain pickup
                     </div>
                   )}
@@ -289,20 +291,20 @@ export default function OwnerOrdersPage() {
                       full
                       loading={actionLoading}
                       onClick={() => handleAction(o._id, 'status', 'completed')}
-                      className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs py-2"
+                      className="bg-gradient-to-r from-emerald-600 to-teal-600 text-ink font-bold text-xs py-2"
                     >
                       Mark Order Completed
                     </Button>
                   )}
 
                   {o.orderStatus === 'out_for_delivery' && (
-                    <div className="flex-1 text-center py-2 text-xs font-semibold text-[#EC55C8] bg-[#EC55C8]/10 rounded-xl border border-[#EC55C8]/30">
+                    <div className="flex-1 text-center py-2 text-xs font-semibold text-[#F97316] bg-[#F97316]/10 rounded-xl border border-[#F97316]/30">
                       Captain out for delivery
                     </div>
                   )}
 
                   {o.orderStatus === 'completed' && (
-                    <div className="flex-1 text-center py-2 text-xs font-bold text-[#20C878] bg-[#20C878]/15 border border-[#20C878]/30 rounded-xl flex items-center justify-center gap-1">
+                    <div className="flex-1 text-center py-2 text-xs font-bold text-[#16A34A] bg-[#16A34A]/15 border border-[#16A34A]/30 rounded-xl flex items-center justify-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Order Completed
                     </div>
                   )}
@@ -310,7 +312,7 @@ export default function OwnerOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedOrder(o)}
-                    className="p-2 rounded-xl bg-[#170F1B] border border-[#593650] text-[#94849A] hover:text-white transition"
+                    className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280] hover:text-ink transition"
                     aria-label="View Order Details"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -325,18 +327,18 @@ export default function OwnerOrdersPage() {
       {/* Order Status Update Modal matching Storyboard Screen 6 */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#211522] border border-[#593650] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-white">
-            <div className="flex items-center justify-between border-b border-[#593650] px-5 py-4">
+          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#FFFFFF] border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-ink">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
               <div>
-                <h3 className="text-base font-extrabold text-white">
+                <h3 className="text-base font-extrabold text-ink">
                   Order #{selectedOrder._id.slice(-8).toUpperCase()}
                 </h3>
-                <p className="text-[10px] text-[#94849A]">{formatDateTime(selectedOrder.createdAt)}</p>
+                <p className="text-[10px] text-[#6B7280]">{formatDateTime(selectedOrder.createdAt)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="grid h-8 w-8 place-items-center rounded-full bg-[#170F1B] text-[#94849A] hover:text-white"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#FFFFFF] text-[#6B7280] hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -344,20 +346,20 @@ export default function OwnerOrdersPage() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {/* Customer Info Card */}
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-3.5 flex items-center justify-between">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-semibold text-[#94849A]">Customer</p>
-                  <p className="text-sm font-black text-white">
+                  <p className="text-[11px] font-semibold text-[#6B7280]">Customer</p>
+                  <p className="text-sm font-black text-ink">
                     {selectedOrder.customer?.name || 'Customer'}
                   </p>
-                  <p className="text-xs text-[#94849A] mt-0.5">
+                  <p className="text-xs text-[#6B7280] mt-0.5">
                     {selectedOrder.deliveryAddress || 'Self Pickup from Store'}
                   </p>
                 </div>
                 {selectedOrder.customer?.phone && (
                   <a
                     href={`tel:${selectedOrder.customer.phone}`}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-[#20C878]/15 text-[#20C878] border border-[#20C878]/30 active:scale-95 transition"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[#16A34A]/15 text-[#16A34A] border border-[#16A34A]/30 active:scale-95 transition"
                     aria-label="Call customer"
                   >
                     <Phone className="h-4 w-4" />
@@ -367,17 +369,17 @@ export default function OwnerOrdersPage() {
 
               {/* Delivery Captain Assignment Card */}
               {selectedOrder.fulfillmentType === 'delivery' && (
-                <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-3.5">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5">
                   {selectedOrder.captain ? (
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-[#2B1B2D] border border-[#593650] grid place-items-center text-[#EC55C8] font-bold shrink-0">
+                        <div className="h-10 w-10 rounded-full bg-[#FFF7ED] border border-[#E5E7EB] grid place-items-center text-[#F97316] font-bold shrink-0">
                           <Bike className="h-5 w-5" />
                         </div>
                         <div>
-                          <p className="text-[11px] font-semibold text-[#94849A]">Assigned Delivery Captain</p>
-                          <p className="text-sm font-black text-white">{selectedOrder.captain.name || 'NearBuy Partner'}</p>
-                          <p className="text-xs text-[#94849A] mt-0.5">
+                          <p className="text-[11px] font-semibold text-[#6B7280]">Assigned Delivery Captain</p>
+                          <p className="text-sm font-black text-ink">{selectedOrder.captain.name || 'NearBuy Partner'}</p>
+                          <p className="text-xs text-[#6B7280] mt-0.5">
                             {selectedOrder.captain.vehicle?.model || 'Delivery Bike'}{' '}
                             {selectedOrder.captain.vehicle?.number ? `• ${selectedOrder.captain.vehicle.number}` : ''}
                           </p>
@@ -386,7 +388,7 @@ export default function OwnerOrdersPage() {
                       {selectedOrder.captain.phone && (
                         <a
                           href={`tel:${selectedOrder.captain.phone}`}
-                          className="grid h-10 w-10 place-items-center rounded-full bg-[#20C878]/15 text-[#20C878] border border-[#20C878]/30 active:scale-95 transition shrink-0 ml-2"
+                          className="grid h-10 w-10 place-items-center rounded-full bg-[#16A34A]/15 text-[#16A34A] border border-[#16A34A]/30 active:scale-95 transition shrink-0 ml-2"
                           aria-label="Call captain"
                         >
                           <Phone className="h-4 w-4" />
@@ -395,9 +397,9 @@ export default function OwnerOrdersPage() {
                     </div>
                   ) : (
                     <div className="text-center py-1">
-                      <p className="text-xs font-semibold text-white">Awaiting Delivery Captain</p>
-                      <p className="text-[11px] text-[#94849A] mt-0.5">
-                        Eligible captains in your locality have been dispatched.
+                      <p className="text-xs font-semibold text-ink">Awaiting Delivery Captain</p>
+                      <p className="text-[11px] text-[#6B7280] mt-0.5">
+                        No delivery captain is assigned to this order yet.
                       </p>
                     </div>
                   )}
@@ -406,7 +408,7 @@ export default function OwnerOrdersPage() {
 
               {/* Real Interactive Delivery Map for Shop Owner */}
               {selectedOrder.fulfillmentType === 'delivery' && (selectedOrder.captain || orderRouteData) && (
-                <div className="overflow-hidden rounded-2xl border border-[#593650]">
+                <div className="overflow-hidden rounded-2xl border border-[#E5E7EB]">
                   <DeliveryMap
                     captain={
                       captainLiveCoords ||
@@ -453,38 +455,38 @@ export default function OwnerOrdersPage() {
               )}
 
               {/* Items Breakdown */}
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-4 shadow-xs space-y-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#94849A] border-b border-[#593650] pb-2">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-xs space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-2">
                   Order Items
                 </h4>
                 <ul className="space-y-2 text-xs">
                   {(selectedOrder.items || []).map((i, idx) => (
-                    <li key={idx} className="flex justify-between items-center text-white">
-                      <span className="font-semibold text-white">
+                    <li key={idx} className="flex justify-between items-center text-ink">
+                      <span className="font-semibold text-ink">
                         {i.name} ({i.unit}) x {i.quantity}
                       </span>
-                      <span className="font-bold text-white">{formatCurrency(i.price * i.quantity)}</span>
+                      <span className="font-bold text-ink">{formatCurrency(i.price * i.quantity)}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="border-t border-[#593650] pt-2.5 flex justify-between font-black text-sm text-white">
+                <div className="border-t border-[#E5E7EB] pt-2.5 flex justify-between font-black text-sm text-ink">
                   <span>Total Amount</span>
-                  <span className="text-[#EC55C8] text-base">{formatCurrency(selectedOrder.totalAmount)}</span>
+                  <span className="text-[#F97316] text-base">{formatCurrency(selectedOrder.totalAmount)}</span>
                 </div>
               </div>
 
               {/* Payment Status & Confirm Actions */}
-              <div className="rounded-2xl border border-[#593650] bg-[#170F1B] p-4 shadow-xs space-y-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#94849A] border-b border-[#593650] pb-2">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-xs space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-2">
                   Payment Status
                 </h4>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#94849A] font-medium">Method</span>
-                  <span className="font-bold text-white uppercase">{selectedOrder.payment?.method || 'N/A'}</span>
+                  <span className="text-[#6B7280] font-medium">Method</span>
+                  <span className="font-bold text-ink uppercase">{selectedOrder.payment?.method || 'N/A'}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#94849A] font-medium">Payment State</span>
-                  <span className="font-bold text-[#EC55C8] capitalize">
+                  <span className="text-[#6B7280] font-medium">Payment State</span>
+                  <span className="font-bold text-[#F97316] capitalize">
                     {selectedOrder.payment?.status?.replace(/_/g, ' ') || 'Pending'}
                   </span>
                 </div>
@@ -496,7 +498,7 @@ export default function OwnerOrdersPage() {
                         full
                         loading={actionLoading}
                         onClick={() => handleAction(selectedOrder._id, 'confirm-upi')}
-                        className="bg-emerald-600 font-bold text-xs py-2 text-white"
+                        className="bg-emerald-600 font-bold text-xs py-2 text-ink"
                       >
                         Confirm UPI Payment Received
                       </Button>
@@ -505,7 +507,7 @@ export default function OwnerOrdersPage() {
                         full
                         loading={actionLoading}
                         onClick={() => handleAction(selectedOrder._id, 'confirm-cod')}
-                        className="bg-emerald-600 font-bold text-xs py-2 text-white"
+                        className="bg-emerald-600 font-bold text-xs py-2 text-ink"
                       >
                         Confirm COD Payment Received
                       </Button>
@@ -532,7 +534,7 @@ export default function OwnerOrdersPage() {
                     full
                     loading={actionLoading}
                     onClick={() => handleAction(selectedOrder._id, 'status', 'preparing')}
-                    className="bg-purple-700 font-bold text-xs py-3 text-white"
+                    className="bg-brand-700 font-bold text-xs py-3 text-ink"
                   >
                     Mark as Preparing
                   </Button>
@@ -543,7 +545,7 @@ export default function OwnerOrdersPage() {
                     full
                     loading={actionLoading}
                     onClick={() => handleAction(selectedOrder._id, 'status', 'ready')}
-                    className="bg-emerald-600 font-bold text-xs py-3 text-white"
+                    className="bg-emerald-600 font-bold text-xs py-3 text-ink"
                   >
                     Mark as Ready for Pickup
                   </Button>
@@ -565,7 +567,7 @@ export default function OwnerOrdersPage() {
                     full
                     loading={actionLoading}
                     onClick={() => handleAction(selectedOrder._id, 'status', 'completed')}
-                    className="bg-emerald-600 font-bold text-xs py-3 text-white"
+                    className="bg-emerald-600 font-bold text-xs py-3 text-ink"
                   >
                     Mark Order Completed
                   </Button>

@@ -12,12 +12,12 @@ import Button from '../../../components/ui/Button'
 function Row({ icon: Icon, label, value }) {
   return (
     <div className="flex items-center gap-3 py-3">
-      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#EC55C8]">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#F97316]">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold text-[#94849A]">{label}</p>
-        <p className="truncate text-xs font-bold text-white">{value || 'Not provided'}</p>
+        <p className="text-[11px] font-semibold text-[#6B7280]">{label}</p>
+        <p className="truncate text-xs font-bold text-ink">{value || 'Not provided'}</p>
       </div>
     </div>
   )
@@ -30,39 +30,39 @@ export default function ProfilePage() {
   const [leaving, setLeaving] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#100A14] text-white pb-16">
+    <div className="min-h-screen bg-[#FFF7ED] text-ink pb-16">
       <PageHeader title="Customer Profile" back={false} />
 
       <div className="space-y-4 px-4 pt-3">
         {/* User Card */}
-        <section className="flex items-center gap-4 rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650]">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-[#EC55C8] to-[#B65DDA] text-xl font-black text-white shadow-md shadow-pink-500/25">
+        <section className="flex items-center gap-4 rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB]">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-[#F97316] to-[#EA580C] text-xl font-black text-ink shadow-md shadow-brand-500/25">
             {initials(customer?.name || 'Customer')}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-extrabold text-white">{customer?.name || 'NearBuy Customer'}</h2>
-            <p className="truncate text-xs text-[#94849A] font-medium">{customer?.email}</p>
-            <span className="mt-1 inline-block text-[10px] font-bold text-[#F58AD8] bg-[#EC55C8]/15 px-2.5 py-0.5 rounded-full border border-[#EC55C8]/30">
+            <h2 className="truncate text-base font-extrabold text-ink">{customer?.name || 'NearBuy Customer'}</h2>
+            <p className="truncate text-xs text-[#6B7280] font-medium">{customer?.email}</p>
+            <span className="mt-1 inline-block text-[10px] font-bold text-[#FB923C] bg-[#F97316]/15 px-2.5 py-0.5 rounded-full border border-[#F97316]/30">
               Customer Account
             </span>
           </div>
         </section>
 
         {/* Contact Information */}
-        <section className="divide-y divide-[#593650] rounded-2xl bg-[#211522] px-4 shadow-card border border-[#593650]">
+        <section className="divide-y divide-[#E5E7EB] rounded-2xl bg-[#FFFFFF] px-4 shadow-card border border-[#E5E7EB]">
           <Row icon={Phone} label="Phone Number" value={customer?.phone} />
           <Row icon={Mail} label="Email Address" value={customer?.email} />
           <div className="flex items-center gap-3 py-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#EC55C8]">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#F97316]">
               <MapPin className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold text-[#94849A]">Delivery Location</p>
-              <p className="truncate text-xs font-bold text-white">
-                {location ? (location.address || location.label || 'Hyderabad') : 'Not set'}
+              <p className="text-[11px] font-semibold text-[#6B7280]">Delivery Location</p>
+              <p className="truncate text-xs font-bold text-ink">
+                {location ? (location.address || location.label || 'Current location') : 'Not set'}
               </p>
               {location?.updatedAt && (
-                <p className="text-[10px] text-[#94849A]">{formatDateTime(location.updatedAt)}</p>
+                <p className="text-[10px] text-[#6B7280]">{formatDateTime(location.updatedAt)}</p>
               )}
             </div>
             <Button size="sm" variant="soft" onClick={openSheet} className="text-xs font-bold">
@@ -75,40 +75,40 @@ export default function ProfilePage() {
         <div className="space-y-2">
           <Link
             to={ROUTES.notifications}
-            className="flex items-center justify-between rounded-2xl bg-[#211522] p-3.5 shadow-card border border-[#593650] text-white transition active:scale-[0.99] hover:border-[#EC55C8]/50"
+            className="flex items-center justify-between rounded-2xl bg-[#FFFFFF] p-3.5 shadow-card border border-[#E5E7EB] text-ink transition active:scale-[0.99] hover:border-[#F97316]/50"
           >
             <div className="flex items-center gap-3">
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2B1B2D] border border-[#593650] text-[#EC55C8]">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FFF7ED] border border-[#E5E7EB] text-[#F97316]">
                 <Bell className="h-4 w-4" />
               </div>
               <span className="text-xs font-bold">Notifications</span>
             </div>
             <div className="flex items-center gap-2">
               {unread > 0 && (
-                <span className="rounded-full bg-gradient-to-r from-[#EC55C8] to-[#B65DDA] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                <span className="rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
                   {unread} new
                 </span>
               )}
-              <ChevronRight className="h-4 w-4 text-[#94849A]" />
+              <ChevronRight className="h-4 w-4 text-[#6B7280]" />
             </div>
           </Link>
         </div>
 
         {/* Switch Roles section */}
-        <section className="rounded-2xl bg-[#211522] p-4 shadow-card border border-[#593650] space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#94849A]">Other Portals</h3>
+        <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB] space-y-2.5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Other Portals</h3>
           <div className="grid grid-cols-2 gap-2">
             <Link
               to={ROUTES.ownerDashboard}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white transition hover:border-[#EC55C8]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink transition hover:border-[#F97316]"
             >
-              <Store className="h-4 w-4 text-[#EC55C8]" /> Shop Owner
+              <Store className="h-4 w-4 text-[#F97316]" /> Shop Owner
             </Link>
             <Link
               to={ROUTES.captainHome}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#593650] bg-[#170F1B] p-3 text-xs font-bold text-white transition hover:border-[#EC55C8]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs font-bold text-ink transition hover:border-[#F97316]"
             >
-              <Bike className="h-4 w-4 text-[#B65DDA]" /> Delivery Captain
+              <Bike className="h-4 w-4 text-[#EA580C]" /> Delivery Captain
             </Link>
           </div>
         </section>

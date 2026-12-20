@@ -2,6 +2,10 @@ const ShopOwner = require('../models/ShopOwnerModel');
 const Shop = require('../models/ShopModel');
 const BlacklistToken = require('../models/blackListTokenModel');
 const jwt = require('jsonwebtoken');
+const {
+    extractIndianPincode,
+    normalizeIndianPincode,
+} = require('../utils/pincode');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,6 +38,10 @@ const validateRegistration = (body) => {
 
     if (!Number.isFinite(Number(body.latitude)) || !Number.isFinite(Number(body.longitude))) {
         return 'Latitude and longitude must be valid numbers';
+    }
+
+    if (body.pincode && !normalizeIndianPincode(body.pincode)) {
+        return 'PIN code must be a valid six-digit Indian PIN code';
     }
 
     return null;
@@ -71,6 +79,8 @@ const registerShopOwner = async (req, res) => {
                 owner: shopOwner._id,
                 shopName: req.body.shopName.trim(),
                 address: req.body.address.trim(),
+                pincode: normalizeIndianPincode(req.body.pincode) ||
+                    extractIndianPincode(req.body.address),
                 location: {
                     latitude: Number(req.body.latitude),
                     longitude: Number(req.body.longitude),

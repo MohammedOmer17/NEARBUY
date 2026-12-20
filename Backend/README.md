@@ -30,6 +30,7 @@ The following backend features are currently implemented in the codebase:
 - Token blacklist/logout handling
 - Customer profile retrieval
 - Customer location fetch and update
+- PIN-code-first shop discovery, with a configurable distance radius and PIN-only fallback when coordinates are unavailable
 
 ### Shop Owner features
 - Shop owner registration
@@ -630,6 +631,7 @@ JWT_SECRET=your_jwt_secret
 GOOGLE_MAP_API=your_google_maps_api_key
 FRONTEND_URL=http://localhost:3000
 NODE_ENV=development
+SHOP_DISCOVERY_RADIUS_KM=3
 ```
 
 Notes:
@@ -637,6 +639,7 @@ Notes:
 - `JWT_SECRET` is required for JWT signing and verification.
 - `GOOGLE_MAP_API` is used by the Google Maps integration.
 - `FRONTEND_URL` is used in Socket.IO configuration.
+- `SHOP_DISCOVERY_RADIUS_KM` limits customer shop discovery by straight-line distance; defaults to `3` km when omitted.
 - `PORT` is not currently configured in `server.js`; the app listens on port `3000` by default.
 
 > Never commit `.env` or expose secret keys in GitHub.

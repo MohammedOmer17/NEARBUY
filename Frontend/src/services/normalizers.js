@@ -108,9 +108,16 @@ export function normalizeShop(item) {
     id: s._id || s.id,
     name: s.shopName || s.name || 'Shop',
     address: s.address || '',
+    pincode: s.pincode || null,
+    googleMapsUrl: s.googleMapsUrl || null,
     image: s.image || s.logo || '',
     distanceKm,
     location: s.location || null,
+    locationSource: s.locationSource || null,
+    locationVerified: s.locationVerified,
+    locationType: s.locationType || null,
+    isApproximate: s.isApproximate === true || s.locationVerified !== true,
+    samePincode: typeof s.samePincode === 'boolean' ? s.samePincode : null,
   }
 }
 

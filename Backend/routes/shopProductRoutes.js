@@ -2,6 +2,7 @@ const express = require("express");
 const {
   createProduct,
   getShopProducts,
+  getOwnerShopProducts,
   getProductById,
   getProductOffers,
   updateProduct,
@@ -22,6 +23,7 @@ router.get("/canonical-products/suggestions", getProductSuggestions);
 router.get("/canonical-products/:id", getCanonicalProductById);
 
 router.post("/shop-products", authShopOwner, createProduct);
+router.get("/shop-products/owner/shop/:shopId", authShopOwner, getOwnerShopProducts);
 router.get("/shop-products/shop/:shopId", getShopProducts);
 router.get("/shop-products/:productId/offers", getProductOffers);
 router.get("/shop-products/:productId", getProductById);
