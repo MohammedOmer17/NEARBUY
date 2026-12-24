@@ -36,6 +36,17 @@ export const locationApi = {
     apiClient
       .get('/maps/reverse-geocode', { params: { lat: latitude, lng: longitude } })
       .then((r) => r.data?.data),
+  searchAddress: (text, latitude, longitude) =>
+    apiClient
+      .get('/maps/address-search', {
+        params: {
+          text,
+          ...(Number.isFinite(Number(latitude)) ? { latitude } : {}),
+          ...(Number.isFinite(Number(longitude)) ? { longitude } : {}),
+          limit: 6,
+        },
+      })
+      .then((r) => r.data?.data || []),
 }
 
 export const shopApi = {

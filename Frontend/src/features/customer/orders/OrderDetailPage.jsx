@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Component, useEffect, useState } from 'react'
 import { useLocation as useRouterLocation, useParams, Link } from 'react-router-dom'
 import {
   CheckCircle2,
@@ -122,7 +122,46 @@ function UpiPanel({ order, onMarkPaid, marking }) {
   )
 }
 
+class OrderDetailErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    console.error('Order details screen encountered an error:', error)
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="min-h-screen bg-[#FFF7ED] p-4 text-ink">
+          <PageHeader title="Order Details" fallback={ROUTES.orders} />
+          <ErrorState
+            error={new Error('The order details could not be displayed safely.')}
+            onRetry={() => window.location.reload()}
+            title="Unable to display this order"
+          />
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function OrderDetailPage() {
+  return (
+    <OrderDetailErrorBoundary>
+      <OrderDetailPageContent />
+    </OrderDetailErrorBoundary>
+  )
+}
+
+function OrderDetailPageContent() {
   const { orderId } = useParams()
   const { state } = useRouterLocation()
   const { showToast } = useToast()
@@ -239,6 +278,11 @@ export default function OrderDetailPage() {
             </div>
           </div>
         )}
+        {order.status === 'placed' && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            Order placed successfully. Waiting for shop confirmation.
+          </div>
+        )}
 
         {/* Order Header & Status Card */}
         <section className="rounded-2xl bg-[#FFFFFF] p-4 shadow-card border border-[#E5E7EB] space-y-3">
@@ -288,16 +332,6 @@ export default function OrderDetailPage() {
             <div>
               <p className="text-xs font-bold text-ink">{order?.shopName || 'Shop'}</p>
               <p className="text-xs text-[#6B7280] mt-0.5">{order?.shopAddress || 'Collect from store counter'}</p>
-              {order?.shopAddress && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.shopAddress)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"
-                >
-                  <Navigation className="h-3.5 w-3.5" /> Directions in Maps
-                </a>
-              )}
             </div>
           ) : (
             <div className="space-y-2">

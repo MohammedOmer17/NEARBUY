@@ -215,6 +215,30 @@ const rankNearbyShops = (shops, { latitude, longitude, pincode, radiusKm }) => {
         }));
 };
 
+const getPublicShops = async (req, res) => {
+    try {
+        const shops = await Shop.find({ status: 'active' })
+            .select('owner shopName address pincode location locationSource locationVerified locationType isApproximate contact status')
+            .populate({
+                path: 'owner',
+                match: { accountStatus: 'approved', isActive: true },
+                select: 'accountStatus isActive',
+                model: ShopOwner,
+            })
+            .lean();
+
+        const eligible = shops.filter((shop) => shop.owner);
+        return res.status(200).json({
+            success: true,
+            count: eligible.length,
+            shops: eligible.map(({ owner, ...shop }) => shop),
+        });
+    } catch (error) {
+        console.error('Failed to retrieve public shops:', error);
+        return res.status(500).json({ success: false, message: 'Unable to retrieve shops' });
+    }
+};
+
 const getNearbyShops = async (req, res) => {
     try {
         const { latitude, longitude } = req.query;
@@ -298,6 +322,7 @@ module.exports = {
     updateMyShop,
     getShopById,
     updateShopStatus,
+    getPublicShops,
     getNearbyShops,
     calculateHaversineDistanceKm,
     rankNearbyShops,

@@ -1,551 +1,156 @@
 # NearBuy
 
-NearBuy is a full-stack hyperlocal commerce platform that connects customers with nearby local and kirana shops. It provides a single workflow for discovering available products, comparing offers across shops, placing pickup or delivery orders, tracking fulfillment, and managing shop inventory and sales.
+NearBuy is a hyperlocal commerce application where customers discover nearby independent shops, compare shop-specific product offers, and place pickup or delivery orders. Each shop owner manages their own inventory and fulfils orders from that shop; NearBuy does not operate a centralized warehouse.
 
-## Table of Contents
+- Repository: [MohammedOmer17/NEARBUY](https://github.com/MohammedOmer17/NEARBUY)
+- Backend API fallback configured in the client: `https://nearbuy-1-2zao.onrender.com` (the repository does not establish a public customer-app URL or verify deployment availability)
+- [Backend developer guide](Backend/README.md)
+- [Frontend developer guide](Frontend/README.md)
 
-1. [Problem and Idea](#problem-and-idea)
-2. [Solution Approach](#solution-approach)
-3. [Key Features](#key-features)
-4. [System Architecture](#system-architecture)
-5. [Technology Stack](#technology-stack)
-6. [Project Structure](#project-structure)
-7. [Frontend Structure](#frontend-structure)
-8. [Backend Structure](#backend-structure)
-9. [Application Workflows](#application-workflows)
-10. [API Overview](#api-overview)
-11. [Real-time Tracking](#real-time-tracking)
-12. [Security and Data Handling](#security-and-data-handling)
-13. [Local Setup](#local-setup)
-14. [Environment Variables](#environment-variables)
-15. [Demo Data](#demo-data)
-16. [Available Scripts](#available-scripts)
-17. [Testing](#testing)
-18. [Deployment](#deployment)
-19. [Current Limitations](#current-limitations)
+## Product model
 
-## Problem and Idea
+Local shops remain the source of truth for their inventory, availability, prices, and fulfilment. Customers discover shops and shop-owned listings near their location, compare matching products across participating shops, then check out with one shop at a time. Orders are fulfilled as pickup or delivery; delivery work can be accepted and progressed by a captain.
 
-Customers often need essential items quickly but have to check several local shops manually. Shop owners, in turn, need a digital inventory and order channel without losing control of their local operations.
+The backend also exposes platform administration APIs. The current frontend includes customer, shop-owner, and captain experiences; it does not include an admin interface.
 
-NearBuy solves this by acting as a hyperlocal marketplace with role-specific experiences:
+## Capabilities
 
-- **Customers** discover nearby active shops and products, compare identical items, manage a cart, and place pickup or delivery orders.
-- **Shop owners** maintain inventory, accept and progress orders, configure payment details, and review sales.
-- **Captains** manage assigned delivery work, availability, location, and completion steps.
-- **Administrators** oversee customers, shop owners, shops, captains, orders, and platform metrics.
-
-The core idea is to keep the catalog shop-specific while presenting a useful cross-shop offer comparison and preserving inventory and payment state as an order moves through the system.
-
-## Solution Approach
-
-The application follows a role-oriented, API-first architecture:
-
-1. **Separate data ownership** - MongoDB/Mongoose models represent customers, owners, shops, products, carts, orders, captains, notifications, and administrative state.
-2. **Protected server operations** - Express routes use role middleware for customer, shop-owner, captain, and administrator actions.
-3. **Normalized frontend data** - Axios services and normalizers adapt backend response shapes so React screens receive predictable objects.
-4. **Cookie-based sessions** - Authentication uses HTTP-only cookies, while the frontend never reads or stores the JWT.
-5. **Location-aware discovery** - Customer coordinates are used for nearby shop assessment and delivery feasibility checks.
-6. **Atomic business rules** - Backend controllers validate stock, order state, role ownership, and payment transitions.
-7. **Offer identity matching** - The backend and frontend group equivalent branded products by normalized name, brand, category, and unit.
-8. **Real-time location updates** - Socket.IO rooms share captain and customer pickup location updates only after authorization checks.
-
-## Key Features
-
-### Customer
-
-- Customer registration and login
-- Customer profile and location management
-- Nearby shop discovery
-- Product browsing and shop-specific catalog views
-- Cross-shop offers for equivalent products
-- Client-side shop and product search
-- Cart with quantity updates and cross-shop safeguards
-- Pickup and delivery checkout
-- Order history and order details
-- Cash-on-delivery or shop-UPI payment selection
-- Pickup location sharing
-- Delivery location tracking
-- Notifications and unread badge management
-
-### Shop Owner
-
-- Shop-owner registration and login
-- Shop profile and UPI/payment configuration
-- Product creation, editing, deletion, and stock updates
-- Incoming order review
-- Order acceptance and status progression
-- Payment confirmation
-- Sales summary, statistics, trends, and top products
-
-### Captain
-
-- Captain registration and login
-- Profile and password management
-- Availability and location updates
-- Current delivery and delivery history
-- Arrival, pickup, route start, and delivery completion
-- Delivery payment collection
-
-### Administrator
-
-- Customer and shop-owner account management
-- Shop approval and status management
-- Captain account and status management
-- Order inspection
-- Dashboard metrics
-- Order, sales, and payment statistics
-
-## System Architecture
-
-```text
-Browser
-  |
-  | React Router / Axios / Socket.IO
-  v
-React + Vite Frontend
-  |
-  | REST API and WebSocket connection
-  v
-Express.js Application
-  |
-  +-- Route layer
-  +-- Authentication / authorization middleware
-  +-- Controller layer
-  +-- Service and business-rule layer
-  |
-  v
-MongoDB through Mongoose
-```
-
-### Request flow
-
-```text
-React screen
-  -> API service
-  -> Axios client
-  -> Express route
-  -> Authentication middleware
-  -> Controller
-  -> Model or service
-  -> MongoDB
-  -> Normalized response
-  -> React context or feature screen
-```
-
-## Technology Stack
-
-| Layer | Technology |
+| Role | Implemented capabilities |
 | --- | --- |
-| Frontend | React 19, React Router 7 |
-| Frontend build | Vite 8 |
-| Styling | Tailwind CSS 4, custom CSS design tokens |
-| HTTP client | Axios |
-| Icons | Lucide React |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT, HTTP-only cookies, bcrypt |
-| Validation | Express Validator, Mongoose validation |
-| Real-time communication | Socket.IO |
-| Maps/routing | Google Maps API integration where configured |
-| Testing | Node.js built-in test runner |
+| Customer | Account access, location selection, shop and product discovery, cross-shop offers, single-shop cart, pickup/delivery checkout, order history, notifications, and delivery tracking |
+| Shop owner | Shop profile and payment details, shop-specific product and stock management, order processing, and sales summaries/statistics/trends/top products |
+| Captain | Account and profile management, availability and service areas, delivery dispatch, route steps, location updates, delivery history, and COD collection |
+| Admin | Backend APIs for account/shop/captain management, order inspection, dashboard metrics, and order/sales/payment statistics; no admin frontend is currently present |
 
-## Project Structure
+Supported checkout methods are shop UPI and cash on delivery. The application records payment status and supports customer marking a UPI payment as made followed by shop confirmation; there is no payment-gateway integration.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["React application<br/>React Router, contexts, Axios, Socket.IO client"]
+  API["Express API<br/>routes, role middleware, controllers, services"]
+  DB[("MongoDB<br/>Mongoose models")]
+  Geo["Geoapify<br/>geocoding and road routing"]
+  Realtime["Socket.IO<br/>authenticated user and order rooms"]
+
+  Browser -->|"HTTP API requests"| API
+  API --> DB
+  API -->|"map and address requests"| Geo
+  Browser <-->|"authenticated real-time events"| Realtime
+  Realtime --- API
+```
+
+The frontend calls backend routes directly in production. In local development, Vite proxies `/api/*` to the backend and removes the `/api` prefix; Socket.IO connects to the backend separately. Backend API paths themselves do not have a common `/api` prefix. See the [backend route reference](Backend/README.md#api-reference).
+
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| Client | React 19, React Router 7, Vite 8, Tailwind CSS 4 |
+| Client integrations | Axios, Socket.IO client, MapLibre GL JS, Lucide React |
+| Server | Node.js, Express 5, Socket.IO |
+| Persistence and authentication | MongoDB, Mongoose, JWT, HTTP-only cookies, bcrypt |
+| Location services | Geoapify geocoding/routing; MapLibre for map rendering |
+| Tests | Node.js test runner |
+
+## Repository layout
 
 ```text
-NEARBUY/
+.
 ├── README.md
 ├── Backend/
+│   ├── Controllers/       # HTTP request handlers
+│   ├── Middlewares/       # Authentication and role checks
+│   ├── config/            # Shop discovery configuration
+│   ├── db/                # MongoDB connection
+│   ├── models/            # Mongoose schemas
+│   ├── routes/            # API route declarations
+│   ├── scripts/           # Catalogue and development data scripts
+│   ├── services/          # Reusable business and integration logic
+│   ├── tests/
 │   ├── app.js
-│   ├── server.js
-│   ├── package.json
-│   ├── Controllers/
-│   ├── Middlewares/
-│   ├── db/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── scripts/
-│   └── tests/
+│   └── server.js
 └── Frontend/
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
     ├── public/
-    └── src/
-        ├── components/
-        ├── config/
-        ├── context/
-        ├── features/
-        ├── hooks/
-        ├── layouts/
-        ├── routes/
-        ├── services/
-        └── utils/
+    ├── src/
+    │   ├── components/
+    │   ├── config/
+    │   ├── context/
+    │   ├── features/      # Customer, shop-owner, captain and auth screens
+    │   ├── hooks/
+    │   ├── layouts/
+    │   ├── routes/
+    │   ├── services/
+    │   └── utils/
+    ├── netlify.toml
+    └── vercel.json
 ```
 
-The additional `NEARBUY/` directory visible in the workspace is separate nested content and is not the primary application root documented here.
+## Local development
 
-## Frontend Structure
+Use Node.js 20.19+ or 22.12+, npm, and a development MongoDB instance. Backend startup requires a MongoDB URI; authenticated API operations require a JWT signing secret. Geoapify is needed for geocoding and road-routing features.
 
-The frontend uses feature folders for domain-specific screens and shared contexts for cross-screen state.
+1. Create `Backend/.env` with local values:
 
-- `features/auth/` - customer and shop-owner login/registration screens
-- `features/customer/home/` - location and nearby shop discovery
-- `features/customer/shops/` - shop details and products
-- `features/customer/products/` - product details and cross-shop offers
-- `features/customer/cart/` - cart and quantity management
-- `features/customer/checkout/` - fulfillment and payment checkout
-- `features/customer/orders/` - order history and status details
-- `features/customer/notifications/` - notification inbox
-- `features/customer/profile/` - customer profile and location
-- `features/shopOwner/` - owner dashboard, orders, products, sales, and profile
-- `context/` - authentication, location, cart, notifications, and toast state
-- `routes/` - public, customer, and shop-owner route guards
-- `layouts/` - phone-first, tab, stack, auth, and owner shells
-- `services/api.js` - endpoint definitions
-- `services/apiClient.js` - Axios configuration and unauthorized-session handling
-- `services/normalizers.js` - response-to-view-model conversion
-- `services/socket.js` - real-time client events
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/nearbuy
+   JWT_SECRET=replace_with_a_long_random_secret
+   PORT=3000
+   NODE_ENV=development
+   FRONTEND_URL=http://localhost:5173
+   GEOAPIFY_API_KEY=replace_with_your_geoapify_key
+   ```
 
-The primary customer routes are:
+2. Install and start the API:
 
-- `/login`
-- `/register`
-- `/customer/home`
-- `/customer/shops/:shopId`
-- `/customer/products/:productId`
-- `/customer/cart`
-- `/customer/checkout`
-- `/customer/orders`
-- `/customer/orders/:orderId`
-- `/customer/notifications`
-- `/customer/profile`
+   ```bash
+   cd Backend
+   npm install
+   npm start
+   ```
 
-Shop-owner routes are under `/shop-owner`.
+   The API listens on `http://localhost:3000` by default.
 
-## Backend Structure
+3. In a separate terminal, install and start the client:
 
-### Controllers
+   ```bash
+   cd Frontend
+   npm install
+   npm run dev
+   ```
 
-Controllers handle request parsing and response behavior. Their responsibilities include authentication, cart operations, order lifecycle, payments, inventory, maps, notifications, captain delivery, assessments, sales, and administration.
+   Open `http://localhost:5173`. Vite targets `http://localhost:3000` unless `BACKEND_URL` is set in the frontend process environment.
 
-### Models
+4. To populate synthetic local shop data, run `npm run seed:kirana` from `Backend`. The script requires a development MongoDB URI and refuses to run when `NODE_ENV=production`. Review the seeding guide and target database before running any seed or reset command.
 
-Mongoose models define persistence and validation for:
+Optional client settings are documented in the [frontend guide](Frontend/README.md#environment-configuration). Backend variables, routes, seed scripts, and tests are covered in the [backend guide](Backend/README.md).
 
-- `Customer`
-- `ShopOwner`
-- `Shop`
-- `ShopProduct`
-- `Cart`
-- `Order`
-- `Captain`
-- `Notification`
-- `Admin`
-- `blackListToken`
-
-The order model records:
-
-- customer and shop references
-- ordered item snapshots
-- total amount
-- pickup or delivery fulfillment
-- order status
-- delivery address and coordinates
-- payment method and payment status
-- pickup-location sharing state
-- delivery timestamps
-
-### Services
-
-Services isolate reusable business logic such as:
-
-- customer account operations
-- shop assessment and distance filtering
-- Google Maps routing
-- notifications
-- payment operations
-- sales calculations
-- product identity matching
-- Socket.IO authorization and tracking
-
-### Middleware
-
-- `authMiddleware.js` verifies customer, shop-owner, captain, and general-user JWT sessions.
-- `adminMiddleware.js` authorizes administrator operations.
-- `authSecurity.js` controls CORS origins and trusted mutation origins.
-- Blacklisted tokens are rejected after logout.
-
-## Application Workflows
-
-### Shopping and checkout
-
-1. The customer signs in or registers.
-2. Browser location is captured or updated.
-3. The assessment endpoint evaluates active shops and available inventory.
-4. Products are browsed and grouped into cross-shop offers.
-5. Items are added to a customer cart.
-6. Checkout records fulfillment type and payment method.
-7. The backend validates stock and creates an order with item and price snapshots.
-8. The shop owner accepts or rejects through status actions.
-
-### Order lifecycle
-
-The implemented order status flow is:
-
-```text
-placed -> accepted -> preparing -> ready -> picked_up
-                                      -> out_for_delivery -> completed
-                                      \-> cancelled
-```
-
-Pickup orders can complete through the pickup flow. Delivery orders can include captain assignment and tracking.
-
-### Payment lifecycle
-
-The supported payment methods are shop UPI and cash on delivery:
-
-- `pending`
-- `customer_marked_paid`
-- `paid`
-
-UPI orders use customer mark-paid and shop-owner confirmation actions. COD orders use the dedicated shop-owner confirmation action.
-
-## API Overview
-
-The frontend uses `/api` as a Vite development proxy. The backend mounts the following route groups:
-
-| Prefix | Responsibility |
-| --- | --- |
-| `/User` | Customer registration, login, profile, logout, and location |
-| `/shop-owner` | Shop-owner authentication, profile, and payment settings |
-| `/shop-products` | Product listing, shop catalog, offers, and inventory |
-| `/cart` | Customer cart operations |
-| `/orders` | Customer order and payment operations |
-| `/shop/orders` | Shop-owner order management |
-| `/assessment` | Nearby/shop feasibility assessment |
-| `/notifications` | In-app notifications |
-| `/sales` | Shop-owner sales analytics |
-| `/maps` | Captain and shop route lookups |
-| `/captain` | Captain account and delivery operations |
-| `/admin` | Platform administration |
-
-Other than public product discovery, API operations are protected according to the relevant role. Mutating requests from an untrusted browser origin are rejected by the backend security middleware.
-
-## Real-time Tracking
-
-Socket.IO is initialized on the same HTTP server as Express.
-
-### Delivery tracking
-
-- The customer or authorized captain joins an order-specific room.
-- The captain updates its location.
-- The room receives `captain_location_initial` or `captain_location_updated`.
-- Tracking is restricted to delivery orders in trackable states.
-
-### Pickup location sharing
-
-- The customer joins pickup tracking.
-- The customer enables and updates shared location.
-- The shop owner receives the shared location from the order room.
-- Stopping sharing or disconnecting clears the persistent shared-location state.
-
-Socket events require an authenticated JWT supplied through the auth payload or HTTP-only token cookie.
-
-## Security and Data Handling
-
-- Passwords are hashed with bcrypt.
-- JWT authentication is used for REST and Socket.IO sessions.
-- The frontend stores no JWT or password in localStorage.
-- Auth cookies are HTTP-only and restricted to the configured origin.
-- Production cookies use `sameSite=none` and `secure=true`; local development uses `sameSite=strict`.
-- Logout tokens are added to a blacklist.
-- Routes validate caller role and resource ownership.
-- Mongoose schemas enforce required fields, enums, and stock constraints.
-- CORS and trusted-origin checks restrict browser API access.
-
-Always use unique secrets, environment-specific databases, and HTTPS in deployed environments.
-
-## Local Setup
-
-### Prerequisites
-
-- Node.js 18 or newer
-- npm
-- MongoDB Atlas or a local MongoDB instance
-- Google Maps API key for route-dependent features
-
-### 1. Configure the backend
-
-Create `Backend/.env`:
-
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/nearbuy
-JWT_SECRET=replace_with_a_long_random_secret
-FRONTEND_URL=http://localhost:5173
-PORT=3000
-GOOGLE_MAP_API=your_google_maps_api_key
-ASSESSMENT_MAX_DISTANCE_KM=10
-```
-
-Install, seed, and run:
+## Tests and builds
 
 ```bash
+# Backend tests
 cd Backend
-npm install
-npm run seed:test-data
-npm start
-```
+npm test
 
-The API runs at `http://localhost:3000`.
-
-### 2. Configure the frontend
-
-Create `Frontend/.env`:
-
-```env
-BACKEND_URL=http://localhost:3000
-VITE_API_BASE_URL=/api
-VITE_SOCKET_URL=
-VITE_BACKEND_URL=http://localhost:3000
-```
-
-Install and run:
-
-```bash
-cd Frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-The Vite proxy forwards `/api/*` to the backend and `/socket.io` for Socket.IO. This keeps browser requests same-origin during local development and allows the authentication cookie to work.
-
-## Environment Variables
-
-### Backend
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `MONGODB_URI` | Yes | MongoDB connection string |
-| `JWT_SECRET` | Yes | JWT signing secret |
-| `FRONTEND_URL` | Recommended | Comma-separated allowed frontend origins |
-| `PORT` | No | API port; defaults to `3000` |
-| `NODE_ENV` | No | Enables production cookie and security behavior |
-| `GOOGLE_MAP_API` | For routing | Google Maps API key |
-| `ASSESSMENT_MAX_DISTANCE_KM` | No | Maximum delivery distance for shop assessment |
-| `SEED_TEST_DATA_MONGODB_URI` | For guarded seeding | Optional separate database for the test-data seed script |
-
-### Frontend
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `BACKEND_URL` | Local development | Vite proxy target |
-| `VITE_API_BASE_URL` | No | API origin or `/api`; defaults to `/api` |
-| `VITE_SOCKET_URL` | No | Optional explicit Socket.IO origin |
-| `VITE_BACKEND_URL` | No | Used by some route and navigation configuration |
-
-## Demo Data
-
-Run `npm run seed:test-data` in `Backend` to create:
-
-- Asha's Fresh Mart
-- Ravi's Corner Store
-- Meera's Daily Needs
-- Shared product catalogue entries with varied shop prices and inventory
-
-The seed script creates approved demo shop-owner accounts. The configured demo password in the script is:
-
-```text
-NearBuyDemo!2026
-```
-
-Demo owner emails:
-
-- `asha.owner@nearbuy.test`
-- `ravi.owner@nearbuy.test`
-- `meera.owner@nearbuy.test`
-
-Do not use this seed script against production without reviewing its guarded database checks.
-
-## Available Scripts
-
-### Backend
-
-```bash
-npm start                 # Start the API server
-npm run seed:test-data    # Seed demo shops and inventory
-npm test                  # Run Node.js tests
-```
-
-### Frontend
-
-```bash
-npm run dev               # Start Vite development server
-npm run build             # Create a production build
-npm run preview           # Preview the production build
-npm test                  # Run Node.js tests
-```
-
-## Testing
-
-Backend tests cover product identity matching and cross-shop offer results.
-
-Frontend tests cover normalization and grouping of product identities.
-
-Run targeted suites from each application directory:
-
-```bash
-cd Backend && npm test
-cd ../Frontend && npm test
-```
-
-For a production-ready release, extend tests to cover authentication, cart quantities, order state transitions, payment state, role authorization, and Socket.IO ownership rules.
-
-## Deployment
-
-### Frontend
-
-Build the frontend and deploy it to a static host such as Vercel:
-
-```bash
-cd Frontend
-npm install
+# Frontend tests and production build
+cd ../Frontend
+npm test
 npm run build
 ```
 
-Set:
+The backend `test` script runs its listed Node.js test files sequentially. The frontend test script uses `node --test`.
 
-```env
-VITE_API_BASE_URL=https://api.example.com
-VITE_SOCKET_URL=https://api.example.com
-VITE_BACKEND_URL=https://api.example.com
-```
+## Deployment
 
-Configure `vercel.json` and rewrite rules only if needed by the target host.
+The frontend repository includes static-host configuration for Netlify (`Frontend/netlify.toml`) and Vercel (`Frontend/vercel.json`); the Vercel rewrite supports client-side routes. Build the client with `npm run build` in `Frontend` and deploy the generated `dist/` directory.
 
-### Backend
+The backend is a Node.js process started with `npm start` in `Backend`. Configure its database, JWT secret, production mode, and allowed Socket.IO frontend origin in the deployment environment. Set the client’s `VITE_API_BASE_URL` and `VITE_SOCKET_URL` to the deployed backend origin when the built-in fallback is not the intended API. Use HTTPS and configure credentials/origins consistently for cookie-backed requests and sockets.
 
-Deploy `Backend` as a Node.js service with:
+The repository does not contain a backend deployment manifest or a verified public frontend URL. The client’s built-in API fallback is a configured Render hostname, not a guarantee that a live deployment is currently available.
 
-- `MONGODB_URI` pointing to the deployed database
-- `JWT_SECRET` set to a strong secret
-- `FRONTEND_URL` set to the exact deployed frontend origin
-- `NODE_ENV=production`
-- `GOOGLE_MAP_API` set if route features are enabled
-- HTTPS for secure cookies and Socket.IO
+## Scope and future work
 
-The backend must remain reachable at the same origin or URL used by `VITE_API_BASE_URL` and `VITE_SOCKET_URL`.
+Implemented shop sales reporting should not be confused with a full financial suite. Profit calculations, expense tracking, tax/GST processing, forecasting, payment-gateway settlement, and an admin frontend are not established as implemented in the current repository and remain future work.
 
-## Current Limitations
-
-- Customer profile editing is not fully exposed as a backend-supported workflow.
-- Saved customer location stores coordinates, not address text.
-- Search is currently browser-side for loaded shop and product lists.
-- The active frontend customer scope does not include a full captain or administrator interface, although those APIs exist in the backend.
-- Ratings, discounts, delivery estimates, and expiry data are not represented by the current models.
-- Address data must be entered again at checkout unless retained by frontend convenience storage.
-- Google Maps capabilities depend on an API key and enabled provider billing.
-- Production deployment requires careful cookie, CORS, and proxy configuration for cross-domain hosting.
+For detailed setup and implementation references, continue with the [backend README](Backend/README.md) or [frontend README](Frontend/README.md).

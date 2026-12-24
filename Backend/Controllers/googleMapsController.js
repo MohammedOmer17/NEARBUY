@@ -6,6 +6,8 @@ const {
   getCaptainToCustomerRoute,
   getShopToCustomerRoute,
   reverseGeocodeLocation,
+  forwardGeocodeLocation,
+  searchAddresses,
 } = require("../services/googleMapsService");
 
 const hasValidCoordinatePair = (location) => {
@@ -83,8 +85,6 @@ const getCaptainToShop = async (req, res) => {
     }
 
     const routeData = await getCaptainToShopRoute(captainLocation, shop.location);
-    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${captainLocation.latitude},${captainLocation.longitude}&destination=${shop.location.latitude},${shop.location.longitude}&travelmode=driving`;
-
     return res.status(200).json({
       success: true,
       data: {
@@ -96,7 +96,6 @@ const getCaptainToShop = async (req, res) => {
           latitude: shop.location.latitude,
           longitude: shop.location.longitude,
         },
-        googleMapsUrl,
       },
     });
   } catch (error) {
@@ -135,8 +134,6 @@ const getCaptainToCustomer = async (req, res) => {
     }
 
     const routeData = await getCaptainToCustomerRoute(captainLocation, order.deliveryLocation);
-    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${captainLocation.latitude},${captainLocation.longitude}&destination=${order.deliveryLocation.latitude},${order.deliveryLocation.longitude}&travelmode=driving`;
-
     return res.status(200).json({
       success: true,
       data: {
@@ -153,7 +150,6 @@ const getCaptainToCustomer = async (req, res) => {
           latitude: order.shop.location?.latitude,
           longitude: order.shop.location?.longitude,
         } : null,
-        googleMapsUrl,
       },
     });
   } catch (error) {
@@ -192,8 +188,6 @@ const getShopToCustomer = async (req, res) => {
     }
 
     const routeData = await getShopToCustomerRoute(order.shop.location, order.deliveryLocation);
-    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${order.shop.location.latitude},${order.shop.location.longitude}&destination=${order.deliveryLocation.latitude},${order.deliveryLocation.longitude}&travelmode=driving`;
-
     return res.status(200).json({
       success: true,
       data: {
@@ -209,7 +203,6 @@ const getShopToCustomer = async (req, res) => {
           latitude: order.deliveryLocation.latitude,
           longitude: order.deliveryLocation.longitude,
         },
-        googleMapsUrl,
       },
     });
   } catch (error) {
@@ -297,13 +290,10 @@ const getDeliveryRoute = async (req, res) => {
     const isPrePickup = ["placed", "accepted", "preparing", "ready"].includes(order.orderStatus);
     const activeLeg = isPrePickup ? "captain_to_shop" : "shop_to_customer";
     let routeData = null;
-    let googleMapsUrl = "";
-
     if (isPrePickup) {
       if (captainLocation && shopLocation) {
         try {
           routeData = await getCaptainToShopRoute(captainLocation, shopLocation);
-          googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${captainLocation.latitude},${captainLocation.longitude}&destination=${shopLocation.latitude},${shopLocation.longitude}&travelmode=driving`;
         } catch (err) {
           // fallback
         }
@@ -313,14 +303,12 @@ const getDeliveryRoute = async (req, res) => {
       if (captainLocation && deliveryLocation) {
         try {
           routeData = await getCaptainToCustomerRoute(captainLocation, deliveryLocation);
-          googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${captainLocation.latitude},${captainLocation.longitude}&destination=${deliveryLocation.latitude},${deliveryLocation.longitude}&travelmode=driving`;
         } catch (err) {
           // fallback
         }
       } else if (shopLocation && deliveryLocation) {
         try {
           routeData = await getShopToCustomerRoute(shopLocation, deliveryLocation);
-          googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${shopLocation.latitude},${shopLocation.longitude}&destination=${deliveryLocation.latitude},${deliveryLocation.longitude}&travelmode=driving`;
         } catch (err) {
           // fallback
         }
@@ -358,7 +346,6 @@ const getDeliveryRoute = async (req, res) => {
         distance: !isOutOfRange ? (routeData?.distance || null) : null,
         duration: !isOutOfRange ? (routeData?.duration || null) : null,
         isOutOfRange,
-        googleMapsUrl,
         delivery: order.delivery || {},
       },
     });
@@ -393,10 +380,52 @@ const reverseGeocode = async (req, res) => {
   }
 };
 
+const forwardGeocode = async (req, res) => {
+  const text = req.query.text || req.query.address;
+  if (!text) {
+    return res.status(400).json({ success: false, message: "Address text query parameter is required" });
+  }
+  try {
+    const latitude = req.query.latitude !== undefined ? Number(req.query.latitude) : undefined;
+    const longitude = req.query.longitude !== undefined ? Number(req.query.longitude) : undefined;
+    const data = await forwardGeocodeLocation(text, {
+      limit: req.query.limit,
+      latitude,
+      longitude,
+    });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return res.status(error.statusCode || (error.code === "GEOAPIFY_CONFIG_ERROR" ? 503 : 400)).json({
+      success: false,
+      message: error.message || "Unable to forward geocode address",
+    });
+  }
+};
+
+const autocompleteAddress = async (req, res) => {
+  const text = req.query.text || req.query.q;
+  if (!text) {
+    return res.status(400).json({ success: false, message: "Search text is required" });
+  }
+  try {
+    const latitude = req.query.latitude !== undefined ? Number(req.query.latitude) : undefined;
+    const longitude = req.query.longitude !== undefined ? Number(req.query.longitude) : undefined;
+    const data = await searchAddresses(text, { limit: req.query.limit, latitude, longitude });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return res.status(error.statusCode || 502).json({
+      success: false,
+      message: error.message || "Unable to search addresses",
+    });
+  }
+};
+
 module.exports = {
   getCaptainToShop,
   getCaptainToCustomer,
   getShopToCustomer,
   getDeliveryRoute,
   reverseGeocode,
+  forwardGeocode,
+  autocompleteAddress,
 };

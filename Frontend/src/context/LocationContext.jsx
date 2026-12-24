@@ -26,6 +26,7 @@ export function LocationProvider({ children }) {
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [pincodeQuery, setPincodeQuery] = useState('')
+  const [addressSuggestions, setAddressSuggestions] = useState([])
 
   // 1. Initial location resolution:
   // Priority: Customer saved location from backend profile -> LocalStorage cached location
@@ -196,25 +197,44 @@ export function LocationProvider({ children }) {
       setError('Enter a valid six-digit PIN code.')
       return
     }
-    if (!isValidCoordinate(location?.latitude, location?.longitude)) {
-      setError('Set your current device location before saving address details.')
-      return
-    }
     setBusy(true)
     setError('')
     try {
+      const matches = await locationApi.searchAddress(address, location?.latitude, location?.longitude)
+      const match = matches[0]
+      if (!match?.latitude || !match?.longitude) {
+        setError('No coordinates matched that address. Try a more specific address.')
+        return
+      }
       await commitLocation(
-        location.latitude,
-        location.longitude,
-        location.label || 'Delivery address',
-        address,
-        pincodeQuery || location.pincode,
-        location.accuracy,
+        match.latitude,
+        match.longitude,
+        match.label || 'Delivery address',
+        match.address || address,
+        pincodeQuery || match.pincode,
+        null,
       )
     } finally {
       setBusy(false)
     }
   }, [commitLocation, location, pincodeQuery, searchQuery])
+
+  useEffect(() => {
+    const query = searchQuery.trim()
+    if (query.length < 3) {
+      setAddressSuggestions([])
+      return
+    }
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const suggestions = await locationApi.searchAddress(query, location?.latitude, location?.longitude)
+        setAddressSuggestions(suggestions)
+      } catch {
+        setAddressSuggestions([])
+      }
+    }, 350)
+    return () => window.clearTimeout(timeoutId)
+  }, [searchQuery, location?.latitude, location?.longitude])
 
   // Auto-detect if browser permission was already granted and no location cached
   useEffect(() => {
@@ -320,6 +340,24 @@ export function LocationProvider({ children }) {
                   <X className="h-4 w-4" />
                 </button>
               )}
+              {addressSuggestions.length > 0 && (
+                <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-line bg-white py-1 shadow-lg">
+                  {addressSuggestions.map((suggestion, index) => (
+                    <button
+                      type="button"
+                      key={`${suggestion.latitude}-${suggestion.longitude}-${index}`}
+                      onClick={() => {
+                        setSearchQuery(suggestion.address || suggestion.label)
+                        setPincodeQuery(suggestion.pincode || '')
+                        setAddressSuggestions([])
+                      }}
+                      className="block w-full px-3 py-2 text-left text-xs text-ink hover:bg-brand-50"
+                    >
+                      {suggestion.address || suggestion.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <input
               type="text"
@@ -332,7 +370,7 @@ export function LocationProvider({ children }) {
               className="w-full rounded-control border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none placeholder:text-mute focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
             <p className="text-xs leading-5 text-subtext">
-              Address search is not connected yet. These details are saved to the current device location.
+              Address suggestions use NearBuy's backend geocoding service and may require a Geoapify API key.
             </p>
             <Button
               full

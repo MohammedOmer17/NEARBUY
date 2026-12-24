@@ -6,11 +6,15 @@ const {
   getShopToCustomer,
   getDeliveryRoute,
   reverseGeocode,
+  forwardGeocode,
+  autocompleteAddress,
 } = require("../Controllers/googleMapsController");
 
 const router = express.Router();
 
 router.get("/reverse-geocode", reverseGeocode);
+router.get("/geocode", forwardGeocode);
+router.get("/address-search", autocompleteAddress);
 router.get("/delivery-route/:orderId", authAnyUser, getDeliveryRoute);
 router.get("/captain-to-shop/:shopId", authCaptain, getCaptainToShop);
 router.get("/captain-to-customer/:orderId", authCaptain, getCaptainToCustomer);

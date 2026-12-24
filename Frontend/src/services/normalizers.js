@@ -109,7 +109,6 @@ export function normalizeShop(item) {
     name: s.shopName || s.name || 'Shop',
     address: s.address || '',
     pincode: s.pincode || null,
-    googleMapsUrl: s.googleMapsUrl || null,
     image: s.image || s.logo || '',
     distanceKm,
     location: s.location || null,
@@ -161,6 +160,7 @@ export function normalizeCart(data) {
 
 
 export function normalizeOrder(o) {
+  if (!o || typeof o !== 'object') return null
   const shop = asObj(o.shop)
   const captain = asObj(o.captain)
   const addr = o.deliveryAddress
@@ -175,15 +175,17 @@ export function normalizeOrder(o) {
     captainPhone: captain?.phone || null,
     captainVehicle: captain?.vehicle || null,
     captainLocation: captain?.location || null,
-    items: (o.items || []).map((i) => ({
-      name: i.name || asObj(i.product)?.name || 'Item',
-      image: i.image || asObj(i.product)?.image || '',
-      category: i.category || asObj(i.product)?.category || '',
-      quantity: Number(i.quantity) || 0,
-      price: Number(i.price) || 0,
-      unit: i.unit || '',
-      packSize: i.packSize || '',
-    })),
+    items: Array.isArray(o.items)
+      ? o.items.filter((i) => i && typeof i === 'object').map((i) => ({
+          name: i.name || asObj(i.product)?.name || 'Item',
+          image: i.image || asObj(i.product)?.image || '',
+          category: i.category || asObj(i.product)?.category || '',
+          quantity: Number(i.quantity) || 0,
+          price: Number(i.price) || 0,
+          unit: i.unit || '',
+          packSize: i.packSize || '',
+        }))
+      : [],
     totalAmount: Number(o.totalAmount) || 0,
     fulfillmentType: o.fulfillmentType,
     status: o.orderStatus,

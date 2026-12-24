@@ -383,6 +383,69 @@ async function runTests() {
   assert.equal(startRes.body?.order?.orderStatus || startRes.body?.delivery?.orderStatus, 'out_for_delivery');
   console.log('✓ Milestone 3: Start delivery confirmed (status: out_for_delivery)');
 
+  const { io: createClientSocket } = require('../../Frontend/node_modules/socket.io-client');
+  const waitForEvent = (socket, event, timeoutMs = 5000) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Timed out waiting for ${event}`)), timeoutMs);
+      socket.once(event, (payload) => {
+        clearTimeout(timer);
+        resolve(payload);
+      });
+    });
+
+  const socketOptions = (token, role) => ({
+    transports: ['websocket'],
+    auth: { token, role },
+  });
+  const customerSocket = createClientSocket('http://127.0.0.1:3000', socketOptions(custToken, 'customer'));
+  const ownerSocket = createClientSocket('http://127.0.0.1:3000', socketOptions(shopOwnerToken, 'owner'));
+  const captainSocket = createClientSocket('http://127.0.0.1:3000', socketOptions(cap1Token, 'captain'));
+
+  await Promise.all([
+    new Promise((resolve, reject) => customerSocket.once('connect', resolve).once('connect_error', reject)),
+    new Promise((resolve, reject) => ownerSocket.once('connect', resolve).once('connect_error', reject)),
+    new Promise((resolve, reject) => captainSocket.once('connect', resolve).once('connect_error', reject)),
+  ]);
+
+  customerSocket.emit('join_order_tracking', { orderId });
+  ownerSocket.emit('join_order_tracking', { orderId });
+  captainSocket.emit('join_order_tracking', { orderId });
+
+  await Promise.all([
+    waitForEvent(customerSocket, 'captain_location_initial'),
+    waitForEvent(ownerSocket, 'captain_location_initial'),
+    waitForEvent(captainSocket, 'captain_location_initial'),
+  ]);
+
+  const customerUpdate = waitForEvent(customerSocket, 'captain_location_updated');
+  const ownerUpdate = waitForEvent(ownerSocket, 'captain_location_updated');
+  captainSocket.emit('captain_location_update', {
+    orderId,
+    latitude: 17.3830,
+    longitude: 78.4420,
+  });
+  const [customerPayload, ownerPayload] = await Promise.all([customerUpdate, ownerUpdate]);
+  assert.equal(customerPayload.captain.latitude, 17.3830);
+  assert.equal(ownerPayload.captain.latitude, 17.3830);
+  console.log('✓ Socket.IO authorized customer and shop owner received captain location update');
+
+  customerSocket.disconnect();
+  const reconnectedCustomer = createClientSocket('http://127.0.0.1:3000', socketOptions(custToken, 'customer'));
+  await new Promise((resolve, reject) => reconnectedCustomer.once('connect', resolve).once('connect_error', reject));
+  const reconnectInitial = waitForEvent(reconnectedCustomer, 'captain_location_initial');
+  reconnectedCustomer.emit('join_order_tracking', { orderId });
+  const reconnectPayload = await reconnectInitial;
+  assert.equal(reconnectPayload.captain.latitude, 17.3830);
+  console.log('✓ Reconnected customer received latest captain location');
+
+  const rivalSocket = createClientSocket('http://127.0.0.1:3000', socketOptions(cap3Token, 'captain'));
+  await new Promise((resolve, reject) => rivalSocket.once('connect', resolve).once('connect_error', reject));
+  const rivalError = waitForEvent(rivalSocket, 'tracking_error');
+  rivalSocket.emit('join_order_tracking', { orderId });
+  const rivalPayload = await rivalError;
+  assert.equal(rivalPayload.statusCode, 403);
+  console.log('✓ Unauthorized rival captain was rejected from tracking room');
+
   // Milestone 4: Captain Location Update & Live Route Retrieval
   const locRes = await request({
     path: '/captain/location',
@@ -427,6 +490,17 @@ async function runTests() {
   assert.equal(compRes.statusCode, 200, `Complete delivery failed: ${JSON.stringify(compRes.body)}`);
   assert.equal(compRes.body?.order?.orderStatus || compRes.body?.delivery?.orderStatus, 'completed');
   console.log('✓ Milestone 6: Delivery completed successfully (orderStatus: completed)');
+
+  const stoppedTrackingError = waitForEvent(reconnectedCustomer, 'tracking_error');
+  reconnectedCustomer.emit('join_order_tracking', { orderId });
+  const stoppedPayload = await stoppedTrackingError;
+  assert.equal(stoppedPayload.statusCode, 400);
+  console.log('✓ Completed order rejected from a new tracking room');
+
+  reconnectedCustomer.disconnect();
+  rivalSocket.disconnect();
+  ownerSocket.disconnect();
+  captainSocket.disconnect();
 
   // 9. Delivery History Verification
   console.log('\n--- 9. Verifying Captain Delivery History ---');

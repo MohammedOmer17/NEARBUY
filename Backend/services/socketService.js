@@ -250,6 +250,24 @@ const initializeSocketService = (server) => {
         const order = await validateOrderForUser(orderId, socket.user);
         const validatedCoordinates = validateCoordinates({ latitude, longitude }, "Location");
 
+        const now = Date.now();
+        const previous = socket.lastLocationUpdate;
+        if (previous) {
+          const elapsedMs = now - previous.timestamp;
+          const latDelta = validatedCoordinates.latitude - previous.latitude;
+          const lngDelta = validatedCoordinates.longitude - previous.longitude;
+          const approximateMeters =
+            111000 * Math.sqrt(latDelta * latDelta + lngDelta * lngDelta);
+          if (elapsedMs < 2000 && approximateMeters < 15) {
+            return;
+          }
+        }
+        socket.lastLocationUpdate = {
+          timestamp: now,
+          latitude: validatedCoordinates.latitude,
+          longitude: validatedCoordinates.longitude,
+        };
+
         const captain = await Captain.findById(socket.user.id);
         if (!captain) {
           const error = new Error("Captain not found");

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Phone, MapPin, Bike, Navigation, Clock, X } from 'lucide-react'
 import { createSocket } from '../../../services/socket'
 import { mapsApi } from '../../../services/api'
-import { formatDistance, formatDuration } from '../../../utils/geo'
+import { formatDistance, formatDuration, isValidCoordinate } from '../../../utils/geo'
 import Button from '../../../components/ui/Button'
 import DeliveryMap from '../../../components/shared/DeliveryMap'
 
@@ -25,7 +25,7 @@ export default function LiveTrackingModal({ order, open, onClose }) {
           if (d.orderStatus) {
             setCurrentStatus(d.orderStatus)
           }
-          if (d.captain?.latitude && d.captain?.longitude) {
+          if (isValidCoordinate(d.captain?.latitude, d.captain?.longitude)) {
             setCoords({
               latitude: d.captain.latitude,
               longitude: d.captain.longitude,
@@ -36,7 +36,9 @@ export default function LiveTrackingModal({ order, open, onClose }) {
           }
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        setSocketError('Live route is temporarily unavailable')
+      })
   }
 
   useEffect(() => {
@@ -54,14 +56,14 @@ export default function LiveTrackingModal({ order, open, onClose }) {
     })
 
     socket.on('captain_location_initial', (payload) => {
-      if (payload?.captain) {
+      if (isValidCoordinate(payload?.captain?.latitude, payload?.captain?.longitude)) {
         setCoords(payload.captain)
         setUpdatedAt(payload.updatedAt)
       }
     })
 
     socket.on('captain_location_updated', (payload) => {
-      if (payload?.captain) {
+      if (isValidCoordinate(payload?.captain?.latitude, payload?.captain?.longitude)) {
         setCoords(payload.captain)
         setUpdatedAt(payload.updatedAt)
       }

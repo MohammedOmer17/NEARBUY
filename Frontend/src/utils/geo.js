@@ -27,11 +27,6 @@ export function getShopAreaLabel(shop) {
   return shop.samePincode ? 'Same area' : 'Nearby area'
 }
 
-/**
- * Two-tier device geolocation:
- * 1. Attempts high accuracy GPS first (6s timeout)
- * 2. Gracefully falls back to network/Wi-Fi triangulation if GPS times out
- */
 export function getPosition() {
   return new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
@@ -40,22 +35,7 @@ export function getPosition() {
 
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve(pos),
-      (err) => {
-        // If high accuracy timed out or unavailable, try network/Wi-Fi triangulation
-        if (err.code === 3 || err.code === 2) {
-          navigator.geolocation.getCurrentPosition(
-            (fallbackPos) => resolve(fallbackPos),
-            (finalErr) => reject(finalErr),
-            {
-              enableHighAccuracy: false,
-              timeout: 10000,
-              maximumAge: 60000,
-            }
-          );
-        } else {
-          reject(err);
-        }
-      },
+      (err) => reject(err),
       {
         enableHighAccuracy: true,
         timeout: 6000,

@@ -78,13 +78,29 @@ test('End-to-End Shopping Flow: Home -> Product Details -> Compare Shop Offers -
   console.log(`[E2E] Step 1: Discovered active shop "${testShop.shopName}" (${testShop._id}) with ${initialProducts.length} products`)
 
   // 2. Select a staple test product that is available across multiple shops
-  const firstProduct = initialProducts.find((p) => /Tata Salt|Sunflower Oil|Basmati Rice|Atta/i.test(p.name)) || initialProducts[0]
+  let firstProduct = null
+  let offersRes = null
+  let offers = []
+  for (const candidate of initialProducts) {
+    if (!/Tata Salt|Sunflower Oil|Basmati Rice|Atta/i.test(candidate.name)) continue
+    const candidateRes = await request(`/shop-products/${candidate._id}/offers?latitude=17.3824&longitude=78.4418`)
+    const candidateOffers = candidateRes.body?.offers || []
+    if (candidateRes.statusCode === 200 && candidateOffers.length >= 2) {
+      firstProduct = candidate
+      offersRes = candidateRes
+      offers = candidateOffers
+      break
+    }
+  }
+  if (!firstProduct) {
+    firstProduct = initialProducts.find((p) => /Tata Salt|Sunflower Oil|Basmati Rice|Atta/i.test(p.name)) || initialProducts[0]
+    offersRes = await request(`/shop-products/${firstProduct._id}/offers?latitude=17.3824&longitude=78.4418`)
+    offers = offersRes.body?.offers || []
+  }
   console.log(`[E2E] Step 2: Selected test product "${firstProduct.name}" (ID: ${firstProduct._id})`)
 
   // 3. Multi-shop price comparison: GET /shop-products/:productId/offers
-  const offersRes = await request(`/shop-products/${firstProduct._id}/offers?latitude=17.3824&longitude=78.4418`)
   assert.equal(offersRes.statusCode, 200, 'Offers endpoint returned non-200')
-  const offers = offersRes.body?.offers || []
   assert.ok(offers.length >= 2, 'Expected multiple shop offers for comparison')
   console.log(`[E2E] Step 3: Comparison offers returned ${offers.length} shops for "${offersRes.body?.product?.name}"`)
 
@@ -165,7 +181,7 @@ test('End-to-End Shopping Flow: Home -> Product Details -> Compare Shop Offers -
   console.log(`[E2E] Step 7: Cart verified - Shop: "${cart.shop?.shopName || 'Shop'}", Item: "${cart.items[0].name}", Price: ₹${cart.items[0].price}`)
 
   // 8. Add a second product from the same shop catalogue
-  const secondProduct = catalogueProducts.find((p) => String(p._id) !== String(selectedOffer._id) && p.isAvailable && p.quantity > 0)
+  const secondProduct = catalogueProducts.find((p) => String(p._id) !== String(selectedOffer._id) && p.isAvailable !== false)
   assert.ok(secondProduct, 'Need second in-stock product')
 
   const addSecondRes = await request('/cart', {

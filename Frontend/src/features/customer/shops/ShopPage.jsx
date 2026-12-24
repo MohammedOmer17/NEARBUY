@@ -169,16 +169,6 @@ export default function ShopPage() {
               </span>
             </div>
             {shop.address && <p className="mt-1 truncate text-xs text-[#6B7280]">{shop.address}</p>}
-            {shop.googleMapsUrl && (
-              <a
-                href={shop.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#FB923C] hover:text-ink"
-              >
-                Open in Google Maps
-              </a>
-            )}
           </div>
         </div>
 

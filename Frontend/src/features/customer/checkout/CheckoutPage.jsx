@@ -136,7 +136,17 @@ export default function CheckoutPage() {
           <div className="space-y-3 pt-2">
             <Button
               full
-              onClick={() => navigate(ROUTES.order(placedOrder.id || placedOrder._id))}
+              onClick={() => {
+                const confirmedOrderId = placedOrder?.id || placedOrder?._id
+                if (!confirmedOrderId) {
+                  setServerError('Order was created, but its details could not be loaded. Open My Orders to continue.')
+                  return
+                }
+                navigate(ROUTES.order(confirmedOrderId), {
+                  state: { justPlaced: true, orderId: confirmedOrderId },
+                  replace: true,
+                })
+              }}
               className="py-3"
             >
               View Order Details
@@ -414,20 +424,6 @@ export default function CheckoutPage() {
                     <p className="text-xs font-bold text-ink">{cart.shopName || 'Store Location'}</p>
                     {cart.shopAddress && <p className="text-[11px] text-subtext">{cart.shopAddress}</p>}
                   </div>
-                  {(cart.shopName || cart.shopAddress) ? (
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        [cart.shopName, cart.shopAddress].filter(Boolean).join(', ')
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand-700"
-                    >
-                      Open in Maps <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ) : (
-                    <span className="text-[11px] text-subtext">Shop address unavailable</span>
-                  )}
                 </div>
               </section>
             )}

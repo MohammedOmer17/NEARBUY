@@ -273,16 +273,36 @@ const getShopProductsResponse = async (req, res, includeInventory) => {
 
     let queryBuilder = ShopProduct.find(filter)
       .sort({ createdAt: -1 })
-      .populate("shop", "shopName address contact status location")
-      .populate("canonicalProduct", "name normalizedName category brand unit packSize image basePrice tier")
+      .populate({
+        path: "shop",
+        select: "shopName address contact status location",
+        populate: {
+          path: "owner",
+          select: "isActive accountStatus",
+        },
+      })
+      .populate("canonicalProduct", "name normalizedName category brand unit packSize image basePrice tier isActive")
       .lean();
 
     if (limitNum) {
       queryBuilder = queryBuilder.skip((pageNum - 1) * limitNum).limit(limitNum);
     }
 
-    const rawProducts = await queryBuilder;
+    let rawProducts = await queryBuilder;
     if (!includeInventory) {
+      rawProducts = rawProducts.filter((product) => {
+        const shop = product?.shop;
+        const canonical = product?.canonicalProduct;
+        return (
+          product?.isAvailable === true &&
+          Number(product?.quantity) > 0 &&
+          (!canonical || canonical.isActive !== false) &&
+          Boolean(shop) &&
+          shop.status === "active" &&
+          shop.owner?.isActive === true &&
+          shop.owner?.accountStatus === "approved"
+        );
+      });
       rawProducts.forEach((product, index) => {
         rawProducts[index] = sanitizeCustomerProduct(product);
       });
@@ -441,17 +461,36 @@ const getProductOffers = async (req, res) => {
     matchConditions.push(nameMatchCond);
 
     const matchingProducts = await ShopProduct.find({ $or: matchConditions })
-      .populate("shop", "shopName address contact location status")
-      .populate("canonicalProduct", "name brand category unit packSize image basePrice tier")
+      .populate({
+        path: "shop",
+        select: "shopName address contact location locationVerified isApproximate status owner",
+        populate: {
+          path: "owner",
+          select: "isActive accountStatus",
+        },
+      })
+      .populate("canonicalProduct", "name brand category unit packSize image basePrice tier isActive")
       .lean();
 
     if (!targetProduct && matchingProducts.length > 0) {
       targetProduct = matchingProducts[0];
     }
 
-    const validOffers = matchingProducts.filter(
-      (p) => p && p.shop && (p.shop.status === "active" || !p.shop.status)
-    );
+    const validOffers = [];
+    const seenOfferShops = new Set();
+    for (const p of matchingProducts) {
+      const shop = p?.shop;
+      if (!shop || (shop.status && shop.status !== "active")) continue;
+      if (!shop.owner || shop.owner.isActive !== true || shop.owner.accountStatus !== "approved") continue;
+      if (p.isAvailable !== true || Number(p.quantity) <= 0) continue;
+      if (p.canonicalProduct && p.canonicalProduct.isActive === false) continue;
+      if (canonical && canonical.isActive === false) continue;
+
+      const shopId = String(shop._id || shop.id);
+      if (!shopId || seenOfferShops.has(shopId)) continue;
+      seenOfferShops.add(shopId);
+      validOffers.push(p);
+    }
 
     let lat = latitude !== undefined && latitude !== null && latitude !== "" ? Number(latitude) : null;
     let lng = longitude !== undefined && longitude !== null && longitude !== "" ? Number(longitude) : null;

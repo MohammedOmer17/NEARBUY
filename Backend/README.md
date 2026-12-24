@@ -1,1006 +1,322 @@
 # NearBuy Backend
 
-NearBuy is a hyperlocal digital commerce backend built for connecting customers with nearby local and kirana shops. The backend exposes REST APIs for customer authentication, shop management, cart and order workflows, captain delivery operations, payment status tracking, notifications, maps-based route lookups, and admin monitoring.
+The backend provides the HTTP API and authenticated Socket.IO service for NearBuy. It stores each shop’s own product listings and inventory, evaluates order fulfilment, and coordinates customer, shop-owner, and captain workflows through MongoDB.
 
-This project is implemented using Node.js, Express.js, MongoDB, and Mongoose with CommonJS modules (`require` / `module.exports`) throughout the codebase.
+This service supports independent local shops; it is not a centralized warehouse or inventory system.
 
-## 1. About the Project
+## Stack and runtime
 
-NearBuy is designed around a local commerce workflow where:
+- Node.js and Express 5
+- MongoDB with Mongoose
+- JWT authentication, bcrypt password hashing, HTTP-only cookies, and a token blacklist
+- Socket.IO for order and delivery events
+- Geoapify for geocoding and route calculations
+- Express Validator and Mongoose schema validation
 
-- Customers can register, log in, manage their profile, and track their location.
-- Shop owners can register, manage shop information, configure payment details, and list products.
-- Customers can browse products, add items to a cart, and place orders.
-- Shop owners can accept orders and update their order status.
-- Captains can accept delivery workflows, update availability, and complete deliveries.
-- Admins can manage platform-wide entities and view aggregate dashboard metrics.
+Use Node.js 20.19+ or 22.12+ with npm. `server.js` loads `Backend/.env` when present, connects to MongoDB, then starts Express and Socket.IO on `PORT` (default `3000`).
 
-The backend acts as the API layer between the frontend, MongoDB, and business logic that governs customer, shop, captain, and admin flows.
-
-## 2. Current Development Status
-
-The following backend features are currently implemented in the codebase:
-
-### Customer features
-- Customer registration
-- Customer login
-- Customer logout
-- JWT-based authentication
-- Token verification middleware
-- Token blacklist/logout handling
-- Customer profile retrieval
-- Customer location fetch and update
-- PIN-code-first shop discovery, with a configurable distance radius and PIN-only fallback when coordinates are unavailable
-
-### Shop Owner features
-- Shop owner registration
-- Shop owner login
-- Shop owner logout
-- Shop owner profile retrieval
-- Shop owner payment configuration
-- Shop creation and shop ownership tracking
-- Product creation, listing, update, deletion, and stock updates
-- Shop-level sales analytics
-
-### Cart and Order features
-- Cart creation and management
-- Add/update/remove cart items
-- Cart clearing
-- Order creation from cart
-- Customer order listing and order lookup
-- Order cancellation
-- Shop order approval and status updates
-- Payment confirmation flows for UPI and COD
-- Payment tracking for customer and shop flows
-
-### Captain features
-- Captain registration
-- Captain login
-- Captain logout
-- Captain profile management
-- Captain password update
-- Captain availability updates
-- Captain location tracking
-- Current delivery retrieval
-- Delivery arrival, pickup, start, and completion steps
-- Delivery payment collection
-- Delivery history
-
-### Maps, notifications, and assessment
-- Google Maps route/service endpoints for captain and shop movement
-- Notification creation and retrieval for multiple user roles
-- Notification read/unread handling
-- Assessment endpoint for shop recommendations
-
-### Admin features
-- Admin registration
-- Admin login
-- Admin logout
-- Admin profile retrieval
-- Customer management
-- Shop owner management
-- Shop management
-- Captain management
-- Order management
-- Dashboard statistics
-- Payment statistics and sales stats
-
-## 3. Tech Stack
-
-| Technology | Purpose |
-| --- | --- |
-| Node.js | JavaScript runtime for the backend server |
-| Express.js | Web framework for routing, middleware, and API handling |
-| MongoDB | Primary database for persistent application data |
-| Mongoose | MongoDB schema modeling and validation |
-| JWT | Authentication and authorization tokens |
-| bcrypt | Password hashing |
-| cookie-parser | Reading and setting HTTP-only cookies |
-| CORS | Cross-origin resource sharing support |
-| Socket.IO | Real-time communication support |
-| Google Maps API | Route and location-based lookup support |
-| Express Validator | Request validation for registration and login flows |
-
-## 4. Backend Folder Structure
+## Structure
 
 ```text
 Backend/
-├── .env
-├── .gitignore
-├── app.js
-├── server.js
-├── package.json
-├── package-lock.json
-├── README.md
-├── Controllers/
-│   ├── adminController.js
-│   ├── assessmentController.js
-│   ├── captainController.js
-│   ├── cartController.js
-│   ├── CustomerController.js
-│   ├── googleMapsController.js
-│   ├── notificationController.js
-│   ├── orderController.js
-│   ├── paymentController.js
-│   ├── salesController.js
-│   ├── shopController.js
-│   ├── shopOwnerController.js
-│   └── shopProductController.js
-├── db/
-│   └── db.js
-├── Middlewares/
-│   ├── adminMiddleware.js
-│   └── authMiddleware.js
-├── models/
-│   ├── AdminModel.js
-│   ├── blackListTokenModel.js
-│   ├── CaptainModel.js
-│   ├── Cart.js
-│   ├── CustomerModel.js
-│   ├── Notification.js
-│   ├── Order.js
-│   ├── ShopModel.js
-│   ├── ShopOwnerModel.js
-│   └── ShopProduct.js
-├── routes/
-│   ├── adminRoutes.js
-│   ├── assessmentRoutes.js
-│   ├── captainRoutes.js
-│   ├── cartRoutes.js
-│   ├── CustomerRoutes.js
-│   ├── googleMapsRoutes.js
-│   ├── notificationRoutes.js
-│   ├── orderRoutes.js
-│   ├── salesRoutes.js
-│   ├── shopOwnerRoutes.js
-│   └── shopProductRoutes.js
-├── services/
-│   ├── adminService.js
-│   ├── assessmentService.js
-│   ├── CustomerService.js
-│   ├── googleMapsService.js
-│   ├── notificationService.js
-│   ├── paymentService.js
-│   └── socketService.js
-└── node_modules/
+├── Controllers/       # HTTP handlers and lifecycle operations
+├── Middlewares/       # Customer, owner, captain and admin auth
+├── config/            # Discovery settings
+├── data/              # Curated product catalogue source
+├── db/                # MongoDB connection
+├── models/            # Mongoose schemas
+├── public/            # Static assets served by Express
+├── routes/            # HTTP methods, paths and middleware
+├── scripts/           # Catalogue and development-data operations
+├── services/          # Notifications, payments, maps, sockets, etc.
+├── tests/
+├── app.js             # Middleware and route mounting
+└── server.js          # Environment loading, DB and HTTP startup
 ```
 
-## 5. Folder & File Explanation
-
-### `Controllers/`
-The controller layer handles HTTP request logic and dispatches business operations to models and services.
-
-Important controller files:
-- `CustomerController.js` - customer authentication and profile handling
-- `shopOwnerController.js` - shop owner authentication and profile flow
-- `shopProductController.js` - product management operations
-- `cartController.js` - cart operations
-- `orderController.js` - order creation, listing, cancellation, and status updates
-- `paymentController.js` - customer/shop/captain payment-related flows
-- `captainController.js` - captain lifecycle and delivery management
-- `googleMapsController.js` - route and map-based delivery lookup endpoints
-- `notificationController.js` - in-app notifications
-- `salesController.js` - shop sales analytics
-- `adminController.js` - admin operations and dashboard metrics
-- `assessmentController.js` - shop assessment logic
-
-### `models/`
-This folder contains MongoDB/Mongoose models used for persistence and validation.
-
-Important models:
-- `CustomerModel.js` - customer profile and authentication data
-- `ShopOwnerModel.js` - shop owner profile and status information
-- `ShopModel.js` - shop record with owner relation, location, and payment details
-- `ShopProduct.js` - product catalog attached to a shop
-- `Cart.js` - cart and cart item data for customers
-- `Order.js` - order snapshot, payment, fulfillment, and delivery state
-- `CaptainModel.js` - captain identity, location, availability, and delivery data
-- `Notification.js` - notification records for customer, owner, and captain roles
-- `AdminModel.js` - admin authentication and role model
-- `blackListTokenModel.js` - invalidated JWT storage for logout support
-
-### `routes/`
-The route layer defines the public API surface for the backend.
-
-Important route files:
-- `CustomerRoutes.js` - customer auth and location endpoints
-- `shopOwnerRoutes.js` - shop owner authentication and payment endpoints
-- `shopProductRoutes.js` - product endpoints
-- `cartRoutes.js` - cart endpoints
-- `orderRoutes.js` - customer/shop order flow endpoints
-- `captainRoutes.js` - captain profile and delivery endpoints
-- `googleMapsRoutes.js` - maps route endpoints
-- `notificationRoutes.js` - notification endpoints
-- `salesRoutes.js` - shop owner sales analytics endpoints
-- `adminRoutes.js` - admin management endpoints
-- `assessmentRoutes.js` - assessment endpoint
-
-### `Middlewares/`
-Middleware contains authentication and authorization checks.
-
-- `authMiddleware.js` contains `authCustomer`, `authShopOwner`, `authCaptain`, and `authAnyUser` logic
-- `adminMiddleware.js` contains admin-only authentication logic
-
-### `db/`
-- `db.js` handles MongoDB connection using `MONGODB_URI`
-
-### `services/`
-The service layer contains reusable logic for cross-cutting features.
-
-Important service files:
-- `CustomerService.js` - customer business logic
-- `assessmentService.js` - shop assessment logic
-- `googleMapsService.js` - map/distance integration logic
-- `notificationService.js` - centralized notification logic
-- `paymentService.js` - payment validation and status updates
-- `socketService.js` - socket-based real-time communication support
-- `adminService.js` - dashboard and aggregate query logic
-
-### Root files
-- `app.js` - Express app setup, middleware registration, route mounting
-- `server.js` - database connection, HTTP server startup, socket initialization
-- `package.json` - project dependencies and package metadata
-- `.env` - environment configuration file used locally
-- `.gitignore` - ignores `.env` and `node_modules/`
-
-## 6. Database Architecture
-
-The backend uses MongoDB with Mongoose schemas to model application data.
-
-### Customer
-Model: `Customer`
-
-Purpose:
-- Stores customer authentication and profile data
-
-Important fields:
-- `name`
-- `email`
-- `phone`
-- `password` (hashed)
-- `location.latitude`
-- `location.longitude`
-- `locationUpdatedAt`
-- `isVerified`
-- `isActive`
-- timestamps
-
-Relationships:
-- A customer creates orders and carts
-
-### Shop Owner
-Model: `ShopOwner`
-
-Purpose:
-- Stores shop owner credentials, status, and profile information
-
-Important fields:
-- `name`
-- `email`
-- `phone`
-- `password`
-- `isVerified`
-- `isActive`
-- `accountStatus` (`pending`, `approved`, `suspended`, `rejected`)
-- timestamps
-
-Relationships:
-- One shop owner can own one shop through the `owner` field inside `Shop`
-
-### Shop
-Model: `Shop`
-
-Purpose:
-- Stores the shop profile and owner relationship
-
-Important fields:
-- `owner` (ObjectId reference to `ShopOwner`)
-- `shopName`
-- `address`
-- `location.latitude`
-- `location.longitude`
-- `contact`
-- `paymentDetails.upiId`
-- `paymentDetails.qrCode`
-- `status` (`active`, `inactive`, `suspended`)
-- timestamps
-
-Relationships:
-- Each shop belongs to a single shop owner
-- Products and orders refer to a shop
-
-### Shop Product
-Model: `ShopProduct`
-
-Purpose:
-- Stores products for a specific shop
-
-Important fields:
-- `shop` (ObjectId reference to `Shop`)
-- `name`
-- `description`
-- `category`
-- `brand`
-- `image`
-- `price`
-- `unit`
-- `quantity`
-- `lowStockThreshold`
-- `isAvailable`
-- timestamps
-
-Relationships:
-- Products belong to a specific shop and are used in cart and order snapshots
-
-### Cart
-Model: `Cart`
-
-Purpose:
-- Stores customer cart data before checkout
-
-Important fields:
-- `customer` (ObjectId reference to `Customer`)
-- `shop` (ObjectId reference to `Shop`)
-- `items[]`
-- timestamps
-
-Relationships:
-- A cart is linked to exactly one customer and usually one shop
-
-### Order
-Model: `Order`
-
-Purpose:
-- Stores order snapshots for customer purchase history and lifecycle tracking
-
-Important fields:
-- `customer` (ObjectId reference to `Customer`)
-- `shop` (ObjectId reference to `Shop`)
-- `captain` (ObjectId reference to `Captain`, optional)
-- `items[]`
-- `totalAmount`
-- `fulfillmentType` (`pickup` or `delivery`)
-- `orderStatus` (`placed`, `accepted`, `preparing`, `ready`, `picked_up`, `out_for_delivery`, `completed`, `cancelled`)
-- `deliveryAddress`
-- `deliveryLocation`
-- `payment.method` (`shop_upi`, `cod`)
-- `payment.status` (`pending`, `customer_marked_paid`, `paid`)
-- `delivery.*` timestamps
-- timestamps
-
-Relationships:
-- Orders are tied to a customer, shop, and optionally a captain
-
-### Captain
-Model: `Captain`
-
-Purpose:
-- Stores delivery partner information
-
-Important fields:
-- `name`
-- `email`
-- `phone`
-- `password`
-- `vehicle`
-- `location.latitude`
-- `location.longitude`
-- `locationUpdatedAt`
-- `isVerified`
-- `isActive`
-- `availabilityStatus` (`offline`, `available`, `busy`)
-- `accountStatus` (`pending`, `approved`, `rejected`, `suspended`)
-- timestamps
-
-Relationships:
-- Captains are assigned to orders for deliveries
-
-### Notification
-Model: `Notification`
-
-Purpose:
-- Stores in-app notifications for different user roles
-
-Important fields:
-- `recipient` (ObjectId reference using polymorphic role)
-- `recipientRole` (`customer`, `shopOwner`, `captain`)
-- `type`
-- `title`
-- `message`
-- `relatedEntity`
-- `isRead`
-- `readAt`
-- timestamps
-
-### Admin
-Model: `Admin`
-
-Purpose:
-- Stores platform administrator credentials and profile data
-
-Important fields:
-- `name`
-- `email`
-- `password`
-- `role` (`admin`)
-- `isActive`
-- `lastLoginAt`
-- timestamps
-
-### Token blacklist
-Model: `BlacklistToken`
-
-Purpose:
-- Stores JWT tokens that have been invalidated after logout
-
-Important fields:
-- `token`
-- `createdAt`
-
-## 7. Authentication & Authorization
-
-The project uses JWT-based authentication with cookie support and a blacklist mechanism for logout.
-
-### Flow
-1. A user registers via the relevant route.
-2. The backend validates request input.
-3. Passwords are hashed using `bcrypt` before saving.
-4. The user logs in with email and password.
-5. The server verifies the password and generates a JWT token.
-6. The token is returned to the client and optionally stored in an HTTP-only cookie.
-7. Protected routes use middleware to verify the JWT and token blacklist state.
-8. The matching user record is loaded and attached to `req.user` or `req.customer` / `req.captain`.
-9. Requests continue only if the token is valid and the user is authorized.
-10. Logout adds the token to the blacklist and clears the cookie.
-
-### Middleware used
-- `authCustomer` - validates customer JWT
-- `authShopOwner` - validates shop owner JWT
-- `authCaptain` - validates captain JWT
-- `authAnyUser` - validates a user and identifies whether they are a customer, shop owner, or captain
-- `adminAuth` - validates admin JWT and checks admin status
-
-### Role handling
-The project currently implements role-specific middleware rather than a single global role system. The following flows are present in code:
-- Customer routes protected by `authCustomer`
-- Shop owner routes protected by `authShopOwner`
-- Captain routes protected by `authCaptain`
-- Notifications use `authAnyUser`
-- Admin routes use `adminAuth`
-
-## 8. API Endpoints
-
-The project does not use an `/api` prefix. Routes are mounted directly on the base URLs shown below.
-
-### Customer APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/User/register` | Register a customer | No |
-| POST | `/User/login` | Login a customer | No |
-| GET | `/User/profile` | Get current customer profile | Yes |
-| POST | `/User/logout` | Logout current customer | Yes |
-| GET | `/User/location` | Get customer location | Yes |
-| PATCH | `/User/location` | Update customer location | Yes |
-
-### Shop Owner APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/shop-owner/register` | Register a shop owner | No |
-| POST | `/shop-owner/login` | Login a shop owner | No |
-| GET | `/shop-owner/me` | Get shop owner profile | Yes |
-| POST | `/shop-owner/logout` | Logout shop owner | Yes |
-| GET | `/shop-owner/payment` | Get shop owner payment info | Yes |
-| PATCH | `/shop-owner/payment` | Update payment details | Yes |
-
-### Shop / Product APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/shop-products` | Create a product | Yes (shop owner) |
-| GET | `/shop-products/shop/:shopId` | Get products by shop | No |
-| GET | `/shop-products/:productId` | Get one product | No |
-| PUT | `/shop-products/:productId` | Update product | Yes (shop owner) |
-| DELETE | `/shop-products/:productId` | Delete product | Yes (shop owner) |
-| PATCH | `/shop-products/:productId/stock` | Update product stock | Yes (shop owner) |
-
-### Cart APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| GET | `/cart` | Get current cart | Yes |
-| POST | `/cart` | Add item to cart | Yes |
-| PUT | `/cart/:productId` | Update cart item quantity | Yes |
-| DELETE | `/cart/:productId` | Remove item from cart | Yes |
-| DELETE | `/cart/clear` | Clear cart | Yes |
-
-### Order APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/orders` | Create an order | Yes (customer) |
-| GET | `/orders` | Get customer orders | Yes (customer) |
-| GET | `/orders/:orderId` | Get one customer order | Yes (customer) |
-| PUT | `/orders/:orderId/cancel` | Cancel order | Yes (customer) |
-| PATCH | `/orders/:orderId/payment/mark-paid` | Mark order as paid | Yes (customer) |
-| GET | `/shop/:shopId/payment` | Get shop payment info for customer flow | Yes (customer) |
-| GET | `/shop/orders` | Get shop order list | Yes (shop owner) |
-| GET | `/shop/orders/:orderId` | Get one shop order | Yes (shop owner) |
-| PUT | `/shop/orders/:orderId/accept` | Accept order | Yes (shop owner) |
-| PUT | `/shop/orders/:orderId/status` | Update order status | Yes (shop owner) |
-| PATCH | `/shop/orders/:orderId/payment/confirm` | Confirm payment | Yes (shop owner) |
-| PATCH | `/shop/orders/:orderId/payment/confirm-cod` | Confirm COD payment | Yes (shop owner) |
-
-### Captain APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/captain/register` | Register a captain | No |
-| POST | `/captain/login` | Login a captain | No |
-| POST | `/captain/logout` | Logout a captain | Yes |
-| GET | `/captain/profile` | Get captain profile | Yes |
-| PUT | `/captain/profile` | Update captain profile | Yes |
-| PUT | `/captain/change-password` | Change password | Yes |
-| PATCH | `/captain/availability` | Update availability | Yes |
-| GET | `/captain/location` | Get current captain location | Yes |
-| PATCH | `/captain/location` | Update current captain location | Yes |
-| GET | `/captain/deliveries/current` | Get current assigned delivery | Yes |
-| PATCH | `/captain/deliveries/:orderId/arrived` | Confirm arrival at shop | Yes |
-| PATCH | `/captain/deliveries/:orderId/pickup` | Confirm pickup | Yes |
-| PATCH | `/captain/deliveries/:orderId/start` | Start delivery | Yes |
-| PATCH | `/captain/deliveries/:orderId/payment/collect` | Collect delivery payment | Yes |
-| PATCH | `/captain/deliveries/:orderId/complete` | Complete delivery | Yes |
-| GET | `/captain/deliveries/history` | Get captain delivery history | Yes |
-
-### Maps APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| GET | `/maps/captain-to-shop/:shopId` | Get captain-to-shop route information | Yes (captain) |
-| GET | `/maps/captain-to-customer/:orderId` | Get captain-to-customer route information | Yes (captain) |
-| GET | `/maps/shop-to-customer/:orderId` | Get shop-to-customer route information | Yes (shop owner) |
-
-### Notification APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| GET | `/notifications/` | Get user notifications | Yes |
-| GET | `/notifications/unread-count` | Get unread notification count | Yes |
-| PATCH | `/notifications/:notificationId/read` | Mark one notification as read | Yes |
-| PATCH | `/notifications/read-all` | Mark all notifications read | Yes |
-| DELETE | `/notifications/:notificationId` | Delete one notification | Yes |
-| DELETE | `/notifications/` | Delete all notifications for user | Yes |
-
-### Assessment API
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/assessment/shops` | Assess nearby shops for customer flow | Yes (customer) |
-
-### Admin APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| POST | `/admin/register` | Register admin | No |
-| POST | `/admin/login` | Login admin | No |
-| POST | `/admin/logout` | Logout admin | Yes |
-| GET | `/admin/me` | Get admin profile | Yes |
-| GET | `/admin/customers` | List customers | Yes |
-| GET | `/admin/customers/:customerId` | Get one customer | Yes |
-| PATCH | `/admin/customers/:customerId/activate` | Activate customer | Yes |
-| PATCH | `/admin/customers/:customerId/deactivate` | Deactivate customer | Yes |
-| GET | `/admin/shop-owners` | List shop owners | Yes |
-| GET | `/admin/shop-owners/:ownerId` | Get one shop owner | Yes |
-| PATCH | `/admin/shop-owners/:ownerId/approve` | Approve shop owner | Yes |
-| PATCH | `/admin/shop-owners/:ownerId/reject` | Reject shop owner | Yes |
-| PATCH | `/admin/shop-owners/:ownerId/suspend` | Suspend shop owner | Yes |
-| GET | `/admin/shops` | List shops | Yes |
-| GET | `/admin/shops/:shopId` | Get one shop | Yes |
-| PATCH | `/admin/shops/:shopId/activate` | Activate shop | Yes |
-| PATCH | `/admin/shops/:shopId/deactivate` | Deactivate shop | Yes |
-| PATCH | `/admin/shops/:shopId/suspend` | Suspend shop | Yes |
-| GET | `/admin/captains` | List captains | Yes |
-| GET | `/admin/captains/:captainId` | Get one captain | Yes |
-| PATCH | `/admin/captains/:captainId/approve` | Approve captain | Yes |
-| PATCH | `/admin/captains/:captainId/reject` | Reject captain | Yes |
-| PATCH | `/admin/captains/:captainId/suspend` | Suspend captain | Yes |
-| GET | `/admin/orders` | List orders | Yes |
-| GET | `/admin/orders/:orderId` | Get one order | Yes |
-| GET | `/admin/dashboard` | Get admin dashboard stats | Yes |
-| GET | `/admin/stats/orders` | Get order statistics | Yes |
-| GET | `/admin/stats/sales` | Get sales statistics | Yes |
-| GET | `/admin/stats/payments` | Get payment statistics | Yes |
-
-### Sales APIs
-
-| Method | Endpoint | Purpose | Auth |
-| --- | --- | --- | --- |
-| GET | `/sales/summary` | Summary sales metrics | Yes (shop owner) |
-| GET | `/sales/statistics` | Sales statistics | Yes (shop owner) |
-| GET | `/sales/trends` | Sales trend series | Yes (shop owner) |
-| GET | `/sales/top-products` | Top-selling products | Yes (shop owner) |
-
-## 9. Environment Variables
-
-This project expects a local `.env` file in `Backend/`.
-
-```env
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GOOGLE_MAP_API=your_google_maps_api_key
-FRONTEND_URL=http://localhost:3000
-NODE_ENV=development
-SHOP_DISCOVERY_RADIUS_KM=3
-```
-
-Notes:
-- `MONGODB_URI` is required for database connection.
-- `JWT_SECRET` is required for JWT signing and verification.
-- `GOOGLE_MAP_API` is used by the Google Maps integration.
-- `FRONTEND_URL` is used in Socket.IO configuration.
-- `SHOP_DISCOVERY_RADIUS_KM` limits customer shop discovery by straight-line distance; defaults to `3` km when omitted.
-- `PORT` is not currently configured in `server.js`; the app listens on port `3000` by default.
-
-> Never commit `.env` or expose secret keys in GitHub.
-
-## 10. Installation & Setup
-
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd Backend
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure environment variables
-Create a `.env` file in the `Backend` folder and add the required keys.
-
-### 4. Start the backend
-There are no custom npm scripts defined in the current `package.json`, so the backend is started directly with Node.js:
-
-```bash
-node server.js
-```
-
-The app will start on port `3000` unless changed in the code.
-
-## 11. API Testing
-
-The backend can be tested using Postman or any REST client.
-
-### Recommended testing flow
-1. Register a customer or shop owner
-2. Log in to receive the JWT token and cookie
-3. Access a protected route
-4. Test role-specific endpoints
-5. Log out and check that the token is rejected on subsequent requests
-
-### Example order for testing
-1. `/User/register`
-2. `/User/login`
-3. `/User/profile`
-4. `/shop-products/shop/:shopId`
-5. `/cart`
-6. `/orders`
-7. `/shop/orders` for shop owners
-8. `/captain/register` and `/captain/login` for delivery flow
-9. `/notifications`
-10. `/admin/login` for admin flow
-
-## 12. Error Handling
-
-The backend currently uses standard Express and Mongoose error handling patterns.
-
-Common patterns observed in code:
-- `401 Unauthorized` for invalid or missing JWT tokens
-- `403 Forbidden` for inactive or unauthorized account states
-- `400 Bad Request` for invalid request input or validation failures
-- `404 Not Found` when a resource does not exist
-- `409 Conflict` for duplicate admin email registrations
-- `500 Internal Server Error` for unexpected server-side failures
-
-Validation is handled using Express Validator in some routes, and Mongoose schema validation is used for model-level validation.
-
-## 13. Security
-
-The project currently implements the following security practices:
-
-- Password hashing using `bcrypt`
-- JWT-based authentication
-- HTTP-only cookies for session handling
-- Blacklist token storage for logout invalidation
-- Middleware-based route protection
-- Environment variable configuration for secrets
-- Validation checks on registration and login inputs
-
-## 14. Current Architecture Flow
+Controllers own request/response behavior. Services contain reusable business and integration logic. `app.js` mounts route modules at their declared prefixes; the API does not apply a shared `/api` prefix.
+
+## Local setup
+
+1. Start a local MongoDB instance or provision a development database.
+2. Create `Backend/.env`:
+
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/nearbuy
+   JWT_SECRET=replace_with_a_long_random_secret
+   PORT=3000
+   NODE_ENV=development
+   FRONTEND_URL=http://localhost:5173
+   GEOAPIFY_API_KEY=replace_with_your_geoapify_key
+   ```
+
+3. Install and run:
+
+   ```bash
+   cd Backend
+   npm install
+   npm start
+   ```
+
+The API is available at `http://localhost:3000`. To seed synthetic local kirana shop data, use `npm run seed:kirana` only against a development database. The script blocks production mode and rejects URIs that appear to target a production database. Review its scoped reset behavior before using `npm run seed:kirana:reset`.
+
+## Environment configuration
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | JWT signing and verification secret |
+| `PORT` | No | HTTP port; defaults to `3000` |
+| `NODE_ENV` | No | Runtime mode; production affects cookie security flags and seed safeguards |
+| `FRONTEND_URL` | No | Socket.IO CORS origin; defaults to permissive origin handling when unset |
+| `GEOAPIFY_API_KEY` | For maps | Backend address geocoding and road-routing requests |
+| `SHOP_DISCOVERY_RADIUS_KM` | No | Straight-line discovery radius; defaults to `3` km |
+| `ASSESSMENT_MAX_DISTANCE_KM` | No | Maximum route distance during item/fulfilment assessment; defaults to `10` km |
+
+Seed scripts may additionally use `SEED_TEST_DATA_MONGODB_URI` to select a separate development database. The Kirana and Central Hyderabad demo scripts read their seed-owner password and phone settings from `SEED_DEMO_OWNER_PASSWORD`, `SEED_CENTRAL_DEMO_OWNER_PASSWORD`, and `SEED_CENTRAL_DEMO_OWNER_PHONES` where applicable; keep these values out of source control and use synthetic credentials only. The Kirana reset script also recognizes `SEED_RESET=true`.
+
+Do not commit `.env` files, production connection strings, API keys, JWT secrets, or real account data.
+
+## API reference
+
+The tables below reflect the route declarations in `routes/`. Unless noted otherwise, protected routes require the corresponding valid role token. Resource ownership is checked by the relevant controller in addition to authentication.
+
+### Customer accounts — `/User`
+
+| Method and path | Access |
+| --- | --- |
+| `POST /User/register` | Public |
+| `POST /User/login` | Public |
+| `GET /User/profile` | Customer |
+| `POST /User/logout` | Customer |
+| `GET /User/location` | Customer |
+| `PATCH /User/location` | Customer |
+
+### Shop-owner accounts — `/shop-owner`
+
+| Method and path | Access |
+| --- | --- |
+| `POST /shop-owner/register` | Public |
+| `POST /shop-owner/login` | Public |
+| `POST /shop-owner/logout` | Shop owner |
+| `GET /shop-owner/me` | Shop owner |
+| `GET /shop-owner/payment` | Shop owner |
+| `PATCH /shop-owner/payment` | Shop owner |
+
+### Shops and products
+
+| Method and path | Access |
+| --- | --- |
+| `GET /shops/nearby` | Public |
+| `GET /shops` | Public |
+| `GET /shops/:shopId` | Public |
+| `GET /shop/:shopId` | Public alias for a shop lookup |
+| `GET /shop/:shopId/payment` | Customer |
+| `GET /shop-products/suggestions` | Public |
+| `GET /canonical-products/suggestions` | Public |
+| `GET /canonical-products/:id` | Public |
+| `GET /shop-products/shop/:shopId` | Public |
+| `GET /shop-products/:productId` | Public |
+| `GET /shop-products/:productId/offers` | Public |
+| `POST /shop-products` | Shop owner |
+| `GET /shop-products/owner/shop/:shopId` | Shop owner |
+| `PUT /shop-products/:productId` | Shop owner |
+| `DELETE /shop-products/:productId` | Shop owner |
+| `PATCH /shop-products/:productId/stock` | Shop owner |
+
+### Cart — `/cart`
+
+All cart routes require customer authentication.
+
+| Method and path |
+| --- |
+| `GET /cart` |
+| `POST /cart` |
+| `PUT /cart/:productId` |
+| `DELETE /cart/clear` |
+| `DELETE /cart/:productId` |
+
+### Orders and shop order management
+
+| Method and path | Access |
+| --- | --- |
+| `POST /orders` | Customer |
+| `GET /orders` | Customer |
+| `GET /orders/:orderId` | Customer |
+| `PUT /orders/:orderId/cancel` | Customer |
+| `PATCH /orders/:orderId/payment/mark-paid` | Customer |
+| `GET /shop/orders` | Shop owner |
+| `GET /shop/orders/:orderId` | Shop owner |
+| `PUT /shop/orders/:orderId/accept` | Shop owner |
+| `PUT /shop/orders/:orderId/status` | Shop owner |
+| `PATCH /shop/orders/:orderId/payment/confirm` | Shop owner |
+| `PATCH /shop/orders/:orderId/payment/confirm-cod` | Shop owner |
+
+### Captain and delivery
+
+All routes below are under `/captain`. Registration and login are public; all other routes require captain authentication.
+
+| Method and path | Access |
+| --- | --- |
+| `POST /captain/register` | Public |
+| `POST /captain/login` | Public |
+| `POST /captain/logout` | Captain |
+| `GET /captain/profile` | Captain |
+| `PUT /captain/profile` | Captain |
+| `PUT /captain/change-password` | Captain |
+| `PATCH /captain/availability` | Captain |
+| `GET /captain/location` | Captain |
+| `PATCH /captain/location` | Captain |
+| `GET /captain/service-areas` | Captain |
+| `PUT /captain/service-areas` | Captain |
+| `GET /captain/deliveries/available` | Captain |
+| `POST` or `PATCH /captain/deliveries/:orderId/accept` | Captain |
+| `GET /captain/deliveries/current` | Captain |
+| `PATCH /captain/deliveries/:orderId/arrived` | Captain |
+| `PATCH /captain/deliveries/:orderId/pickup` | Captain |
+| `PATCH /captain/deliveries/:orderId/start` | Captain |
+| `PATCH /captain/deliveries/:orderId/payment/collect` | Captain |
+| `PATCH /captain/deliveries/:orderId/complete` | Captain |
+| `GET /captain/deliveries/history` | Captain |
+
+### Maps and address search — `/maps`
+
+| Method and path | Access |
+| --- | --- |
+| `GET /maps/reverse-geocode` | Public |
+| `GET /maps/geocode` | Public |
+| `GET /maps/address-search` | Public |
+| `GET /maps/delivery-route/:orderId` | Authenticated customer, shop owner, or captain; must belong to the order |
+| `GET /maps/captain-to-shop/:shopId` | Captain |
+| `GET /maps/captain-to-customer/:orderId` | Captain; must be assigned to the order |
+| `GET /maps/shop-to-customer/:orderId` | Shop owner; must own the order’s shop |
+
+### Assessment — `/assessment`
+
+| Method and path | Access |
+| --- | --- |
+| `POST /assessment/shops` | Customer |
+
+The request contains item product IDs and quantities plus `fulfillmentType` (`pickup` or `delivery`). For delivery, assessment requires the customer’s saved coordinates and checks route distance and shop stock.
+
+### Notifications — `/notifications`
+
+All routes require an authenticated customer, shop owner, or captain.
+
+| Method and path |
+| --- |
+| `GET /notifications/` |
+| `GET /notifications/unread-count` |
+| `PATCH /notifications/:notificationId/read` |
+| `PATCH /notifications/read-all` |
+| `DELETE /notifications/:notificationId` |
+| `DELETE /notifications/` |
+
+### Administration — `/admin`
+
+`POST /admin/register` and `POST /admin/login` are declared without `adminAuth`. All other routes in this group require an active admin token.
+
+| Method and path | Access |
+| --- | --- |
+| `POST /admin/register`, `POST /admin/login` | Public |
+| `POST /admin/logout`, `GET /admin/me` | Admin |
+| `GET /admin/customers`, `GET /admin/customers/:customerId` | Admin |
+| `PATCH /admin/customers/:customerId/activate`, `PATCH /admin/customers/:customerId/deactivate` | Admin |
+| `GET /admin/shop-owners`, `GET /admin/shop-owners/:ownerId` | Admin |
+| `PATCH /admin/shop-owners/:ownerId/approve`, `PATCH /admin/shop-owners/:ownerId/reject`, `PATCH /admin/shop-owners/:ownerId/suspend` | Admin |
+| `GET /admin/shops`, `GET /admin/shops/:shopId` | Admin |
+| `PATCH /admin/shops/:shopId/activate`, `PATCH /admin/shops/:shopId/deactivate`, `PATCH /admin/shops/:shopId/suspend` | Admin |
+| `GET /admin/captains`, `GET /admin/captains/:captainId` | Admin |
+| `PATCH /admin/captains/:captainId/approve`, `PATCH /admin/captains/:captainId/reject`, `PATCH /admin/captains/:captainId/suspend` | Admin |
+| `GET /admin/orders`, `GET /admin/orders/:orderId` | Admin |
+| `GET /admin/dashboard`, `GET /admin/stats/orders`, `GET /admin/stats/sales`, `GET /admin/stats/payments` | Admin |
+
+### Sales — `/sales`
+
+All routes require shop-owner authentication and resolve the owner’s shop.
+
+| Method and path |
+| --- |
+| `GET /sales/summary` |
+| `GET /sales/statistics` |
+| `GET /sales/trends` |
+| `GET /sales/top-products` |
+
+## Authentication and authorization
+
+Customer, shop-owner, and captain endpoints use role-specific middleware; administration uses a separate `adminAuth` middleware. Authentication accepts the corresponding role cookie or supported authorization/token headers. JWTs are checked against the blacklist, and controllers enforce resource ownership for shop and order operations. Passwords are bcrypt-hashed.
+
+The client currently stores returned JWTs in `localStorage` and sends them in request headers; the backend also sets/accepts role cookies. Configure HTTPS and credentialed origins for deployed clients. Do not treat frontend route protection as an authorization boundary.
+
+Admin registration and login routes are public at the route layer. Review the admin controller’s account-creation policy before exposing this API to an untrusted network.
+
+## Data model
+
+| Model | Relationship and responsibility |
+| --- | --- |
+| `Customer` | Account, contact details, and saved location |
+| `ShopOwner` | Owner account; linked to a `Shop` |
+| `Shop` | Owner’s local storefront, location, status, and UPI/QR details |
+| `ShopProduct` | Shop-owned price, availability, stock, and listing; may reference a canonical product |
+| `CanonicalProduct` / `CatalogProduct` | Shared product identity/catalogue records used to relate comparable shop listings |
+| `Cart` | One cart per customer, associated with one shop and containing product snapshots |
+| `Order` | Customer and shop, optional assigned captain, item/price snapshots, fulfilment, status, payment, and delivery timestamps |
+| `Captain` | Delivery account, status, location, vehicle, and service areas |
+| `Notification` | Role-scoped notification referencing a customer, shop owner, or captain |
+| `Admin` | Administrative account |
+| `blackListToken` | Revoked JWT records checked by authentication middleware |
+
+Product stock belongs to each `ShopProduct`; a canonical catalogue record is not a centralized inventory record. Order item names and prices are snapshotted at order creation.
+
+## Order and payment lifecycle
+
+Shop owners move an order through `placed → accepted → preparing → ready`. Customer cancellation is allowed only while `placed`.
 
 ```text
-Client
-   ↓
-Route
-   ↓
-Middleware
-   ↓
-Controller
-   ↓
-Service / Model
-   ↓
-MongoDB
-   ↓
-Response
+Pickup:   placed → accepted → preparing → ready → picked_up → completed
+Delivery: placed → accepted → preparing → ready → [captain assigned]
+                                                → picked_up → out_for_delivery → completed
+Cancellation: placed → cancelled
 ```
 
-This matches the current backend structure and request lifecycle observed in the codebase.
+The captain handles delivery arrival, pickup, dispatch, delivery completion, and (for delivery COD) payment collection. Completion validates that payment is recorded as paid.
 
-## 15. Development Roadmap
+Payment methods are `shop_upi` and `cod`. UPI progresses from `pending` to `customer_marked_paid` and then to `paid` after shop confirmation. COD can be confirmed by the shop or collected by the assigned captain on a delivery. These are application-recorded confirmations; no payment processor is integrated.
 
-### Completed
-- Customer authentication and profile flow
-- Shop owner authentication and shop ownership flow
-- Product management
-- Cart management
-- Order creation and lifecycle management
-- Payment confirmation flows for UPI and COD
-- Captain delivery flow
-- Maps integration
-- Notification service
-- Sales analytics
-- Admin dashboard and management APIs
+## Socket.IO
 
-### In Progress
-- Real-time delivery/driver tracking integration is partially present through Socket.IO and related service files
-- Some operational flows remain dependent on frontend usage and real deployment setup
+Socket.IO runs on the HTTP server and authenticates a JWT during connection. Authenticated users join user-specific rooms; customer, shop-owner, and captain roles also join role rooms. Order tracking validates the user’s relationship to the delivery order before joining its room.
 
-### Planned
-- Advanced financial analytics
-- More detailed inventory monitoring and low-stock alerts
-- Full customer product discovery experience
-- Integration with external payment gateways
-- More advanced delivery optimization and route intelligence
-- Expanded admin reporting and business dashboards
+Implemented events include:
 
-## 16. Future Scope
+- Client emits `join_order_tracking` with `{ orderId }`; server replies with `captain_location_initial`.
+- An assigned captain emits `captain_location_update` with `{ orderId, latitude, longitude }`; validated changes are persisted and broadcast as `captain_location_updated`.
+- Order transitions emit `order_status_updated`; shop order creation and captain dispatch use `new_order`, `new_delivery_available`, and `delivery_claimed`.
 
-The current project is a strong MVP backend for hyperlocal commerce. Future scope can include:
+The frontend also contains pickup-location-sharing emits, but the backend socket service does not declare matching pickup-sharing handlers. Do not rely on that client flow as a server-supported feature.
 
-- Payment analytics and settlement summaries
-- Profit and expense calculations
-- Tax/GST calculations
-- Financial forecasting
-- Inventory forecasting
-- Multi-vendor commission tools
-- Subscription or wallet features
-- Advanced order reporting
+Notifications are persisted and retrieved over HTTP. Although the frontend listens for a `notification` event, the backend does not currently emit that event; unread counts are refreshed by polling and other supported client events.
 
-These are future modules and should not be confused with the current backend implementation.
+## Error handling
 
-## 17. Contribution / Development Guidelines
+Handlers generally return JSON with an HTTP status and a `message`; some APIs include `success` and `data` fields. Validation and state-transition errors use 4xx responses, while unexpected failures commonly return 500. There is no single application-wide error-response envelope, so clients should handle both response shapes. External geocoding/routing configuration and provider failures return request errors or service-unavailable responses.
 
-- Keep the codebase aligned with CommonJS module usage
-- Prefer updating existing modules instead of rewriting working routes or controllers
-- Keep routing, controllers, and services separate
-- Validate authentication and authorization at middleware boundaries
-- Use consistent naming patterns and model references
-- Keep database logic in models and reusable logic in services
-- Protect environment variables and do not expose secrets in GitHub
+## Scripts and tests
 
-## 18. License
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start `server.js` |
+| `npm test` | Run the Node.js test files listed in `package.json` sequentially |
+| `npm run seed:kirana` | Upsert synthetic Murad Nagar development data |
+| `npm run seed:kirana:reset` | Remove scoped seed records and reseed |
+| `npm run seed:catalog` | Import catalogue JSON |
+| `npm run migrate:catalog` | Link eligible legacy listings to canonical products |
+| `npm run seed:central-hyderabad-demo` | Seed the Central Hyderabad demo dataset |
 
-License information will be added later.
+Additional scripts in `scripts/` are not necessarily exposed as npm commands. See their source and any nearby documentation before use. Never run seed/reset operations against production.
 
-## Configuration
+## Deployment
 
-Create a local `.env` file with values like:
+Deploy this directory as a Node.js service with a persistent MongoDB connection. Set `PORT`, `MONGODB_URI`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`, and `GEOAPIFY_API_KEY` as appropriate. `FRONTEND_URL` configures Socket.IO CORS; the Express CORS middleware currently reflects request origins with credentials, so validate the API’s network exposure and origin policy for the deployment.
 
-```dotenv
-MONGODB_URI=mongodb://127.0.0.1:27017/nearbuy
-JWT_SECRET=your_local_jwt_secret
-NODE_ENV=development
-```
-
-## Run the Project
-
-```bash
-npm install
-node server.js
-```
-
-## Development Status
-
-This backend has reached the following implemented maturity:
-
-- customer auth
-- shop owner auth
-- shop model
-- shop products
-- customer cart
-- order lifecycle
-- sales dashboard analytics
-
-The following are not implemented yet and remain planned for later phases:
-
-- Captain / delivery partner module
-- live tracking
-- maps services
-- payment integration
-- socket.io real-time updates
-- frontend dashboard UI
-
-## Verification
-
-The backend module structure and recent sales module were checked for syntax/loading validity using Node require validation, and no errors were reported in the current project workspace.
-
-
-### Implemented
-
-- Express application and server entry point
-- MongoDB/Mongoose connection helper
-- Customer, ShopOwner, Shop, and blacklist token models
-- Customer authentication model, controller, and routes are present (mounted at `/User`); the flow is not marked complete or verified end-to-end
-- ShopOwner registration with Shop creation and rollback attempt on Shop failure
-- ShopOwner login, logout, JWT cookie, and profile retrieval
-- ShopOwner authentication middleware
-- ShopOwner route module
-- Shop controller handlers for owner-scoped read/update/status and public Shop lookup (not mounted as routes)
-- Manual Postman test cases can be run; no Postman collection is checked in
-
-### Planned / Upcoming
-
-1. Shop management API routes and complete Shop management endpoint exposure
-2. Shop Product model
-3. Product CRUD
-4. Stock management
-5. Low-stock alerts
-6. Customer product browsing
-7. Cart
-8. Order management
-9. Pickup and delivery fulfillment
-10. Captain authentication
-11. Captain delivery management
-12. Google Maps integration
-13. Live Captain location tracking using Socket.IO
-14. Razorpay payment integration
-15. Notifications
-16. Automatic shop assessment/assignment engine
-
-The Postman collection and automated API test suite are also not yet checked in.
-
-## NearBuy Order Concept
-
-The following flow is part of the planned architecture and is **not implemented yet**:
-
-```text
-Customer
-   ↓
-Select Shop
-   ↓
-Select Products
-   ↓
-Cart
-   ↓
-Choose Fulfillment
-   ├── Pickup
-   │      ↓
-   │   Customer collects from Shop
-   │
-   └── Delivery
-          ↓
-       Captain Assigned
-          ↓
-       Pickup from Shop
-          ↓
-       Out for Delivery
-          ↓
-       Customer Receives Order
-```
-
-## Coding Conventions
-
-Most backend controllers, routes, and models use CommonJS:
-
-- `require()` for imports
-- `module.exports` for exports
-- Express controllers for request handling
-- Express routers for endpoint definitions
-- Mongoose models for persistence
-- Environment configuration in `.env`
-
-Example:
-
-```js
-const Shop = require('../models/ShopModel');
-```
-
-```js
-module.exports = {
-  registerShopOwner,
-  loginShopOwner,
-  logoutShopOwner,
-  getShopOwnerProfile,
-};
-```
-
-> `CustomerModel.js` currently uses ES module syntax while most backend files use CommonJS. This is a known consistency issue; the README does not imply the entire codebase is already CommonJS-only.
-
-## Why ShopOwner and Shop Are Separate
-
-```text
-ShopOwner = Who owns the shop?
-Shop      = What is the physical/business shop?
-```
-
-Separating authentication/account data from shop business data keeps credentials out of shop records and makes future products, inventory, orders, and shop-management functionality easier to develop independently.
-
-## Future Architecture
-
-This high-level architecture is planned; the product, inventory, order, Captain, and tracking modules shown below have not been implemented:
-
-```text
-Customer
-   │
-   ├── Authentication
-   ├── Browse Products
-   ├── Cart
-   └── Orders
-          │
-          ↓
-        Shop
-          │
-          ├── Products
-          ├── Inventory
-          └── Orders
-                 │
-                 ↓
-              Captain
-                 │
-                 └── Delivery + Live Tracking
-```
-
-NearBuy is under active development. Additional modules will be added incrementally as the platform evolves.
-
-## 21. Development Database Seeding
-
-A comprehensive development seeding script is available in `scripts/seedKiranaData.js` to populate realistic kirana shops, synthetic owner accounts, and a large categorized grocery catalogue in and around **Murad Nagar, Asif Nagar, Hyderabad (Telangana)**.
-
-### Commands
-
-```bash
-# Safe idempotent upsert (default)
-npm run seed:kirana
-
-# Opt-in reset and re-seed (scoped strictly to seed-created records)
-npm run seed:kirana:reset
-
-# Run post-seed validation suite
-node scripts/verifySeedData.js
-```
-
-### Seed Data Highlights
-
-- **10 Nearby Kirana Stores:** Seeded around Murad Nagar, Zeba Bagh, Dattadari Colony, Syed Ali Guda, Asif Nagar, Alapathi Nagar, and Viswash Nagar.
-- **10 Synthetic Owner Accounts:** `murad.owner01@nearbuy.test` through `murad.owner10@nearbuy.test` (password: `NearBuy@Demo2025!`).
-- **118 Distinct FMCG Products:** Across 12 grocery categories with realistic INR prices.
-- **Cross-Shop Comparisons:** 80+ products available across 8 to 10 shops with moderate price variations (1% to 5%) to support multi-shop price comparison.
-- Full details are documented in `scripts/README.md`.
-
-### Shared Product Catalogue
-
-The shared runtime catalogue is imported from `data/productCatalog.json` into MongoDB. Shop listings reference the same canonical record while keeping price, quantity, availability, and shop identity per listing.
-
-```bash
-# Idempotently import/update the 128 curated catalogue records
-npm run seed:catalog
-
-# Import the catalogue and link exact-identity legacy shop listings
-npm run migrate:catalog
-```
-
-Unverified legacy image mappings were replaced with the local `/images/product-placeholder.svg` asset. Add product photography only after verifying that it depicts the matching product and documenting its source/license.
+Serve the frontend over HTTPS and configure its API and socket URLs to this service. Verify cookie attributes, credentials, Socket.IO upgrades, database network access, and Geoapify quotas in the deployment environment. No backend deployment manifest or health-check route is defined in this repository.

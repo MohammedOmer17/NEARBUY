@@ -205,8 +205,9 @@ const createOrder = async (req, res) => {
     }
 
     // Real-time synchronization and Captain Locality Dispatch
+    let populatedOrder = null;
     try {
-      const populatedOrder = await Order.findById(createdOrder._id)
+      populatedOrder = await Order.findById(createdOrder._id)
         .populate("shop", "owner shopName address locality location")
         .populate("customer", "name phone");
 
@@ -254,7 +255,10 @@ const createOrder = async (req, res) => {
       console.error("Captain dispatch notification failed:", dispatchError);
     }
 
-    return res.status(201).json({ message: "Order placed successfully", order: createdOrder });
+    return res.status(201).json({
+      message: "Order placed successfully",
+      order: populatedOrder || createdOrder,
+    });
   } catch (error) {
     if (session && session.inTransaction()) {
       await session.abortTransaction();
