@@ -89,6 +89,28 @@ export function haversineDistanceKm(lat1, lon1, lat2, lon2) {
   return Number((R * c).toFixed(2));
 }
 
+export function getShopDistanceFromLocation(customerLocation, shop) {
+  const customerHasCoords = isValidCoordinate(
+    customerLocation?.latitude,
+    customerLocation?.longitude,
+  )
+  const shopHasCoords = isValidCoordinate(
+    shop?.location?.latitude,
+    shop?.location?.longitude,
+  )
+
+  if (customerHasCoords && shopHasCoords) {
+    return haversineDistanceKm(
+      customerLocation.latitude,
+      customerLocation.longitude,
+      shop.location.latitude,
+      shop.location.longitude,
+    )
+  }
+
+  return shop?.distanceKm ?? null
+}
+
 export function rankShopsByDistance(
   shops,
   latitude,
@@ -122,6 +144,10 @@ export function rankShopsByDistance(
 }
 
 export function formatDistance(val, fallback = '') {
+  const formatKilometers = (kilometers) => {
+    if (kilometers < 0.01) return '<0.01 km'
+    return `${kilometers.toFixed(2).replace(/\.?0+$/, '')} km`
+  }
   if (val === null || val === undefined) {
     return fallback;
   }
@@ -133,27 +159,27 @@ export function formatDistance(val, fallback = '') {
     }
     const num = Number(trimmed);
     if (Number.isFinite(num) && num >= 0) {
-      return `${num.toFixed(1)} km`;
+      return formatKilometers(num);
     }
     return fallback;
   }
   if (typeof val === 'number') {
     if (!Number.isFinite(val) || val < 0) return fallback;
-    return `${val.toFixed(1)} km`;
+    return formatKilometers(val);
   }
   if (typeof val === 'object') {
     if (val.text && typeof val.text === 'string') {
       return val.text;
     }
     if (val.kilometers != null && Number.isFinite(Number(val.kilometers))) {
-      return `${Number(val.kilometers).toFixed(1)} km`;
+      return formatKilometers(Number(val.kilometers));
     }
     if (val.meters != null && Number.isFinite(Number(val.meters))) {
       const kmFromMeters = Number(val.meters) / 1000;
-      return `${kmFromMeters.toFixed(1)} km`;
+      return formatKilometers(kmFromMeters);
     }
     if (val.km != null && Number.isFinite(Number(val.km))) {
-      return `${Number(val.km).toFixed(1)} km`;
+      return formatKilometers(Number(val.km));
     }
   }
   return fallback;
@@ -163,7 +189,7 @@ export function formatShopDistance(val, shop, fallback = '') {
   const distance = formatDistance(val)
   if (!distance) return fallback
   const isApproximate = shop?.locationVerified !== true || shop?.isApproximate === true
-  return `${isApproximate ? 'Approx. ' : ''}${distance} (straight-line)`
+  return `${isApproximate ? 'Approx. ' : ''}${distance}`
 }
 
 export function formatDuration(val, fallback = '') {

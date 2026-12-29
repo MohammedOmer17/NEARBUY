@@ -48,6 +48,10 @@ Controllers own request/response behavior. Services contain reusable business an
    NODE_ENV=development
    FRONTEND_URL=http://localhost:5173
    GEOAPIFY_API_KEY=replace_with_your_geoapify_key
+   OPEN_FOOD_FACTS_USER_AGENT=NearBuy/1.0
+   IMAGEKIT_PUBLIC_KEY=
+   IMAGEKIT_PRIVATE_KEY=
+   IMAGEKIT_URL_ENDPOINT=
    ```
 
 3. Install and run:
@@ -72,10 +76,20 @@ The API is available at `http://localhost:3000`. To seed synthetic local kirana 
 | `GEOAPIFY_API_KEY` | For maps | Backend address geocoding and road-routing requests |
 | `SHOP_DISCOVERY_RADIUS_KM` | No | Straight-line discovery radius; defaults to `3` km |
 | `ASSESSMENT_MAX_DISTANCE_KM` | No | Maximum route distance during item/fulfilment assessment; defaults to `10` km |
+| `OPEN_FOOD_FACTS_USER_AGENT` | No | Open Food Facts API User-Agent; defaults to `NearBuy/1.0` |
+| `IMAGEKIT_PUBLIC_KEY` | For direct uploads | ImageKit public upload key |
+| `IMAGEKIT_PRIVATE_KEY` | For direct/server imports | Keep ImageKit private key only on the backend |
+| `IMAGEKIT_URL_ENDPOINT` | No | Optional ImageKit URL endpoint returned to authorized upload clients |
 
 Seed scripts may additionally use `SEED_TEST_DATA_MONGODB_URI` to select a separate development database. The Kirana and Central Hyderabad demo scripts read their seed-owner password and phone settings from `SEED_DEMO_OWNER_PASSWORD`, `SEED_CENTRAL_DEMO_OWNER_PASSWORD`, and `SEED_CENTRAL_DEMO_OWNER_PHONES` where applicable; keep these values out of source control and use synthetic credentials only. The Kirana reset script also recognizes `SEED_RESET=true`.
 
 Do not commit `.env` files, production connection strings, API keys, JWT secrets, or real account data.
+
+## Catalogue product images
+
+`data/productImageMapping.json` is the local, category-grouped override map for canonical product images. Entries are scoped by canonical `productId`; the resolver permits a name/brand/category/pack-size fallback only when it identifies one exact entry. A mapped image must be an existing asset under `public/images/products/` and use its `/images/products/...` URL. Existing valid canonical images are preserved; unmapped, missing, ambiguous, or unavailable assets continue to use the existing placeholder.
+
+The read-only no-barcode assessment is saved in `data/productImageResolutionDryRun.json`. Barcode API results and proposed image associations are recorded in `data/productBarcodeImageDryRun.json`; this is a review report, not an image mapping. It covers only the current tagged `kiranaProducts.js` contents and separately identifies canonical records that could not be matched uniquely. `status: "manual_review_required"` and `image: null` are intentional until an appropriate image association is reviewed. Do not run catalogue seeders or apply MongoDB image updates as part of reviewing these reports; image-field updates require explicit approval.
 
 ## API reference
 
@@ -102,6 +116,7 @@ The tables below reflect the route declarations in `routes/`. Unless noted other
 | `GET /shop-owner/me` | Shop owner |
 | `GET /shop-owner/payment` | Shop owner |
 | `PATCH /shop-owner/payment` | Shop owner |
+| `GET /shop-owner/imagekit-auth` | Shop owner |
 
 ### Shops and products
 
@@ -119,6 +134,7 @@ The tables below reflect the route declarations in `routes/`. Unless noted other
 | `GET /shop-products/:productId` | Public |
 | `GET /shop-products/:productId/offers` | Public |
 | `POST /shop-products` | Shop owner |
+| `GET /shop-products/barcode/:code` | Shop owner |
 | `GET /shop-products/owner/shop/:shopId` | Shop owner |
 | `PUT /shop-products/:productId` | Shop owner |
 | `DELETE /shop-products/:productId` | Shop owner |

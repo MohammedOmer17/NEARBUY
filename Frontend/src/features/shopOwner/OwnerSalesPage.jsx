@@ -18,6 +18,7 @@ import { shopOwnerApi } from '../../services/api'
 import PageHeader from '../../components/shared/PageHeader'
 import Button from '../../components/ui/Button'
 import { formatCurrency } from '../../utils/format'
+import { AnalyticsSkeleton } from '../../components/ui/SkeletonLayouts'
 
 export default function OwnerSalesPage() {
   const [period, setPeriod] = useState('daily')
@@ -140,11 +141,8 @@ export default function OwnerSalesPage() {
           </div>
         )}
 
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-[#6B7280]">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent mb-3" />
-            <p className="text-xs font-medium">Loading sales analytics…</p>
-          </div>
+        {loading && !summary && !stats && trends.length === 0 && topProducts.length === 0 ? (
+          <AnalyticsSkeleton />
         ) : (
           <>
             {/* KPI Cards */}

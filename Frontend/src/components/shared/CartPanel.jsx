@@ -8,9 +8,10 @@ import { formatCurrency, formatItemQuantity } from '../../utils/format'
 import ProductImage from './ProductImage'
 import QuantityStepper from '../ui/QuantityStepper'
 import Button from '../ui/Button'
+import { CartPanelSkeleton } from '../ui/SkeletonLayouts'
 
 export default function CartPanel() {
-  const { cart, itemCount, estimatedTotal, setQty, remove, isCartOpen, closeCart } = useCart()
+  const { cart, itemCount, estimatedTotal, setQty, remove, isCartOpen, closeCart, loading } = useCart()
   const { location } = useLocation()
   const navigate = useNavigate()
   const routerLocation = useRouterLocation()
@@ -95,7 +96,9 @@ export default function CartPanel() {
         </div>
 
         {/* Panel Body */}
-        {cart.items.length === 0 ? (
+        {loading && cart.items.length === 0 ? (
+          <CartPanelSkeleton />
+        ) : cart.items.length === 0 ? (
           <div className="p-8 text-center space-y-4">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#E5E7EB]">
               <ShoppingBag className="h-8 w-8" />

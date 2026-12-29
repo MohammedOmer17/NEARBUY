@@ -1,6 +1,39 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { groupProductsByIdentity, normalizeProduct, normalizeShop } from './normalizers.js'
+import {
+  countAvailableShops,
+  findExactCatalogueMatch,
+  groupProductsByIdentity,
+  isUsableCatalogueImage,
+  normalizeCatalogueName,
+  normalizeProduct,
+  normalizeShop,
+} from './normalizers.js'
+
+test('exact catalogue name matching is case- and whitespace-insensitive, but not partial', () => {
+  const product = { _id: 'catalog-1', name: 'Toor Dal', image: '/images/toor-dal.jpg' }
+  const brandedProduct = {
+    _id: 'catalog-2',
+    name: 'Amul Pasteurized Butter (100g)',
+    brand: 'Amul',
+    image: 'https://images.example/amul-butter.jpg',
+  }
+
+  assert.equal(normalizeCatalogueName('  TOOR   DAL  '), 'toor dal')
+  assert.equal(findExactCatalogueMatch([product], '  TOOR   DAL  ').product, product)
+  assert.equal(findExactCatalogueMatch([product], 'toor').status, 'none')
+  assert.equal(findExactCatalogueMatch([brandedProduct], 'amul pasteurized butter (100g)').image, brandedProduct.image)
+})
+
+test('exact catalogue matching refuses ambiguous entries and placeholder images', () => {
+  const first = { _id: 'catalog-1', name: 'Rice', image: '/images/product-placeholder.svg' }
+  const second = { _id: 'catalog-2', name: ' RICE ', image: '/images/rice.jpg' }
+
+  assert.equal(findExactCatalogueMatch([first, second], 'Rice').status, 'ambiguous')
+  assert.equal(findExactCatalogueMatch([first], 'rice').image, '')
+  assert.equal(isUsableCatalogueImage('/images/product-placeholder.svg'), false)
+  assert.equal(isUsableCatalogueImage('https://images.example/rice.jpg'), true)
+})
 
 test('groups same branded product offers while preserving shop IDs and prices', () => {
   const base = { name: 'Bath Soap', brand: 'Fresh Day', category: 'Personal Care', unit: 'piece' }
@@ -16,6 +49,22 @@ test('groups same branded product offers while preserving shop IDs and prices', 
     ['meera-soap', 'meera', 38],
     ['ravi-soap', 'ravi', 40],
   ])
+  assert.equal(groups[0].availableShopCount, 3)
+})
+
+test('available shop counts exclude unavailable offers and deduplicate shop IDs', () => {
+  const offers = [
+    { id: 'one-a', shopId: 'shop-1', available: true },
+    { id: 'one-b', shop: { _id: 'shop-1' }, available: true },
+    { id: 'two', shopId: 'shop-2', isAvailable: true },
+    { id: 'three', shopId: 'shop-3', available: false },
+  ]
+
+  assert.equal(countAvailableShops(offers), 2)
+  assert.equal(groupProductsByIdentity([
+    { name: 'Milk', brand: 'Farm', category: 'Dairy', unit: 'L', shopId: 'shop-1', available: false },
+    { name: 'Milk', brand: 'Farm', category: 'Dairy', unit: 'L', shopId: 'shop-2', available: true },
+  ])[0].availableShopCount, 1)
 })
 
 test('keeps different brands and pack sizes separate', () => {

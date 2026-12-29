@@ -42,6 +42,29 @@ export function normalizeProduct(p) {
 
 const identityPart = (value) => String(value || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
 
+export function normalizeCatalogueName(value) {
+  return String(value || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+export function isUsableCatalogueImage(image) {
+  return typeof image === 'string' && image.trim() !== '' && !/product-placeholder\.svg/i.test(image)
+}
+
+export function findExactCatalogueMatch(products = [], name) {
+  const normalizedName = normalizeCatalogueName(name)
+  if (!normalizedName) return { status: 'none', product: null, image: '' }
+
+  const matches = products.filter(
+    (product) => normalizeCatalogueName(product?.name) === normalizedName
+  )
+  if (matches.length === 0) return { status: 'none', product: null, image: '' }
+  if (matches.length > 1) return { status: 'ambiguous', product: null, image: '' }
+
+  const product = matches[0]
+  const image = isUsableCatalogueImage(product.image) ? product.image.trim() : ''
+  return { status: 'exact', product, image }
+}
+
 export function getProductIdentityKey(product = {}) {
   if (product.canonicalProductId) {
     return `canonical:${product.canonicalProductId}`
@@ -82,8 +105,19 @@ export function groupProductsByIdentity(products = []) {
       key,
       offers: ordered,
       offerCount: ordered.length,
+      availableShopCount: countAvailableShops(ordered),
     }
   })
+}
+
+export function countAvailableShops(offers = []) {
+  const shopIds = new Set()
+  for (const offer of offers) {
+    if (offer?.available === false || offer?.isAvailable === false) continue
+    const shopId = offer?.shopId || offer?.shop?.id || offer?.shop?._id
+    if (shopId) shopIds.add(String(shopId))
+  }
+  return shopIds.size
 }
 
 export function normalizeShop(item) {

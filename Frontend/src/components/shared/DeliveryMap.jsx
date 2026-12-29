@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { AlertCircle, Clock, LocateFixed, MapPin, Minus, Plus } from 'lucide-react'
 import { formatDistance, formatDuration, isValidCoordinate } from '../../utils/geo'
+import Skeleton from '../ui/Skeleton'
 
 const OPEN_FREE_MAP_STYLE = 'https://tiles.openfreemap.org/styles/bright'
 
@@ -35,6 +35,7 @@ export default function DeliveryMap({
 }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
+  const maplibreRef = useRef(null)
   const markersRef = useRef([])
   const [ready, setReady] = useState(false)
   const [mapError, setMapError] = useState('')
@@ -66,35 +67,42 @@ export default function DeliveryMap({
   useEffect(() => {
     if (!containerRef.current || points.length === 0 || mapRef.current) return
     let map = null
-    try {
-      const center = points[0]
-      map = new maplibregl.Map({
-        container: containerRef.current,
-        style: OPEN_FREE_MAP_STYLE,
-        center,
-        zoom: 14,
-        attributionControl: true,
-      })
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-      map.on('load', () => setReady(true))
-      map.on('error', () => setMapError('Map tiles are temporarily unavailable'))
-      mapRef.current = map
-    } catch {
-      setMapError('Live map could not be initialized')
-      return
+    let active = true
+    const initializeMap = async () => {
+      try {
+        const maplibregl = await import('maplibre-gl')
+        if (!active || !containerRef.current) return
+        maplibreRef.current = maplibregl
+        map = new maplibregl.Map({
+          container: containerRef.current,
+          style: OPEN_FREE_MAP_STYLE,
+          center: points[0],
+          zoom: 14,
+          attributionControl: true,
+        })
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+        map.on('load', () => setReady(true))
+        map.on('error', () => setMapError('Map tiles are temporarily unavailable'))
+        mapRef.current = map
+      } catch {
+        if (active) setMapError('Live map could not be initialized')
+      }
     }
+    initializeMap()
     return () => {
+      active = false
       markersRef.current.forEach((marker) => marker.remove())
       markersRef.current = []
       try { map?.remove() } catch {}
-      mapRef.current = null
+      if (mapRef.current === map) mapRef.current = null
       setReady(false)
     }
   }, [points.length])
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !ready) return
+    const maplibregl = maplibreRef.current
+    if (!map || !maplibregl || !ready) return
     markersRef.current.forEach((marker) => marker.remove())
     markersRef.current = []
 
@@ -169,6 +177,7 @@ export default function DeliveryMap({
         {points.length > 0 ? (
           <>
             <div ref={containerRef} className="h-full w-full" />
+            {!ready && !mapError && <Skeleton className="absolute inset-0 z-[350] rounded-none" />}
             <button type="button" onClick={() => mapRef.current?.zoomIn()} className="absolute right-3 top-3 z-[400] grid h-8 w-8 place-items-center rounded-xl border border-line bg-white" aria-label="Zoom in"><Plus className="h-4 w-4" /></button>
             <button type="button" onClick={() => mapRef.current?.zoomOut()} className="absolute right-3 top-12 z-[400] grid h-8 w-8 place-items-center rounded-xl border border-line bg-white" aria-label="Zoom out"><Minus className="h-4 w-4" /></button>
             <button type="button" onClick={() => mapRef.current && points.length && mapRef.current.fitBounds(points, { padding: 36, maxZoom: 16 })} className="absolute right-3 top-[84px] z-[400] grid h-8 w-8 place-items-center rounded-xl border border-line bg-white text-[#F97316]" aria-label="Fit route"><LocateFixed className="h-4 w-4" /></button>

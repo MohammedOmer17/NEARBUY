@@ -1,4 +1,5 @@
 const { CanonicalProduct, computeProductIdentityKey, identityPart } = require("../models/CanonicalProduct");
+const { resolveProductImage } = require("../services/productImageResolver");
 
 function levenshteinDistance(a, b) {
   if (a.length === 0) return b.length;
@@ -165,7 +166,7 @@ const getProductSuggestions = async (req, res) => {
       unit: prod.unit,
       packSize: prod.packSize || "",
       description: prod.description || "",
-      image: prod.image || "/images/product-placeholder.svg",
+      image: resolveProductImage(prod),
       tier: prod.tier,
       basePrice: prod.basePrice || 0,
       aliases: prod.aliases || [],
@@ -185,7 +186,10 @@ const getCanonicalProductById = async (req, res) => {
     if (!product) {
       return res.status(404).json({ message: "Canonical product not found" });
     }
-    return res.status(200).json({ product });
+    const productData = product.toObject();
+    return res.status(200).json({
+      product: { ...productData, image: resolveProductImage(productData) },
+    });
   } catch (err) {
     return res.status(500).json({ message: "Unable to fetch canonical product" });
   }

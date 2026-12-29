@@ -17,8 +17,9 @@ import SearchBar from '../../../components/shared/SearchBar'
 import CategoryChips from '../../../components/shared/CategoryChips'
 import ShopCard from '../../../components/shared/ShopCard'
 import ProductCard from '../../../components/shared/ProductCard'
-import { ProductGridSkeleton } from '../../../components/ui/Skeleton'
+import BrandLogo from '../../../components/shared/BrandLogo'
 import Skeleton from '../../../components/ui/Skeleton'
+import { ProductGridSkeleton, ShopCardSkeleton } from '../../../components/ui/SkeletonLayouts'
 import EmptyState from '../../../components/ui/EmptyState'
 import Button from '../../../components/ui/Button'
 
@@ -101,10 +102,10 @@ export default function HomePage() {
         writeStorage('nb_cached_shop_ids', ids)
         writeStorage('nb_cached_shops', fetchedShops)
 
-        // Load products for the closest shops so comparisons follow the same location ranking.
+        // Load every discovered shop so product cards count all nearby stock.
         let prods = []
         try {
-          const productPromises = fetchedShops.slice(0, 5).map(async (shop) => {
+          const productPromises = fetchedShops.map(async (shop) => {
             try {
               return await productApi.byShop(shop.id)
             } catch (shopErr) {
@@ -254,9 +255,7 @@ export default function HomePage() {
               <h2 className="mt-1 text-lg font-extrabold tracking-tight text-ink">Everyday essentials, closer.</h2>
               <p className="mt-1 text-sm text-subtext">Compare products from shops serving your selected location.</p>
             </div>
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-float">
-              <ShoppingBag className="h-7 w-7" aria-hidden />
-            </div>
+            <BrandLogo className="h-14 w-14 shrink-0 object-contain" />
           </div>
         </div>
 
@@ -298,14 +297,14 @@ export default function HomePage() {
               </div>
 
               {loading ? (
-                <div className="flex gap-3 overflow-hidden">
-                  <Skeleton className="h-44 w-52 shrink-0 rounded-2xl" />
-                  <Skeleton className="h-44 w-52 shrink-0 rounded-2xl" />
+                <div className="no-scrollbar -mx-4 flex gap-3 overflow-hidden px-4" aria-busy="true" aria-label="Loading nearby shops">
+                  <ShopCardSkeleton className="w-56 sm:w-60 lg:w-64" />
+                  <ShopCardSkeleton className="w-56 sm:w-60 lg:w-64" />
                 </div>
               ) : visibleShops.length ? (
                 <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
                   {visibleShops.map((s) => (
-                    <ShopCard key={s.id} shop={s} className="w-52 shrink-0 snap-start" />
+                    <ShopCard key={s.id} shop={s} className="w-56 shrink-0 snap-start sm:w-60 lg:w-64" />
                   ))}
                 </div>
               ) : (

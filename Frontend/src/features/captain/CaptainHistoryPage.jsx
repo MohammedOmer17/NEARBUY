@@ -15,31 +15,38 @@ import { captainApi } from '../../services/api'
 import { ROUTES } from '../../config/routes'
 import { formatCurrency, formatDateTime } from '../../utils/format'
 import PageHeader from '../../components/shared/PageHeader'
+import ErrorState from '../../components/ui/ErrorState'
+import { CaptainHistoryCardSkeleton } from '../../components/ui/SkeletonLayouts'
 
 export default function CaptainHistoryPage() {
   const [deliveries, setDeliveries] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [filter, setFilter] = useState('all')
+  const [retryToken, setRetryToken] = useState(0)
 
   useEffect(() => {
     let alive = true
+    setLoading(true)
+    setError(null)
     captainApi
       .deliveryHistory()
       .then((res) => {
         if (!alive) return
         setDeliveries(Array.isArray(res) ? res : [])
-        setLoading(false)
       })
-      .catch(() => {
+      .catch((loadError) => {
         if (!alive) return
-        setDeliveries([])
-        setLoading(false)
+        setError(loadError)
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
       })
 
     return () => {
       alive = false
     }
-  }, [])
+  }, [retryToken])
 
   const filteredDeliveries = deliveries.filter((d) => {
     if (filter === 'completed') return d.orderStatus === 'completed'
@@ -75,10 +82,18 @@ export default function CaptainHistoryPage() {
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-[#6B7280]">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent mb-2" />
-            <p className="text-xs">Loading delivery history…</p>
+          <div className="space-y-3" aria-busy="true" aria-label="Loading delivery history">
+            {[0, 1, 2].map((item) => <CaptainHistoryCardSkeleton key={item} />)}
           </div>
+        ) : error ? (
+          <ErrorState
+            error={error}
+            onRetry={() => {
+              setLoading(true)
+              setRetryToken((value) => value + 1)
+            }}
+            title="Could not load delivery history"
+          />
         ) : filteredDeliveries.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-card">
             <div className="grid h-12 w-12 place-items-center rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#6B7280] mb-2">

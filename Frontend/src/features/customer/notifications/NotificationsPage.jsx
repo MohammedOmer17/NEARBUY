@@ -9,7 +9,7 @@ import { formatDateTime } from '../../../utils/format'
 import PageHeader from '../../../components/shared/PageHeader'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
-import Skeleton from '../../../components/ui/Skeleton'
+import { NotificationCardSkeleton } from '../../../components/ui/SkeletonLayouts'
 
 export default function NotificationsPage() {
   const { showToast } = useToast()
@@ -122,10 +122,11 @@ export default function NotificationsPage() {
 
         {/* List */}
         <div className="space-y-2.5">
-          {loading ? (
+          {loading && !data ? (
             <>
-              <Skeleton className="h-20 w-full rounded-2xl" />
-              <Skeleton className="h-20 w-full rounded-2xl" />
+              <NotificationCardSkeleton />
+              <NotificationCardSkeleton />
+              <NotificationCardSkeleton />
             </>
           ) : error ? (
             <ErrorState error={error} onRetry={reload} title="Could not load notifications" />

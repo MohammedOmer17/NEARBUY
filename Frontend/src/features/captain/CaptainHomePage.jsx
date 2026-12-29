@@ -23,6 +23,8 @@ import { ROUTES } from '../../config/routes'
 import { formatCurrency } from '../../utils/format'
 import { createSocket } from '../../services/socket'
 import Button from '../../components/ui/Button'
+import Skeleton from '../../components/ui/Skeleton'
+import { CaptainMissionSkeleton } from '../../components/ui/SkeletonLayouts'
 
 export default function CaptainHomePage() {
   const navigate = useNavigate()
@@ -280,7 +282,13 @@ export default function CaptainHomePage() {
           </Link>
         </div>
 
-        {serviceAreas.length === 0 ? (
+        {loading ? (
+          <div className="mt-2.5 flex flex-wrap gap-1.5" aria-busy="true" aria-label="Loading service areas">
+            <Skeleton className="h-6 w-24 rounded-xl" />
+            <Skeleton className="h-6 w-32 rounded-xl" />
+            <Skeleton className="h-6 w-20 rounded-xl" />
+          </div>
+        ) : serviceAreas.length === 0 ? (
           <div className="mt-2.5 rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-3 text-xs text-[#6B7280] flex items-center justify-between">
             <span className="text-[11px]">No delivery areas configured. Set localities to get offers.</span>
             <Link
@@ -324,7 +332,12 @@ export default function CaptainHomePage() {
           </div>
         )}
 
-        {availableOffers.length === 0 ? (
+        {loading ? (
+          <div className="space-y-3" aria-busy="true" aria-label="Loading delivery offers">
+            <CaptainMissionSkeleton />
+            <CaptainMissionSkeleton />
+          </div>
+        ) : availableOffers.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-4 text-center text-xs text-[#6B7280]">
             {isOnline
               ? 'No open delivery offers in your areas right now. New missions will appear here automatically.'
@@ -409,9 +422,7 @@ export default function CaptainHomePage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-8 text-xs text-[#6B7280]">
-            Checking active missions…
-          </div>
+          <CaptainMissionSkeleton />
         ) : currentDelivery ? (
           <div className="space-y-3">
             <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4">

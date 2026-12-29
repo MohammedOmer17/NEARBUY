@@ -20,6 +20,7 @@ const {
   identityPart,
 } = require("../models/CanonicalProduct");
 const { CANONICAL_PRODUCTS } = require("./data/kiranaProducts");
+const { resolveProductImage } = require("../services/productImageResolver");
 const {
   CENTRAL_HYDERABAD_DEMO_SHOPS,
   DEMO_PRODUCT_NAMES,
@@ -127,7 +128,7 @@ async function inspectSeedTargets(products, phones) {
     })
   );
   const canonicalProducts = await CanonicalProduct.find({ identityKey: { $in: identityKeys } })
-    .select("identityKey isActive")
+    .select("identityKey isActive productId name brand category packSize image")
     .lean();
   const phoneOwners = phones
     ? await ShopOwner.find({ phone: { $in: phones } }).select("email phone").lean()
@@ -275,7 +276,7 @@ async function seedCentralHyderabadDemoData() {
             unit: product.unit,
             packSize: product.packSize || "",
             description: product.description || "",
-            image: product.image || "/images/product-placeholder.svg",
+            image: resolveProductImage(product),
             tier: product.tier || "popular",
             basePrice: product.basePrice || 0,
           });
@@ -391,7 +392,7 @@ async function seedCentralHyderabadDemoData() {
           description: canonical.description || "",
           category: canonical.category,
           brand: canonical.brand || "",
-          image: canonical.image || "/images/product-placeholder.svg",
+          image: resolveProductImage(canonical),
           price: calculateShopPrice(canonical.basePrice, shopDefinition.seedIndex),
           unit: canonical.unit,
           packSize: canonical.packSize || "",

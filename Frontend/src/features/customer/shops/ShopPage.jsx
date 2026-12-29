@@ -10,7 +10,7 @@ import PageHeader from '../../../components/shared/PageHeader'
 import SearchBar from '../../../components/shared/SearchBar'
 import CategoryChips from '../../../components/shared/CategoryChips'
 import ProductCard from '../../../components/shared/ProductCard'
-import { ProductGridSkeleton } from '../../../components/ui/Skeleton'
+import { ProductGridSkeleton, ShopInfoSkeleton } from '../../../components/ui/SkeletonLayouts'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 
@@ -21,8 +21,11 @@ export default function ShopPage() {
   const { itemCount, openCart, addItem, quantityOf } = useCart()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
-  const [fetchedShop, setFetchedShop] = useState(null)
   const { data: products, loading, error, reload } = useAsync(() => productApi.byShop(shopId), [shopId])
+  const {
+    data: fetchedShop,
+    loading: shopLoading,
+  } = useAsync(() => shopApi.getById(shopId), [shopId], { enabled: !state?.shop })
 
   // If navigated here with a selected item, ensure it's in the cart
   useEffect(() => {
@@ -34,12 +37,6 @@ export default function ShopPage() {
       }
     }
   }, [state?.addedItem, state?.addItem]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!state?.shop && shopId) {
-      shopApi.getById(shopId).then(setFetchedShop).catch(() => {})
-    }
-  }, [shopId, state?.shop])
 
   // Save shop ID into known shops list for home discovery
   useEffect(() => {
@@ -150,7 +147,7 @@ export default function ShopPage() {
 
       <div className="px-4 pb-6 pt-3 space-y-4">
         {/* Shop Card */}
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
+        {shopLoading ? <ShopInfoSkeleton /> : <div className="flex items-center gap-3.5 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">
           <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#FFF7ED] text-[#F97316] border border-[#E5E7EB] font-bold text-xl">
             <Store className="h-7 w-7" />
           </div>
@@ -170,7 +167,7 @@ export default function ShopPage() {
             </div>
             {shop.address && <p className="mt-1 truncate text-xs text-[#6B7280]">{shop.address}</p>}
           </div>
-        </div>
+        </div>}
 
         <SearchBar
           className="mt-4"

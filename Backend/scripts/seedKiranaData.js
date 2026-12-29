@@ -36,6 +36,7 @@ const { CanonicalProduct, computeProductIdentityKey } = require("../models/Canon
 
 const { KIRANA_SHOPS, DEMO_OWNER_PASSWORD } = require("./data/kiranaShops");
 const { CANONICAL_PRODUCTS } = require("./data/kiranaProducts");
+const { isUsableImage, resolveProductImage } = require("../services/productImageResolver");
 
 // ============================================================================
 // Frontend-compatible Identity Normalizer for cross-shop verification
@@ -195,6 +196,9 @@ async function seedKiranaData() {
       unit: c.unit || "",
       packSize: c.packSize || "",
     });
+    const existingCanonical = await CanonicalProduct.findOne({ identityKey: key })
+      .select("productId image")
+      .lean();
     const doc = await CanonicalProduct.findOneAndUpdate(
       { identityKey: key },
       {
@@ -206,7 +210,11 @@ async function seedKiranaData() {
           unit: c.unit,
           packSize: c.packSize || "",
           description: c.description || "",
-          image: c.image || "",
+          image: resolveProductImage({
+            ...c,
+            productId: existingCanonical?.productId,
+            image: existingCanonical?.image || c.image,
+          }),
           tier: c.tier || "popular",
           basePrice: c.basePrice || 0,
         },
@@ -318,7 +326,7 @@ async function seedKiranaData() {
           description: canonical.description,
           category: canonical.category,
           brand: canonical.brand,
-          image: canonical.image || "",
+          image: resolveProductImage(canonical),
           price: price,
           unit: canonical.unit,
           quantity: quantity,
@@ -335,7 +343,9 @@ async function seedKiranaData() {
         productDoc.quantity = quantity;
         productDoc.lowStockThreshold = canonical.lowStockThreshold || 5;
         productDoc.isAvailable = isAvailable;
-        if (canonical.image !== undefined) productDoc.image = canonical.image || "";
+        if (!isUsableImage(productDoc.image)) {
+          productDoc.image = resolveProductImage(canonical);
+        }
         await productDoc.save();
         updatedProducts++;
       }

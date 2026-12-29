@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   isValidCoordinate,
   haversineDistanceKm,
+  getShopDistanceFromLocation,
   rankShopsByDistance,
   formatDistance,
   formatShopDistance,
@@ -32,6 +33,28 @@ test('haversineDistanceKm computes accurate distance between Erragadda and Murad
   assert.ok(distance !== null)
   // Distance should be approximately 8.0 to 8.6 km
   assert.ok(distance >= 7.8 && distance <= 8.8, `Expected ~8.1 km, got ${distance}`)
+})
+
+test('shop card distance uses the active customer coordinates instead of a stale API distance', () => {
+  const shop = {
+    distanceKm: 99,
+    location: { latitude: 17.3824, longitude: 78.4418 },
+  }
+  const distance = getShopDistanceFromLocation(
+    { latitude: 17.3824, longitude: 78.4418 },
+    shop,
+  )
+
+  assert.equal(distance, 0)
+  assert.equal(getShopDistanceFromLocation(
+    { latitude: 17.4544, longitude: 78.4357 },
+    shop,
+  ), haversineDistanceKm(17.4544, 78.4357, 17.3824, 78.4418))
+  assert.equal(getShopDistanceFromLocation(null, shop), 99)
+  assert.equal(getShopDistanceFromLocation(
+    { latitude: 17.3824, longitude: 78.4418 },
+    { distanceKm: null, location: null },
+  ), null)
 })
 
 test('rankShopsByDistance sorts nearest first and excludes unknown or out-of-radius shops', () => {
@@ -65,23 +88,29 @@ test('shop area labels reflect backend PIN-code priority', () => {
 })
 
 test('formatDistance formats km cleanly', () => {
-  assert.equal(formatDistance(1.234), '1.2 km')
-  assert.equal(formatDistance(0.55), '0.6 km')
+  assert.equal(formatDistance(1.234), '1.23 km')
+  assert.equal(formatDistance(0.55), '0.55 km')
+  assert.equal(formatDistance(0.004), '<0.01 km')
   assert.equal(formatDistance(null, 'Unavailable'), 'Unavailable')
   assert.equal(formatDistance({ kilometers: 2.3, meters: 2300 }), '2.3 km')
   assert.equal(formatDistance({ meters: 1500 }), '1.5 km')
+  assert.equal(formatDistance({ meters: 250 }), '0.25 km')
   assert.equal(formatDistance({ text: '3.4 km' }), '3.4 km')
   assert.equal(formatDistance('1.4 km'), '1.4 km')
 })
 
-test('formatShopDistance labels unverified coordinates as approximate straight-line distances', () => {
+test('formatShopDistance marks approximate coordinates without the straight-line suffix', () => {
   assert.equal(
     formatShopDistance(1.234, { locationSource: 'manual_demo', locationVerified: false }),
-    'Approx. 1.2 km (straight-line)',
+    'Approx. 1.23 km',
   )
   assert.equal(
     formatShopDistance(1.234, { locationVerified: true }),
-    '1.2 km (straight-line)',
+    '1.23 km',
+  )
+  assert.equal(
+    formatShopDistance(0.24, { locationVerified: false }),
+    'Approx. 0.24 km',
   )
   assert.equal(formatShopDistance(null, {}, 'Distance unavailable'), 'Distance unavailable')
 })

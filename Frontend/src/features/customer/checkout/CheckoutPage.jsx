@@ -24,7 +24,7 @@ import PageHeader from '../../../components/shared/PageHeader'
 import ProductImage from '../../../components/shared/ProductImage'
 import QuantityStepper from '../../../components/ui/QuantityStepper'
 import Button from '../../../components/ui/Button'
-import Skeleton from '../../../components/ui/Skeleton'
+import { CheckoutSkeleton } from '../../../components/ui/SkeletonLayouts'
 
 const ADDRESS_KEY = 'nearbuy:lastDeliveryAddress'
 const readAddress = () => {
@@ -86,11 +86,7 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen bg-[#FFF7ED] text-ink">
         <PageHeader title="Checkout" fallback={ROUTES.home} right={null} />
-        <div className="space-y-4 p-4">
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-28 w-full rounded-2xl" />
-        </div>
+        <CheckoutSkeleton />
       </div>
     )
   }

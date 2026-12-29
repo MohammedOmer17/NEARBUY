@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useAsync } from '../../../hooks/useAsync'
 import { productApi } from '../../../services/api'
+import { countAvailableShops } from '../../../services/normalizers'
 import { useCart } from '../../../context/CartContext'
 import { useLocation } from '../../../context/LocationContext'
 import { useToast } from '../../../context/ToastContext'
@@ -23,7 +24,7 @@ import { formatCurrency, normalizeUnitLabel } from '../../../utils/format'
 import { formatDistance } from '../../../utils/geo'
 import ProductImage from '../../../components/shared/ProductImage'
 import Button from '../../../components/ui/Button'
-import Skeleton from '../../../components/ui/Skeleton'
+import { ProductDetailSkeleton } from '../../../components/ui/SkeletonLayouts'
 import ErrorState from '../../../components/ui/ErrorState'
 import EmptyState from '../../../components/ui/EmptyState'
 
@@ -150,23 +151,10 @@ export default function ProductPage() {
     await handleSelectOfferAndShop(selectedOffer)
   }
 
-  if (loading) {
+  if (loading && !product) {
     return (
       <div className="min-h-screen bg-[#FFF7ED] text-ink">
-        <header className="sticky top-0 z-20 flex h-14 items-center border-b border-[#E5E7EB] bg-[#FFF7ED] px-4">
-          <Skeleton className="h-9 w-9 rounded-full" />
-          <Skeleton className="ml-3 h-5 w-32" />
-        </header>
-        <div className="p-4 space-y-4">
-          <Skeleton className="aspect-square w-full rounded-3xl" />
-          <Skeleton className="h-8 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <div className="pt-4 space-y-3">
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
-          </div>
-        </div>
+        <ProductDetailSkeleton />
       </div>
     )
   }
@@ -224,6 +212,7 @@ export default function ProductPage() {
   }
 
   const tags = [product.category, product.brand].filter(Boolean)
+  const availableShopCount = countAvailableShops(sortedOffers)
   const displayUnit = normalizeUnitLabel(product.unit) || product.unit || 'Standard Pack'
   const selectedShopRating = Number(selectedOffer?.shop?.rating ?? selectedOffer?.shopRating)
   const selectedShopRatingCount = Number(selectedOffer?.shop?.ratingCount ?? selectedOffer?.shopRatingCount)
@@ -325,8 +314,9 @@ export default function ProductPage() {
             <div className="flex items-center gap-2 rounded-xl bg-[#FFF7ED] px-3 py-2 text-xs font-bold text-[#FB923C] border border-[#E5E7EB]">
               <Store className="h-4 w-4 text-[#F97316] shrink-0" />
               <span>
-                Available in {sortedOffers.length}{' '}
-                {sortedOffers.length === 1 ? 'nearby shop' : 'nearby shops'}
+                {availableShopCount > 0
+                  ? `Available in ${availableShopCount} ${availableShopCount === 1 ? 'nearby shop' : 'nearby shops'}`
+                  : 'Not currently available nearby'}
               </span>
             </div>
           </div>

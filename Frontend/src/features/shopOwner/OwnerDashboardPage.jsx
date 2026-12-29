@@ -13,7 +13,7 @@ import { shopOwnerApi } from '../../services/api'
 import { formatCurrency, formatDateTime } from '../../utils/format'
 import { ROUTES } from '../../config/routes'
 import { getErrorMessage } from '../../services/apiClient'
-import Skeleton from '../../components/ui/Skeleton'
+import { DashboardSkeleton } from '../../components/ui/SkeletonLayouts'
 import { OrderStatusBadge } from '../../components/shared/StatusBadge'
 
 export default function OwnerDashboardPage() {
@@ -87,16 +87,7 @@ export default function OwnerDashboardPage() {
   }, [])
 
   if (state.loading) {
-    return (
-      <div className="space-y-4 p-4">
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-        </div>
-      </div>
-    )
+    return <DashboardSkeleton />
   }
 
   const shop = state.shop || {}

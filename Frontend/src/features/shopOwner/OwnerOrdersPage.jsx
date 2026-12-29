@@ -21,6 +21,8 @@ import Modal from '../../components/ui/Modal'
 import DeliveryMap from '../../components/shared/DeliveryMap'
 import { formatCurrency, formatDateTime } from '../../utils/format'
 import { OrderStatusBadge } from '../../components/shared/StatusBadge'
+import { OwnerOrderSkeleton } from '../../components/ui/SkeletonLayouts'
+import ErrorState from '../../components/ui/ErrorState'
 
 export default function OwnerOrdersPage() {
   const [orders, setOrders] = useState([])
@@ -171,8 +173,12 @@ export default function OwnerOrdersPage() {
 
         {/* Orders List matching Storyboard Screen 5 */}
         <div className="space-y-3 pt-1">
-          {loading ? (
-            <p className="text-center py-8 text-xs text-[#6B7280] font-medium">Loading incoming orders...</p>
+          {loading && orders.length === 0 ? (
+            <div className="space-y-3" aria-busy="true" aria-label="Loading orders">
+              {[0, 1, 2].map((item) => <OwnerOrderSkeleton key={item} />)}
+            </div>
+          ) : error && orders.length === 0 ? (
+            <ErrorState error={new Error(error)} onRetry={loadOrders} title="Could not load orders" />
           ) : visibleOrders.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center text-xs text-[#6B7280]">
               No orders found in this section.

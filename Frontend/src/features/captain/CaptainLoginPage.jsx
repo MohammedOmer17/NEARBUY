@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bike, Lock, Mail, ArrowRight, ShieldCheck, ArrowRightLeft } from 'lucide-react'
+import { Lock, Mail, ArrowRight, ShieldCheck, ArrowRightLeft } from 'lucide-react'
 import { useCaptainAuth } from '../../context/CaptainAuthContext'
 import { ROUTES } from '../../config/routes'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
+import BrandLogo from '../../components/shared/BrandLogo'
 
 export default function CaptainLoginPage() {
   const navigate = useNavigate()
@@ -35,7 +36,7 @@ export default function CaptainLoginPage() {
       <div className="bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#FFF7ED] border-b border-[#E5E7EB] px-6 pt-12 pb-10 text-ink">
         <div className="mx-auto max-w-sm text-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#F97316]/15 border border-[#F97316]/30 px-3 py-1 text-xs font-semibold text-[#FB923C] backdrop-blur">
-            <Bike className="h-4 w-4 text-[#F97316]" /> NearBuy Captain Partner
+            <BrandLogo className="h-5 w-5 object-contain" /> NearBuy Captain Partner
           </div>
           <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
             Delivering local, together.

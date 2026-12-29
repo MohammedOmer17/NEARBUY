@@ -6,6 +6,7 @@ const {
     extractIndianPincode,
     normalizeIndianPincode,
 } = require('../utils/pincode');
+const { getAuthParameters } = require('../services/imageKitService');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -220,9 +221,21 @@ const getShopOwnerProfile = async (req, res) => {
     }
 };
 
+const getImageKitUploadAuth = async (req, res) => {
+    try {
+        const auth = getAuthParameters();
+        return res.status(200).json(auth);
+    } catch (error) {
+        return res.status(error.status || 500).json({
+            message: error.message || 'Unable to configure image upload',
+        });
+    }
+};
+
 module.exports = {
     registerShopOwner,
     loginShopOwner,
     logoutShopOwner,
     getShopOwnerProfile,
+    getImageKitUploadAuth,
 };

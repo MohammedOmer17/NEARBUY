@@ -22,6 +22,7 @@ import { formatCurrency } from '../../utils/format'
 import { formatDistance, formatDuration } from '../../utils/geo'
 import Button from '../../components/ui/Button'
 import DeliveryMap from '../../components/shared/DeliveryMap'
+import { DeliveryDetailSkeleton } from '../../components/ui/SkeletonLayouts'
 
 export default function CaptainDeliveryDetailPage() {
   const { orderId } = useParams()
@@ -255,12 +256,7 @@ export default function CaptainDeliveryDetailPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-[#6B7280]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#F97316] border-t-transparent mb-2" />
-        <p className="text-sm">Loading delivery mission…</p>
-      </div>
-    )
+    return <DeliveryDetailSkeleton />
   }
 
   if (error && !delivery) {

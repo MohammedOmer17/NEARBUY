@@ -50,13 +50,13 @@ const ProductCard = memo(function ProductCard({ product, showCompare = false }) 
       <div className="mt-3.5 flex items-center justify-between gap-1.5 pt-2 border-t border-[#E5E7EB]/60">
         <div className="min-w-0">
           {showCompare ? (
-            product.offerCount > 1 ? (
+            product.availableShopCount > 0 ? (
               <span className="inline-block text-[11px] font-bold text-[#FB923C]">
-                {product.offerCount} shops available
+                {product.availableShopCount} {product.availableShopCount === 1 ? 'shop' : 'shops'} available
               </span>
             ) : (
               <span className="inline-block text-[11px] font-medium text-[#6B7280]">
-                Available in 1 shop
+                Unavailable nearby
               </span>
             )
           ) : (

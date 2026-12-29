@@ -202,6 +202,18 @@ export const shopOwnerApi = {
   updateStock: (id, quantity) =>
     apiClient.patch(`/shop-products/${id}/stock`, { quantity }, { role: 'owner' }).then((r) => r.data),
   suggestions: (q, category) => productApi.suggestions(q, category),
+  lookupBarcode: (code, format, qrPayload) =>
+    apiClient
+      .get(`/shop-products/barcode/${encodeURIComponent(code)}`, {
+        params: {
+          ...(format && format !== 'unknown' ? { format } : {}),
+          ...(qrPayload ? { qrPayload } : {}),
+        },
+        role: 'owner',
+      })
+      .then((r) => r.data),
+  imageKitAuth: () =>
+    apiClient.get('/shop-owner/imagekit-auth', { role: 'owner' }).then((r) => r.data),
 }
 
 export const captainApi = {

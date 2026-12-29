@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Store, Mail, Lock, User, Bike } from 'lucide-react'
+import { Mail, Lock, User, Bike } from 'lucide-react'
 import { useOwnerAuth } from '../../context/OwnerAuthContext'
 import { ROUTES } from '../../config/routes'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import { getErrorMessage } from '../../services/apiClient'
+import BrandLogo from '../../components/shared/BrandLogo'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -58,9 +59,7 @@ export default function OwnerLoginPage() {
       <div className="w-full max-w-md flex flex-col">
         {/* Brand Header */}
         <div className="px-6 pb-6 pt-6 text-center text-ink">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#F97316] to-[#EA580C] shadow-lg shadow-brand-500/30">
-            <Store className="h-7 w-7 text-ink" />
-          </div>
+          <BrandLogo className="mx-auto h-14 w-14 object-contain" />
           <h1 className="mt-4 text-3xl font-black tracking-tight text-ink nearbuy-heading font-brand" data-brand="nearbuy">NearBuy</h1>
           <p className="mt-1 text-sm font-bold text-[#FB923C]">Local shopping, made easy.</p>
           <p className="mt-1 text-xs text-[#6B7280]">Manage your shop and grow your business.</p>

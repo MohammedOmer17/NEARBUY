@@ -25,6 +25,7 @@ import { ROUTES } from '../../config/routes'
 import PageHeader from '../../components/shared/PageHeader'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import Skeleton from '../../components/ui/Skeleton'
 
 export default function CaptainProfilePage() {
   const navigate = useNavigate()
@@ -38,6 +39,7 @@ export default function CaptainProfilePage() {
   // Service Areas state
   const [serviceAreas, setServiceAreas] = useState([])
   const [allLocalities, setAllLocalities] = useState([])
+  const [localitiesLoading, setLocalitiesLoading] = useState(true)
   const [localitySearch, setLocalitySearch] = useState('')
   const [savingAreas, setSavingAreas] = useState(false)
   const [areasChanged, setAreasChanged] = useState(false)
@@ -72,6 +74,9 @@ export default function CaptainProfilePage() {
         if (Array.isArray(captain?.serviceAreas)) {
           setServiceAreas(captain.serviceAreas)
         }
+      })
+      .finally(() => {
+        if (alive) setLocalitiesLoading(false)
       })
 
     return () => {
@@ -314,8 +319,10 @@ export default function CaptainProfilePage() {
             </div>
 
             {/* Locality suggestions */}
-            <div className="flex flex-wrap gap-1.5 pt-1 max-h-36 overflow-y-auto">
-              {allLocalities
+            <div className="flex flex-wrap gap-1.5 pt-1 max-h-36 overflow-y-auto" aria-busy={localitiesLoading}>
+              {localitiesLoading ? (
+                [0, 1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-6 w-20 rounded-xl" />)
+              ) : allLocalities
                 .filter((loc) => {
                   const alreadySelected = serviceAreas.some((sa) => (sa.localityId || sa.id) === loc.id)
                   if (alreadySelected) return false

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Bike, ShoppingBag, Store, ArrowRight } from 'lucide-react'
 import { ROUTES } from '../../config/routes'
+import BrandLogo from '../../components/shared/BrandLogo'
 
 const roles = [
   {
@@ -31,9 +32,7 @@ export default function RoleSelectionPage() {
     <main className="min-h-dvh bg-canvas px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-3xl">
         <header className="mb-9 text-center">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-gradient text-white shadow-float">
-            <ShoppingBag className="h-7 w-7" aria-hidden />
-          </div>
+          <BrandLogo className="mx-auto h-14 w-14 object-contain" />
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">Welcome to NearBuy</h1>
           <p className="mt-2 text-sm text-subtext">Choose how you’d like to continue.</p>
         </header>

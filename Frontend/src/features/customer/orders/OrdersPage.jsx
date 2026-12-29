@@ -10,7 +10,7 @@ import PageHeader from '../../../components/shared/PageHeader'
 import { OrderStatusBadge } from '../../../components/shared/StatusBadge'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
-import Skeleton from '../../../components/ui/Skeleton'
+import { OrderCardSkeleton } from '../../../components/ui/SkeletonLayouts'
 import Button from '../../../components/ui/Button'
 import ProductImage from '../../../components/shared/ProductImage'
 
@@ -42,10 +42,11 @@ export default function OrdersPage() {
           ))}
         </div>
         <div className="mt-4 space-y-3 pb-6">
-          {loading ? (
+          {loading && !data ? (
             <>
-              <Skeleton className="h-24 w-full rounded-2xl" />
-              <Skeleton className="h-24 w-full rounded-2xl" />
+              <OrderCardSkeleton />
+              <OrderCardSkeleton />
+              <OrderCardSkeleton />
             </>
           ) : error ? (
             <ErrorState error={error} onRetry={reload} title="Could not load your orders" />

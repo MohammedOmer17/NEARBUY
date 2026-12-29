@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { LayoutDashboard, ShoppingBag, Package2, BarChart3, Store, UserCircle2 } from 'lucide-react'
 import { ROUTES } from '../config/routes'
+import BrandLogo from '../components/shared/BrandLogo'
 
 const MOBILE_NAV = [
   { to: ROUTES.ownerDashboard, label: 'Dashboard', icon: LayoutDashboard },
@@ -24,9 +25,7 @@ export default function OwnerShell() {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-5 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient shadow-float">
-              <Store className="h-5 w-5 text-ink" />
-            </div>
+            <BrandLogo className="h-10 w-10 object-contain" />
             <div>
               <span className="nearbuy-heading font-brand text-xl font-black tracking-tight text-ink" data-brand="nearbuy">NearBuy</span>
               <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-600">Shop owner</span>

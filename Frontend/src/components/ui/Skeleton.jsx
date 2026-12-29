@@ -1,18 +1,20 @@
-export default function Skeleton({ className = '' }) {
-  return <div aria-hidden className={`animate-pulse rounded-xl border border-line bg-gray-100 ${className}`} />
-}
-
-export function ProductGridSkeleton({ count = 6 }) {
+export default function Skeleton({
+  width,
+  height,
+  radius,
+  className = '',
+  style,
+}) {
   return (
-    <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-4 lg:grid-cols-5 gap-3">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="min-w-0 rounded-2xl border border-line bg-white p-3 shadow-card">
-          <Skeleton className="aspect-square rounded-xl" />
-          <Skeleton className="mt-3 h-4 w-4/5" />
-          <Skeleton className="mt-2 h-3 w-1/3" />
-          <Skeleton className="mt-3 h-10 w-full rounded-full" />
-        </div>
-      ))}
-    </div>
+    <div
+      aria-hidden="true"
+      className={`skeleton-shimmer rounded-xl ${className}`}
+      style={{
+        ...(width !== undefined ? { width } : {}),
+        ...(height !== undefined ? { height } : {}),
+        ...(radius !== undefined ? { borderRadius: radius } : {}),
+        ...style,
+      }}
+    />
   )
 }

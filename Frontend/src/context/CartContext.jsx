@@ -34,7 +34,7 @@ export function CartProvider({ children }) {
 
   useEffect(() => {
     setReady(false)
-    if (!customer) { setCart(EMPTY); return }
+    if (!customer) { setCart(EMPTY); setReady(true); return }
     refresh().finally(() => setReady(true))
   }, [customer?._id, customer?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 

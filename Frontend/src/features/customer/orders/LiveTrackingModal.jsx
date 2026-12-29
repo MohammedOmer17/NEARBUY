@@ -5,17 +5,20 @@ import { mapsApi } from '../../../services/api'
 import { formatDistance, formatDuration, isValidCoordinate } from '../../../utils/geo'
 import Button from '../../../components/ui/Button'
 import DeliveryMap from '../../../components/shared/DeliveryMap'
+import Skeleton from '../../../components/ui/Skeleton'
 
 export default function LiveTrackingModal({ order, open, onClose }) {
   const [coords, setCoords] = useState(null)
   const [updatedAt, setUpdatedAt] = useState(null)
   const [routeData, setRouteData] = useState(null)
+  const [routeLoading, setRouteLoading] = useState(false)
   const [socketConnected, setSocketConnected] = useState(false)
   const [socketError, setSocketError] = useState(null)
   const [currentStatus, setCurrentStatus] = useState(order?.status || 'ready')
 
   const loadRoute = () => {
     if (!order?.id) return
+    if (!routeData) setRouteLoading(true)
     mapsApi
       .deliveryRoute(order.id)
       .then((res) => {
@@ -39,6 +42,7 @@ export default function LiveTrackingModal({ order, open, onClose }) {
       .catch(() => {
         setSocketError('Live route is temporarily unavailable')
       })
+      .finally(() => setRouteLoading(false))
   }
 
   useEffect(() => {
@@ -130,7 +134,16 @@ export default function LiveTrackingModal({ order, open, onClose }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Captain Contact Card matching Storyboard Screen 13 */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 flex items-center justify-between shadow-xs">
+          {routeLoading && !routeData && !order.captainName ? (
+            <div className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5" aria-busy="true">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </div>
+          ) : <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-full bg-[#F97316]/20 border-2 border-[#F97316] overflow-hidden grid place-items-center text-[#F97316] font-bold text-lg">
                 <Bike className="h-6 w-6" />
@@ -152,10 +165,18 @@ export default function LiveTrackingModal({ order, open, onClose }) {
                 </a>
               ) : null}
             </div>
-          </div>
+          </div>}
 
           {/* Real Interactive Delivery Map */}
-          <DeliveryMap
+          {routeLoading && !routeData ? (
+            <div className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-card" aria-busy="true" aria-label="Loading live route">
+              <div className="space-y-2 border-b border-[#E5E7EB] p-4">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-64 w-full rounded-none sm:h-72" />
+            </div>
+          ) : <DeliveryMap
             captain={
               coords
                 ? { ...coords, name: captainName, phone: captainPhone, vehicle: routeData?.captain?.vehicle }
@@ -190,7 +211,7 @@ export default function LiveTrackingModal({ order, open, onClose }) {
                 ? 'Order Picked Up • On the Way'
                 : 'Captain on Route to Merchant Store'
             }
-          />
+          />}
 
           {/* Delivery Milestone Stepper matching Storyboard Screen 13 */}
           <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-card">

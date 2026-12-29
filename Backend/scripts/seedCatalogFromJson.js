@@ -10,7 +10,7 @@ if (fs.existsSync(envFilePath)) {
 const connectToDb = require("../db/db");
 const { CanonicalProduct, computeProductIdentityKey, identityPart } = require("../models/CanonicalProduct");
 const ShopProduct = require("../models/ShopProduct");
-const placeholderImage = "/images/product-placeholder.svg";
+const { resolveProductImage } = require("../services/productImageResolver");
 
 async function seedCatalogFromJson() {
   const products = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
@@ -52,14 +52,14 @@ async function seedCatalogFromJson() {
       unit: item.unit.trim(),
       packSize: String(item.packSize || "").trim(),
       aliases: [...new Set((item.aliases || []).map((alias) => identityPart(alias)).filter(Boolean))],
-      image: item.image || placeholderImage,
+      image: resolveProductImage(item),
       description: item.description || "",
       tier: item.tier || "popular",
       basePrice: Number.isFinite(Number(item.basePrice)) ? Number(item.basePrice) : 0,
       isActive: item.isActive !== false && item.status !== "inactive",
     };
 
-    const identityMatch = await CanonicalProduct.findOne({ identityKey }).select("_id").lean();
+    const identityMatch = await CanonicalProduct.findOne({ identityKey }).select("_id image").lean();
     const measuredPackage = data.packSize.match(/(\d+(?:\.\d+)?)\s*(kg|g|ltr|l|ml|pcs?|pieces?|packets?)/i);
     const namedPackage = data.packSize.match(/pack\s+of\s+(\d+)/i);
     const packageIsInName = measuredPackage
@@ -72,7 +72,7 @@ async function seedCatalogFromJson() {
           normalizedName: data.normalizedName,
           unit: data.unit,
           packSize: { $in: ["", null] },
-        }).select("_id brand category").lean()
+        }).select("_id brand category image").lean()
       : [];
     const matchesById = new Map();
     if (identityMatch) matchesById.set(String(identityMatch._id), identityMatch);
@@ -104,6 +104,10 @@ async function seedCatalogFromJson() {
         mergedDuplicates += 1;
       }
 
+      data.image = resolveProductImage({
+        ...item,
+        image: target.image || data.image,
+      });
       const result = await CanonicalProduct.updateOne(
         { _id: target._id },
         { $set: data },
@@ -132,24 +136,15 @@ async function seedCatalogFromJson() {
     );
   }
 
-  const imageCleanup = await CanonicalProduct.updateMany(
-    { image: { $regex: "^https?://(images\\.openfoodfacts\\.org|upload\\.wikimedia\\.org)/", $options: "i" } },
-    { $set: { image: placeholderImage } },
-    { timestamps: false }
-  );
-  const sanitizedImages = imageCleanup.modifiedCount;
-
   console.log(
     `Catalogue import complete: ${inserted} inserted, ${updated} updated, ${mergedDuplicates} duplicates merged, ` +
-    `${missingIds.length} legacy IDs assigned, ${sanitizedImages} unverified images replaced, ` +
-    `${products.length} dataset records.`
+    `${missingIds.length} legacy IDs assigned, ${products.length} dataset records.`
   );
   return {
     inserted,
     updated,
     mergedDuplicates,
     assignedIds: missingIds.length,
-    sanitizedImages,
     total: products.length,
   };
 }

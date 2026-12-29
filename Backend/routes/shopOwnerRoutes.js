@@ -4,6 +4,7 @@ const {
     loginShopOwner,
     logoutShopOwner,
     getShopOwnerProfile,
+    getImageKitUploadAuth,
 } = require('../Controllers/shopOwnerController');
 const {
     getShopOwnerPayment,
@@ -17,6 +18,7 @@ router.post('/register', registerShopOwner);
 router.post('/login', loginShopOwner);
 router.post('/logout', authShopOwner, logoutShopOwner);
 router.get('/me', authShopOwner, getShopOwnerProfile);
+router.get('/imagekit-auth', authShopOwner, getImageKitUploadAuth);
 router.get('/payment', authShopOwner, getShopOwnerPayment);
 router.patch('/payment', authShopOwner, updateShopOwnerPayment);
 

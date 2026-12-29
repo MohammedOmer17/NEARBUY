@@ -1,7 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Home, PackageCheck, Wallet, UserCircle, Bike, LogOut } from 'lucide-react'
+import { Home, PackageCheck, Wallet, UserCircle, LogOut } from 'lucide-react'
 import { ROUTES } from '../config/routes'
 import { useCaptainAuth } from '../context/CaptainAuthContext'
+import BrandLogo from '../components/shared/BrandLogo'
 
 const MOBILE_TABS = [
   { to: ROUTES.captainHome, label: 'Home', icon: Home },
@@ -25,9 +26,7 @@ export default function CaptainShell() {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-5 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient shadow-float">
-              <Bike className="h-5 w-5 text-white" />
-            </div>
+            <BrandLogo className="h-10 w-10 object-contain" />
             <div>
               <span className="nearbuy-heading font-brand text-xl font-black tracking-tight text-ink" data-brand="nearbuy">NearBuy</span>
               <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-600">Delivery captain</span>

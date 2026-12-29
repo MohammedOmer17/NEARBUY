@@ -28,6 +28,7 @@ import { OrderStatusBadge, PaymentStatusBadge } from '../../../components/shared
 import LiveTrackingModal from './LiveTrackingModal'
 import ErrorState from '../../../components/ui/ErrorState'
 import Skeleton from '../../../components/ui/Skeleton'
+import { OrderDetailSkeleton } from '../../../components/ui/SkeletonLayouts'
 import Modal from '../../../components/ui/Modal'
 import Button from '../../../components/ui/Button'
 
@@ -204,10 +205,7 @@ function OrderDetailPageContent() {
     return (
       <div className="min-h-screen bg-[#FFF7ED] text-ink">
         <PageHeader title="Order Details" fallback={ROUTES.orders} />
-        <div className="space-y-3 p-4">
-          <Skeleton className="h-36 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-        </div>
+        <OrderDetailSkeleton />
       </div>
     )
   }

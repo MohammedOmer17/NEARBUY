@@ -44,6 +44,23 @@ const shopProductSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    barcode: {
+      type: String,
+      trim: true,
+      sparse: true,
+      index: true,
+      default: null,
+    },
+    barcodeFormat: {
+      type: String,
+      enum: ["EAN_13", "UPC_A", "EAN_8", "QR", "UNKNOWN"],
+      default: null,
+    },
+    qrPayload: {
+      type: String,
+      trim: true,
+      default: null,
+    },
     price: {
       type: Number,
       required: [true, "Price is required"],

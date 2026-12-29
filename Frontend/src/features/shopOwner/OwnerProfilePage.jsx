@@ -19,6 +19,7 @@ import { shopOwnerApi } from '../../services/api'
 import PageHeader from '../../components/shared/PageHeader'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import { ProfileSkeleton } from '../../components/ui/SkeletonLayouts'
 
 export default function OwnerProfilePage() {
   const { owner, logout } = useOwnerAuth()
@@ -89,6 +90,7 @@ export default function OwnerProfilePage() {
       <PageHeader title="Store & Owner Profile" back={false} />
 
       <div className="space-y-4 p-4">
+        {loading ? <ProfileSkeleton /> : <>
         {/* Profile Card */}
         <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-card text-ink">
           <div className="flex items-center gap-4">
@@ -266,6 +268,7 @@ export default function OwnerProfilePage() {
           <LogOut className="h-4 w-4" />
           Log Out of Store
         </Button>
+        </>}
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Package } from 'lucide-react'
 import { assetUrl } from '../../utils/format'
+import Skeleton from '../ui/Skeleton'
 
 const placeholderColors = [
   ['Rice, Grains', 'bg-amber-50 text-amber-300'],
@@ -20,10 +21,12 @@ const placeholderColors = [
 export default function ProductImage({ src, alt = '', category = '', className = '' }) {
   const [failed, setFailed] = useState(false)
   const [placeholderFailed, setPlaceholderFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const categoryLabel = String(category || '')
   useEffect(() => {
     setFailed(false)
     setPlaceholderFailed(false)
+    setLoaded(false)
   }, [src])
 
   if (!src || failed) {
@@ -44,5 +47,18 @@ export default function ProductImage({ src, alt = '', category = '', className =
       </div>
     )
   }
-  return <img src={assetUrl(src)} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className={`object-contain ${className}`} />
+  return (
+    <span className={`relative inline-block ${className}`} aria-busy={!loaded}>
+      {!loaded && <Skeleton className="absolute inset-0 z-0 rounded-lg" />}
+      <img
+        src={assetUrl(src)}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className={`absolute inset-0 z-10 h-full w-full object-contain transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </span>
+  )
 }

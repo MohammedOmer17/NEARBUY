@@ -12,12 +12,20 @@ import {
   Upload,
 } from 'lucide-react'
 import { shopOwnerApi } from '../../services/api'
+import {
+  findExactCatalogueMatch,
+  isUsableCatalogueImage,
+  normalizeCatalogueName,
+} from '../../services/normalizers'
 import PageHeader from '../../components/shared/PageHeader'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
 import { formatCurrency } from '../../utils/format'
 import ProductImage from '../../components/shared/ProductImage'
+import BarcodeScannerModal from '../../components/shared/BarcodeScannerModal'
+import { OwnerProductRowSkeleton } from '../../components/ui/SkeletonLayouts'
+import ErrorState from '../../components/ui/ErrorState'
 
 const CATEGORIES = [
   'Rice, Grains & Cereals',
@@ -52,12 +60,16 @@ const DEFAULT_FORM = {
   brand: '',
   image: '',
   canonicalProductId: null,
+  barcode: '',
+  barcodeFormat: '',
+  qrPayload: '',
 }
 
 export default function OwnerProductsPage() {
   const [shop, setShop] = useState(null)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all') // 'all' | 'in_stock' | 'out_of_stock'
   const [modalOpen, setModalOpen] = useState(false)
@@ -78,8 +90,15 @@ export default function OwnerProductsPage() {
   const dropdownContainerRef = useRef(null)
   const nameInputRef = useRef(null)
   const fileInputRef = useRef(null)
+  const priceInputRef = useRef(null)
+  const catalogueImageRef = useRef('')
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [barcodeSource, setBarcodeSource] = useState('')
+  const [barcodeLookupMessage, setBarcodeLookupMessage] = useState('')
+  const [imageReviewMessage, setImageReviewMessage] = useState('')
 
   const loadData = async () => {
+    setLoadError('')
     try {
       setLoading(true)
       const profile = await shopOwnerApi.me()
@@ -91,7 +110,9 @@ export default function OwnerProductsPage() {
       }
       setError('')
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to load products.')
+      const message = err?.response?.data?.message || 'Unable to load products.'
+      setLoadError(message)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -128,13 +149,36 @@ export default function OwnerProductsPage() {
       try {
         const results = await shopOwnerApi.suggestions(trimmedName)
         if (active) {
-          setSuggestions(Array.isArray(results) ? results : [])
+          const nextSuggestions = Array.isArray(results) ? results : []
+          const exactMatch = findExactCatalogueMatch(nextSuggestions, trimmedName)
+          setSuggestions(nextSuggestions)
           setActiveSuggestionIndex(-1)
+          if (exactMatch.status === 'exact' && exactMatch.image) {
+            catalogueImageRef.current = exactMatch.image
+            setForm((previous) => (
+              normalizeCatalogueName(previous.name) === normalizeCatalogueName(trimmedName) &&
+              (!previous.image || previous.image === catalogueImageRef.current)
+                ? { ...previous, image: exactMatch.image }
+                : previous
+            ))
+            setImageReviewMessage('Image matched from the existing NearBuy catalogue.')
+          } else if (exactMatch.status === 'exact') {
+            catalogueImageRef.current = ''
+            setImageReviewMessage('This exact catalogue product has no usable image. Image review is needed.')
+          } else if (exactMatch.status === 'ambiguous') {
+            catalogueImageRef.current = ''
+            setImageReviewMessage('Multiple exact catalogue entries match this name. Image review is needed.')
+          } else {
+            catalogueImageRef.current = ''
+            setImageReviewMessage('No exact catalogue image match was found. Image review is needed.')
+          }
         }
       } catch (err) {
         if (active) {
           setSuggestionsError(true)
           setSuggestions([])
+          catalogueImageRef.current = ''
+          setImageReviewMessage('Catalogue image could not be checked. Review the image before saving.')
         }
       } finally {
         if (active) setSuggestionsLoading(false)
@@ -165,6 +209,11 @@ export default function OwnerProductsPage() {
   const handleOpenAdd = () => {
     setEditingProduct(null)
     setForm(DEFAULT_FORM)
+    catalogueImageRef.current = ''
+    setImageReviewMessage('')
+    setBarcodeSource('')
+    setBarcodeLookupMessage('')
+    setScannerOpen(false)
     setSuggestions([])
     setShowSuggestions(false)
     setActiveSuggestionIndex(-1)
@@ -175,6 +224,14 @@ export default function OwnerProductsPage() {
 
   const handleOpenEdit = (p) => {
     setEditingProduct(p)
+    const canonicalImage = p.canonicalProduct?.image || ''
+    const image = isUsableCatalogueImage(canonicalImage)
+      ? canonicalImage
+      : isUsableCatalogueImage(p.image)
+        ? p.image
+        : ''
+    catalogueImageRef.current = image === canonicalImage ? image : ''
+    setImageReviewMessage(image ? '' : 'This product has no usable image. Image review is needed.')
     setModalError('')
     setSuggestions([])
     setShowSuggestions(false)
@@ -187,20 +244,30 @@ export default function OwnerProductsPage() {
       quantity: String(p.quantity ?? ''),
       description: p.description || '',
       brand: p.canonicalProduct?.brand || p.brand || '',
-      image: p.canonicalProduct?.image || p.image || '',
+      image,
       canonicalProductId: p.canonicalProductId || p.canonicalProduct?._id || p.canonicalProduct || null,
+      barcode: p.barcode || '',
+      barcodeFormat: p.barcodeFormat || '',
+      qrPayload: p.qrPayload || '',
     })
     setModalOpen(true)
   }
 
   const handleSelectSuggestion = (item) => {
+    const image = isUsableCatalogueImage(item.image) ? item.image : ''
+    catalogueImageRef.current = image
+    setImageReviewMessage(
+      image
+        ? 'Image matched from the existing NearBuy catalogue.'
+        : 'This catalogue product has no usable image. Image review is needed.'
+    )
     setForm((prev) => ({
       ...prev,
       name: item.name,
       category: item.category || prev.category,
       brand: item.brand || prev.brand,
       unit: item.unit || prev.unit,
-      image: item.image || prev.image,
+      image,
       packSize: item.packSize || '',
       description: item.description || prev.description,
       canonicalProductId: item.canonicalProductId || item._id || item.id,
@@ -212,13 +279,82 @@ export default function OwnerProductsPage() {
   }
 
   const handleSelectCreateNew = () => {
+    const selectedCatalogueImage = catalogueImageRef.current
+    catalogueImageRef.current = ''
     setForm((prev) => ({
       ...prev,
       canonicalProductId: null,
+      ...(selectedCatalogueImage && prev.image === selectedCatalogueImage ? { image: '' } : {}),
     }))
+    setImageReviewMessage('')
     setShowSuggestions(false)
     setIsTypingName(false)
     setActiveSuggestionIndex(-1)
+  }
+
+  const handleBarcodeDetected = async ({ code, format, qrPayload }) => {
+    setScannerOpen(false)
+    catalogueImageRef.current = ''
+    setImageReviewMessage('')
+    setBarcodeLookupMessage('')
+    try {
+      const result = await shopOwnerApi.lookupBarcode(code, format, qrPayload)
+
+      if (result?.source === 'shop') {
+        setBarcodeSource('shop')
+        setBarcodeLookupMessage('This product is already listed in your shop.')
+        const existing = products.find((item) =>
+          String(item._id) === String(result.existingShopProductId)
+        )
+        if (existing) {
+          handleOpenEdit(existing)
+        }
+        return
+      }
+
+      if (result?.source === 'ambiguous') {
+        setBarcodeSource('ambiguous')
+        setBarcodeLookupMessage(result.message || 'Multiple catalogue products match this barcode. Resolve it manually.')
+      } else if (result?.source === 'canonical') {
+        setBarcodeSource('canonical')
+        setBarcodeLookupMessage('Existing NearBuy Catalog')
+      } else if (result?.source === 'openfoodfacts') {
+        setBarcodeSource('openfoodfacts')
+        setBarcodeLookupMessage('Found via Open Food Facts')
+      } else {
+        setBarcodeSource('none')
+        setBarcodeLookupMessage(result?.message || 'No catalogue match found. You can enter the product manually.')
+      }
+
+      const draft = result?.draft
+      catalogueImageRef.current = isUsableCatalogueImage(draft?.image) ? draft.image : ''
+      setForm((previous) => ({
+        ...previous,
+        name: draft?.name || previous.name,
+        brand: draft?.brand || previous.brand,
+        category: draft?.category || previous.category,
+        unit: draft?.unit || previous.unit,
+        packSize: draft?.packSize || previous.packSize,
+        image: draft?.image || previous.image,
+        price: draft?.price !== undefined && draft?.price !== null ? String(draft.price) : previous.price,
+        quantity: draft?.quantity !== undefined && draft?.quantity !== null ? String(draft.quantity) : previous.quantity,
+        canonicalProductId: result?.canonicalProductId || previous.canonicalProductId,
+        barcode: result?.barcode || (/^\d+$/.test(code) ? code : ''),
+        barcodeFormat: result?.barcodeFormat || (format === 'ean_13' ? 'EAN_13' : format === 'upc_a' ? 'UPC_A' : format === 'ean_8' ? 'EAN_8' : format === 'qr_code' ? 'QR' : 'UNKNOWN'),
+        qrPayload: qrPayload || (format === 'qr_code' ? code : ''),
+      }))
+      setModalError('')
+      setTimeout(() => priceInputRef.current?.focus(), 0)
+    } catch (err) {
+      setBarcodeSource('none')
+      setBarcodeLookupMessage(err?.response?.data?.message || 'Barcode lookup failed. You can continue with manual entry.')
+      setForm((previous) => ({
+        ...previous,
+        barcode: /^\d+$/.test(code) ? code : '',
+        barcodeFormat: format === 'ean_13' ? 'EAN_13' : format === 'upc_a' ? 'UPC_A' : format === 'ean_8' ? 'EAN_8' : format === 'qr_code' ? 'QR' : 'UNKNOWN',
+        qrPayload: qrPayload || (format === 'qr_code' ? code : ''),
+      }))
+    }
   }
 
   const handleNameKeyDown = (e) => {
@@ -249,17 +385,50 @@ export default function OwnerProductsPage() {
   }
 
   const updateField = (key) => (e) => {
+    if (key === 'image') {
+      catalogueImageRef.current = ''
+      setImageReviewMessage('')
+    }
     setForm((f) => ({ ...f, [key]: e.target.value }))
   }
 
   const handleImageFileChange = (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      setForm((f) => ({ ...f, image: reader.result }))
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+      setModalError('Choose an image smaller than 5 MB.')
+      e.target.value = ''
+      return
     }
-    reader.readAsDataURL(file)
+    setSaving(true)
+    shopOwnerApi.imageKitAuth()
+      .then(async (auth) => {
+        if (!auth?.publicKey) throw new Error('ImageKit upload is not configured')
+        const upload = new FormData()
+        upload.append('file', file)
+        upload.append('fileName', file.name)
+        upload.append('publicKey', auth.publicKey)
+        upload.append('token', auth.token)
+        upload.append('expire', String(auth.expire))
+        upload.append('signature', auth.signature)
+        upload.append('folder', '/nearbuy/products')
+        const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+          method: 'POST',
+          body: upload,
+        })
+        const payload = await response.json()
+        if (!response.ok || !payload?.url) {
+          throw new Error(payload?.message || 'Image upload failed')
+        }
+        setForm((f) => ({ ...f, image: payload.url }))
+        catalogueImageRef.current = ''
+        setImageReviewMessage('')
+        setModalError('')
+      })
+      .catch((err) => {
+        setModalError(err?.response?.data?.message || err?.message || 'Image upload failed. You can continue without changing the image.')
+      })
+      .finally(() => setSaving(false))
   }
 
   const handleSave = async (e) => {
@@ -294,6 +463,9 @@ export default function OwnerProductsPage() {
         image: form.image.trim(),
         packSize: form.packSize.trim(),
         canonicalProductId: form.canonicalProductId || undefined,
+        barcode: form.barcode || undefined,
+        barcodeFormat: form.barcodeFormat || undefined,
+        qrPayload: form.qrPayload || undefined,
       }
 
       if (editingProduct) {
@@ -386,8 +558,12 @@ export default function OwnerProductsPage() {
 
         {/* Products List matching Storyboard Screen 7 */}
         <div className="space-y-2.5 pt-1">
-          {loading ? (
-            <p className="text-center py-8 text-xs text-[#6B7280] font-medium">Loading products...</p>
+          {loading && products.length === 0 ? (
+            <div className="space-y-2.5" aria-busy="true" aria-label="Loading inventory">
+              {[0, 1, 2, 3, 4].map((item) => <OwnerProductRowSkeleton key={item} />)}
+            </div>
+          ) : loadError ? (
+            <ErrorState error={new Error(loadError)} onRetry={loadData} title="Could not load products" />
           ) : filteredProducts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center text-xs text-[#6B7280]">
               <PackageSearch className="mx-auto h-8 w-8 text-[#6B7280] mb-2" />
@@ -403,7 +579,11 @@ export default function OwnerProductsPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="h-14 w-14 shrink-0 rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] overflow-hidden grid place-items-center text-[#F97316]">
-                      <ProductImage src={p.canonicalProduct?.image || p.image} alt={p.name}
+                      <ProductImage
+                        src={isUsableCatalogueImage(p.canonicalProduct?.image)
+                          ? p.canonicalProduct.image
+                          : p.image}
+                        alt={p.name}
                         category={p.canonicalProduct?.category || p.category} className="h-full w-full object-contain p-1" />
                     </div>
 
@@ -499,12 +679,34 @@ export default function OwnerProductsPage() {
                 </div>
               )}
 
+              {!editingProduct && (
+                <button
+                  type="button"
+                  onClick={() => setScannerOpen(true)}
+                  className="w-full rounded-2xl border border-[#FDBA74] bg-[#FFF7ED] px-4 py-3 text-xs font-bold text-[#EA580C] flex items-center justify-center gap-2"
+                >
+                  <Camera className="h-4 w-4" />
+                  Scan Barcode
+                </button>
+              )}
+
+              {barcodeLookupMessage && (
+                <div className="rounded-2xl border border-[#FDBA74] bg-[#FFF7ED] px-3 py-2 text-[11px] font-semibold text-[#6B7280]">
+                  {barcodeLookupMessage}
+                  {barcodeSource && barcodeSource !== 'none' && barcodeSource !== 'ambiguous' && (
+                    <span className="ml-2 inline-flex rounded-full border border-[#F97316]/30 bg-[#F97316]/15 px-2 py-0.5 text-[10px] font-bold text-[#EA580C]">
+                      {barcodeSource === 'canonical' ? 'Existing NearBuy Catalog' : barcodeSource === 'openfoodfacts' ? 'Open Food Facts' : 'Existing listing'}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {/* Product Photo preview / upload URL */}
               <div>
                 <label className="block text-xs font-semibold text-[#6B7280] mb-1">Product Photo</label>
                 <div className="flex items-center gap-3">
                   <div
-                    onClick={() => !form.canonicalProductId && fileInputRef.current?.click()}
+                    onClick={() => fileInputRef.current?.click()}
                     className="relative h-16 w-16 shrink-0 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] grid place-items-center overflow-hidden cursor-pointer hover:border-[#F97316] transition group"
                     title="Click to upload image file"
                   >
@@ -523,7 +725,6 @@ export default function OwnerProductsPage() {
                     type="file"
                     accept="image/*"
                     onChange={handleImageFileChange}
-                    disabled={Boolean(form.canonicalProductId)}
                     className="hidden"
                   />
                   <div className="flex-1 space-y-1">
@@ -532,14 +733,16 @@ export default function OwnerProductsPage() {
                       value={form.image.startsWith('data:') ? '' : form.image}
                       onChange={updateField('image')}
                       placeholder={form.image.startsWith('data:') ? 'Image uploaded from device' : 'Paste image URL (optional)'}
-                      disabled={Boolean(form.canonicalProductId)}
                       className="w-full text-xs p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-ink outline-none focus:border-[#F97316]"
                     />
                     {form.image && (
                       <button
                         type="button"
-                        disabled={Boolean(form.canonicalProductId)}
-                        onClick={() => setForm((c) => ({ ...c, image: '' }))}
+                        onClick={() => {
+                          catalogueImageRef.current = ''
+                          setImageReviewMessage('')
+                          setForm((current) => ({ ...current, image: '' }))
+                        }}
                         className="text-[10px] text-danger hover:underline font-semibold block"
                       >
                         Remove photo
@@ -567,12 +770,17 @@ export default function OwnerProductsPage() {
                     type="text"
                     placeholder="e.g. Maggi, Tata Salt, Eggs"
                     value={form.name}
-                    disabled={Boolean(editingProduct && form.canonicalProductId)}
                     onChange={(e) => {
-                      updateField('name')(e)
-                      if (form.canonicalProductId) {
-                        setForm((prev) => ({ ...prev, canonicalProductId: null }))
-                      }
+                      const name = e.target.value
+                      const previousCatalogueImage = catalogueImageRef.current
+                      catalogueImageRef.current = ''
+                      setForm((prev) => ({
+                        ...prev,
+                        name,
+                        canonicalProductId: null,
+                        ...(previousCatalogueImage && prev.image === previousCatalogueImage ? { image: '' } : {}),
+                      }))
+                      setImageReviewMessage('')
                       setShowSuggestions(true)
                       setIsTypingName(true)
                     }}
@@ -685,12 +893,24 @@ export default function OwnerProductsPage() {
                 )}
               </div>
 
+              {imageReviewMessage && (
+                <p
+                  role="status"
+                  className={`rounded-xl border px-3 py-2 text-[11px] font-semibold ${
+                    imageReviewMessage.startsWith('Image matched')
+                      ? 'border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D]'
+                      : 'border-[#FDBA74] bg-[#FFF7ED] text-[#9A3412]'
+                  }`}
+                >
+                  {imageReviewMessage}
+                </p>
+              )}
+
               <Input
                 label="Brand (Optional)"
                 placeholder="e.g. Maggi, Nestle, Tata"
                 value={form.brand}
                 onChange={updateField('brand')}
-                disabled={Boolean(form.canonicalProductId)}
               />
 
               <div>
@@ -698,7 +918,6 @@ export default function OwnerProductsPage() {
                 <select
                   value={form.category}
                   onChange={updateField('category')}
-                  disabled={Boolean(form.canonicalProductId)}
                   className="w-full text-xs font-semibold text-ink bg-[#FFFFFF] border border-[#E5E7EB] p-3 rounded-xl outline-none focus:border-[#F97316]"
                 >
                   {CATEGORIES.map((c) => (
@@ -711,6 +930,7 @@ export default function OwnerProductsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <Input
+                  ref={priceInputRef}
                   label="Price (₹)"
                   type="number"
                   min="0"
@@ -725,7 +945,6 @@ export default function OwnerProductsPage() {
                   <select
                     value={form.unit}
                     onChange={updateField('unit')}
-                    disabled={Boolean(form.canonicalProductId)}
                     className="w-full text-xs font-semibold text-ink bg-[#FFFFFF] border border-[#E5E7EB] p-3 rounded-xl outline-none focus:border-[#F97316]"
                   >
                     {UNITS.map((u) => (
@@ -742,7 +961,6 @@ export default function OwnerProductsPage() {
                 placeholder="e.g. 1 kg, 500 ml, 6 pieces"
                 value={form.packSize}
                 onChange={updateField('packSize')}
-                disabled={Boolean(form.canonicalProductId)}
               />
 
               <Input
@@ -779,6 +997,12 @@ export default function OwnerProductsPage() {
           </div>
         </div>
       )}
+
+      <BarcodeScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onDetected={handleBarcodeDetected}
+      />
 
       {/* Delete Confirmation Modal */}
       <Modal

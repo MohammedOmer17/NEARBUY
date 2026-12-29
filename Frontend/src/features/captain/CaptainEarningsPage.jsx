@@ -55,9 +55,11 @@ export default function CaptainEarningsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-subtext">Completed deliveries</p>
-              <p className="mt-1 text-3xl font-extrabold text-ink">
-                {loading || error ? '—' : completedDeliveries.length}
-              </p>
+              <div className="mt-1 text-3xl font-extrabold text-ink">
+                {loading && deliveries.length === 0 ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : error ? '—' : completedDeliveries.length}
+              </div>
             </div>
             <div className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600">
               <PackageCheck className="h-5 w-5" aria-hidden />
@@ -67,10 +69,17 @@ export default function CaptainEarningsPage() {
 
         <section className="rounded-card border border-line bg-white p-4 shadow-card">
           <h2 className="font-bold text-ink">Recent completed deliveries</h2>
-          {loading ? (
+          {loading && deliveries.length === 0 ? (
             <div className="mt-4 space-y-3">
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="flex items-center justify-between gap-3 border-b border-line py-3" aria-hidden="true">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3.5 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              ))}
             </div>
           ) : error ? (
             <p className="mt-3 text-sm text-subtext">History could not be displayed.</p>

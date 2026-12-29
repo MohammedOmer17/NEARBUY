@@ -8,6 +8,12 @@ const {
   computeProductIdentityKey,
   identityPart,
 } = require("../models/CanonicalProduct");
+const {
+  lookupBarcode,
+  normalizeBarcode,
+  mapBarcodeFormat,
+} = require("../services/barcodeLookupService");
+const { isUsableImage, resolveProductImage } = require("../services/productImageResolver");
 
 const requiredProductFields = ["name", "category", "price", "unit", "quantity"];
 
@@ -52,15 +58,61 @@ const validateProductPayload = (body) => {
   return null;
 };
 
+const lookupProductBarcode = async (req, res) => {
+  try {
+    const code = req.params.code;
+    const format = req.query.format;
+    const qrPayload = req.query.qrPayload;
+    const result = await lookupBarcode({
+      ownerId: req.user._id,
+      code,
+      format: format ? mapBarcodeFormat(format) : undefined,
+      qrPayload,
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.status === 400) {
+      return res.status(400).json({
+        found: false,
+        source: "none",
+        barcode: null,
+        barcodeFormat: "UNKNOWN",
+        draft: null,
+        message: error.message,
+      });
+    }
+    if (error.status === 404) {
+      return res.status(404).json({ message: error.message });
+    }
+    if (error.status === 502) {
+      return res.status(502).json({
+        found: false,
+        source: "none",
+        barcode: null,
+        draft: null,
+        message: error.message,
+      });
+    }
+    console.error("Barcode lookup failed:", error);
+    return res.status(500).json({ message: "Unable to perform barcode lookup" });
+  }
+};
+
 const createProduct = async (req, res) => {
   const validationError = validateProductPayload(req.body);
 
   if (validationError) {
     return res.status(400).json({ message: validationError });
   }
+  if (typeof req.body.image === "string" && /^data:image\//i.test(req.body.image.trim())) {
+    return res.status(400).json({
+      message: "Base64 image payloads are not supported. Upload the image or provide an image URL.",
+    });
+  }
 
+  let ownerShop = null;
   try {
-    const ownerShop = await getOwnerShop(req.user._id);
+    ownerShop = await getOwnerShop(req.user._id);
 
     if (!ownerShop) {
       return res.status(404).json({ message: "Shop not found for this owner" });
@@ -69,6 +121,24 @@ const createProduct = async (req, res) => {
     // 1. Resolve or create CanonicalProduct
     let canonical = null;
     const { canonicalProductId } = req.body;
+    let barcode = null;
+    let barcodeFormat = null;
+    let qrPayload = null;
+
+    if (req.body.qrPayload) {
+      qrPayload = String(req.body.qrPayload).slice(0, 4096);
+    }
+
+    if (req.body.barcode !== undefined && req.body.barcode !== null && req.body.barcode !== "") {
+      const normalized = normalizeBarcode(req.body.barcode);
+      if (!normalized.valid) {
+        return res.status(400).json({ message: normalized.message });
+      }
+      barcode = normalized.barcode;
+      barcodeFormat = normalized.format;
+    } else if (req.body.barcodeFormat) {
+      barcodeFormat = mapBarcodeFormat(req.body.barcodeFormat);
+    }
 
     if (canonicalProductId) {
       if (!mongoose.Types.ObjectId.isValid(canonicalProductId)) {
@@ -94,6 +164,18 @@ const createProduct = async (req, res) => {
         identityKey: candidateIdentityKey,
         isActive: { $ne: false },
       });
+      if (!canonical && barcode) {
+        const barcodeMatches = await CanonicalProduct.find({
+          barcode,
+          isActive: { $ne: false },
+        }).limit(2);
+        if (barcodeMatches.length === 1) canonical = barcodeMatches[0];
+        if (barcodeMatches.length > 1) {
+          return res.status(409).json({
+            message: "Multiple catalogue products match this barcode. Resolve the product manually.",
+          });
+        }
+      }
       if (!canonical) {
         const inactiveProduct = await CanonicalProduct.findOne({
           identityKey: candidateIdentityKey,
@@ -120,11 +202,19 @@ const createProduct = async (req, res) => {
               unit: measurement.unit,
               packSize: measurement.packSize,
               description: typeof req.body.description === "string" ? req.body.description.trim() : "",
-              image: req.body.image || "/images/product-placeholder.svg",
+              image: resolveProductImage({
+                name: req.body.name.trim(),
+                brand: typeof req.body.brand === "string" ? req.body.brand.trim() : "",
+                category: req.body.category.trim(),
+                packSize: measurement.packSize,
+                image: req.body.image,
+              }),
               basePrice: Number(req.body.price),
               aliases: [req.body.name.trim().toLowerCase()],
               tier: "popular",
               isActive: true,
+              ...(barcode ? { barcode, barcodeFormat } : {}),
+              ...(qrPayload ? { qrPayload } : {}),
             },
           },
           { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
@@ -135,6 +225,17 @@ const createProduct = async (req, res) => {
           isActive: { $ne: false },
         });
         if (!canonical) throw insertErr;
+      }
+    }
+
+    if (canonical && barcode) {
+      const canonicalUpdates = {};
+      if (!canonical.barcode) canonicalUpdates.barcode = barcode;
+      if (!canonical.barcodeFormat) canonicalUpdates.barcodeFormat = barcodeFormat;
+      if (qrPayload && !canonical.qrPayload) canonicalUpdates.qrPayload = qrPayload;
+      if (Object.keys(canonicalUpdates).length > 0) {
+        await CanonicalProduct.updateOne({ _id: canonical._id }, { $set: canonicalUpdates });
+        Object.assign(canonical, canonicalUpdates);
       }
     }
 
@@ -163,8 +264,32 @@ const createProduct = async (req, res) => {
     if (existingInShop) {
       return res.status(409).json({
         message: `You already have "${existingInShop.name}" in your shop inventory. Update its stock or price instead.`,
+        existingShopProductId: String(existingInShop._id),
       });
     }
+    if (!existingInShop && barcode) {
+      existingInShop = await ShopProduct.findOne({ shop: ownerShop._id, barcode });
+      if (existingInShop) {
+        return res.status(409).json({
+          message: `You already have "${existingInShop.name}" in your shop inventory. Update its stock or price instead.`,
+          existingShopProductId: String(existingInShop._id),
+        });
+      }
+    }
+
+    const resolvedCanonicalImage = canonical ? resolveProductImage(canonical) : "";
+    const productImage = resolveProductImage(canonical
+      ? {
+          ...canonical.toObject(),
+          image: isUsableImage(resolvedCanonicalImage) ? resolvedCanonicalImage : req.body.image,
+        }
+      : {
+          name: req.body.name,
+          brand: req.body.brand,
+          category: req.body.category,
+          packSize: measurement.packSize,
+          image: req.body.image,
+        });
 
     // 3. Create shop listing referencing the canonical product
     const product = await ShopProduct.create({
@@ -181,13 +306,16 @@ const createProduct = async (req, res) => {
         : typeof req.body.brand === "string"
           ? req.body.brand.trim()
           : "",
-      image: canonical?.image || req.body.image || "/images/product-placeholder.svg",
+      image: productImage,
       price: Number(req.body.price),
       unit: canonical ? canonical.unit : measurement.unit,
       packSize: canonical ? canonical.packSize : measurement.packSize,
       quantity: Number(req.body.quantity),
       lowStockThreshold: req.body.lowStockThreshold === undefined ? 5 : Number(req.body.lowStockThreshold),
       isAvailable: Number(req.body.quantity) > 0,
+      barcode: barcode || canonical?.barcode || undefined,
+      barcodeFormat: barcodeFormat || canonical?.barcodeFormat || undefined,
+      qrPayload: qrPayload || canonical?.qrPayload || undefined,
     });
 
     await product.populate([
@@ -200,6 +328,18 @@ const createProduct = async (req, res) => {
     return res.status(201).json({ message: "Product created successfully", product });
   } catch (error) {
     console.error("Create product failed:", error);
+    if (error.code === 11000) {
+      const existingInShop = await ShopProduct.findOne({
+        shop: ownerShop?._id,
+        ...(req.body.canonicalProductId
+          ? { canonicalProduct: req.body.canonicalProductId }
+          : {}),
+      }).select("_id");
+      return res.status(409).json({
+        message: "This product is already listed in your shop.",
+        ...(existingInShop ? { existingShopProductId: String(existingInShop._id) } : {}),
+      });
+    }
     if (error.name === "ValidationError") {
       const messages = Object.values(error.errors || {}).map((e) => e.message);
       return res.status(400).json({
@@ -533,7 +673,7 @@ const getProductOffers = async (req, res) => {
             lng,
             shopObj.location.latitude,
             shopObj.location.longitude
-          ).toFixed(1)
+          ).toFixed(2)
         );
       }
 
@@ -612,6 +752,11 @@ const updateProduct = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(productId)) {
     return res.status(400).json({ message: "Invalid product ID" });
   }
+  if (typeof req.body.image === "string" && /^data:image\//i.test(req.body.image.trim())) {
+    return res.status(400).json({
+      message: "Base64 image payloads are not supported. Upload the image or provide an image URL.",
+    });
+  }
 
   try {
     const ownerShop = await getOwnerShop(req.user._id);
@@ -638,6 +783,9 @@ const updateProduct = async (req, res) => {
       "quantity",
       "lowStockThreshold",
       "isAvailable",
+      "barcode",
+      "barcodeFormat",
+      "qrPayload",
     ];
 
     const updates = {};
@@ -660,6 +808,22 @@ const updateProduct = async (req, res) => {
             return res.status(400).json({ message: "isAvailable must be a boolean" });
           }
           updates[field] = req.body[field];
+        } else if (field === "barcode") {
+          if (req.body[field]) {
+            const normalized = normalizeBarcode(req.body[field]);
+            if (!normalized.valid) {
+              return res.status(400).json({ message: normalized.message });
+            }
+            updates.barcode = normalized.barcode;
+            updates.barcodeFormat = normalized.format;
+          } else {
+            updates.barcode = null;
+            updates.barcodeFormat = null;
+          }
+        } else if (field === "barcodeFormat") {
+          updates.barcodeFormat = mapBarcodeFormat(req.body[field]);
+        } else if (field === "qrPayload") {
+          updates.qrPayload = String(req.body[field] || "").slice(0, 4096);
         } else {
           updates[field] = req.body[field];
         }
@@ -772,6 +936,7 @@ const updateProductStock = async (req, res) => {
 };
 
 module.exports = {
+  lookupProductBarcode,
   createProduct,
   getShopProducts,
   getOwnerShopProducts,

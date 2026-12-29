@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 import { useCaptainAuth } from '../context/CaptainAuthContext'
 import { ROUTES } from '../config/routes'
-import RoleSelectionPage from '../features/auth/RoleSelectionPage'
 
 export function Splash() {
   return (
@@ -25,7 +24,7 @@ export function EntryRoute() {
   const captainSession = window.localStorage.getItem('nearbuy_captain_token')
   if (ownerSession && !captainSession) return <Navigate to={ROUTES.ownerDashboard} replace />
   if (captainSession && !ownerSession) return <Navigate to={ROUTES.captainHome} replace />
-  return <RoleSelectionPage />
+  return <Navigate to={ROUTES.login} replace />
 }
 
 export function ProtectedRoute() {

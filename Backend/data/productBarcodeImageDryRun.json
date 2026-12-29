@@ -1,0 +1,4308 @@
+{
+  "generatedAt": "2026-12-26T21:53:11.838Z",
+  "database": {
+    "name": "test",
+    "cluster": "configured remote MongoDB Atlas",
+    "access": "read-only"
+  },
+  "sourceFile": {
+    "path": "Backend/scripts/data/kiranaProducts.js",
+    "products": 98,
+    "barcodeEntries": 98,
+    "requireExportAvailable": false,
+    "note": "The existing seed script expects CANONICAL_PRODUCTS from this module, but the file currently has no module.exports. Do not run the seeder until this is corrected and the truncated list is confirmed complete."
+  },
+  "method": {
+    "endpoint": "https://world.openfoodfacts.org/api/v2/product/{barcode}.json",
+    "identifyingUserAgentSent": true,
+    "distinctBarcodeRequests": 89,
+    "transientRateLimits": 50,
+    "retryPolicy": "Retried HTTP 429 responses only after Retry-After: 60; final results completed."
+  },
+  "summary": {
+    "productsInTaggedSeedFile": 98,
+    "productsWithBarcode": 98,
+    "uniqueBarcodesQueried": 89,
+    "openFoodFactsFoundStatus1": 81,
+    "openFoodFactsStatus0NotFound": 8,
+    "finalApiErrors": 0,
+    "uniqueFoundWithImage": 81,
+    "sourceProductRowsWhoseBarcodeFound": 90,
+    "reachableImagesVerifiedByHEAD": 30,
+    "potentialMatchRowsRequiringReview": 30,
+    "duplicateBarcodeGroups": 8,
+    "productsInDuplicateGroups": 17,
+    "invalidBarcodeChecksums": 3,
+    "fallbackBarcodeRows": 6,
+    "canonicalProductsMatchedUniquely": 89,
+    "canonicalProductsAmbiguous": 1,
+    "canonicalProductsMissing": 8,
+    "sourceCatalogProducts": 128
+  },
+  "policy": "This is a dry run. No product-image database fields, mapping associations, or seed files were changed. Candidate image URLs require product-identity review and explicit approval before any database write.",
+  "duplicateBarcodeGroups": [
+    {
+      "barcode": "8902901226959",
+      "assignmentCount": 3,
+      "products": [
+        "Buhler Sona Masoori Rice (1kg)",
+        "Double Horse Idli Rice (1kg)",
+        "iD Fresh Idli & Dosa Batter (1kg)"
+      ]
+    },
+    {
+      "barcode": "8901042967325",
+      "assignmentCount": 2,
+      "products": [
+        "MTR Poha / Thick Flattened Rice (500g)",
+        "MTR Ready-to-Eat Dal Makhani (300g)"
+      ]
+    },
+    {
+      "barcode": "8906005508072",
+      "assignmentCount": 2,
+      "products": [
+        "Fortune Moong Dal (1kg)",
+        "Tata Sampann Yellow Moong Dal Whole (500g)"
+      ]
+    },
+    {
+      "barcode": "8905532000332",
+      "assignmentCount": 2,
+      "products": [
+        "Tata Sampann Chana Dal (1kg)",
+        "Fortune Chana Dal (1kg)"
+      ]
+    },
+    {
+      "barcode": "8901207004551",
+      "assignmentCount": 2,
+      "products": [
+        "Dabur Hommade Ginger Garlic Paste (200g)",
+        "Priya Mango Pickle (500g)"
+      ]
+    },
+    {
+      "barcode": "8901063023901",
+      "assignmentCount": 2,
+      "products": [
+        "Britannia Marie Gold Biscuits (250g)",
+        "Britannia Brown Bread (400g)"
+      ]
+    },
+    {
+      "barcode": "8901052000906",
+      "assignmentCount": 2,
+      "products": [
+        "Red Label Strong Tea (500g)",
+        "Tata Tea Gold Leaf Tea (500g)"
+      ]
+    },
+    {
+      "barcode": "8901030667756",
+      "assignmentCount": 2,
+      "products": [
+        "Kissan Fresh Tomato Ketchup (500g)",
+        "Del Monte Sweet Corn Kernels (410g)"
+      ]
+    }
+  ],
+  "invalidChecksums": [
+    {
+      "name": "Freedom Refined Sunflower Oil (1L)",
+      "barcode": "8906033030567"
+    },
+    {
+      "name": "Parachute 100% Pure Coconut Cooking Oil (1L)",
+      "barcode": "8901088403953"
+    },
+    {
+      "name": "Nandini Pure Cow Ghee (500ml)",
+      "barcode": "8906036670993"
+    }
+  ],
+  "unmatchedOrAmbiguousCanonicalProducts": [
+    {
+      "name": "Lipton Green Tea Honey Lemon (25 Bags)",
+      "barcode": "8901030779282",
+      "canonicalMatches": 2,
+      "productIds": [
+        "NB-BEVTEA-082",
+        "NB-6af5561cf421dd49a5723c3c"
+      ]
+    },
+    {
+      "name": "Maggi 2-Minute Masala Noodles (280g, 4-Pack)",
+      "barcode": "8901058017670",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "Yippee Magic Masala Noodles (260g, 4-Pack)",
+      "barcode": "8909081007903",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "Kissan Fresh Tomato Ketchup (500g)",
+      "barcode": "8901030667756",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "Britannia Brown Bread (400g)",
+      "barcode": "8901063023901",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "iD Fresh Idli & Dosa Batter (1kg)",
+      "barcode": "8902901226959",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "MTR Ready-to-Eat Dal Makhani (300g)",
+      "barcode": "8901042967325",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "Del Monte Sweet Corn Kernels (410g)",
+      "barcode": "8901030667756",
+      "canonicalMatches": 0,
+      "productIds": []
+    },
+    {
+      "name": "Priya Mango Pickle (500g)",
+      "barcode": "8901207004551",
+      "canonicalMatches": 0,
+      "productIds": []
+    }
+  ],
+  "potentialMatches": [
+    {
+      "name": "Fortune Everyday Basmati Rice (1kg)",
+      "brand": "Fortune",
+      "barcode": "8906007287012",
+      "offName": "Fortune Everyday rice full grain 1 kg",
+      "offBrand": "",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/7012/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-RICGRA-003",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Daawat Devaaya Basmati Rice (1kg)",
+      "brand": "Daawat",
+      "barcode": "8901537061019",
+      "offName": "Riz Basmati",
+      "offBrand": "Daawat Devaya",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/153/706/1019/front_fr.27.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-RICGRA-004",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Aashirvaad Select Sharbati Atta (5kg)",
+      "brand": "Aashirvaad",
+      "barcode": "8901725121228",
+      "offName": "Aashirvaad  select aata",
+      "offBrand": "Aashirvaad",
+      "offQuantity": "5kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1228/front_en.17.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-ATTFLO-013",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Tata Sampann 100% Chana Dal Besan (500g)",
+      "brand": "Tata Sampann",
+      "barcode": "8904043926728",
+      "offName": "Tata Sampann Besan 500g",
+      "offBrand": "Tata Sampann",
+      "offQuantity": "500g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6728/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-ATTFLO-017",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Fortune Besan (500g)",
+      "brand": "Fortune",
+      "barcode": "8906007285018",
+      "offName": "Fortune Besan",
+      "offBrand": "Fortune",
+      "offQuantity": "500 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/5018/front_en.30.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-ATTFLO-018",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Tata Sampann Unpolished Toor Dal (1kg)",
+      "brand": "Tata Sampann",
+      "barcode": "8904043926216",
+      "offName": "Unpolished Toor Dal",
+      "offBrand": "Tata Sampann",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6216/front_en.5.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DALPUL-021",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Fortune Unpolished Toor Dal (1kg)",
+      "brand": "Fortune",
+      "barcode": "8906008815153",
+      "offName": "Arhar Dal (Toor Dal)",
+      "offBrand": "Fortune",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/881/5153/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DALPUL-022",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Fortune Sunlite Refined Sunflower Oil (1L)",
+      "brand": "Fortune",
+      "barcode": "8906007280242",
+      "offName": "refined sunflower oil",
+      "offBrand": "fortune",
+      "offQuantity": "1 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0242/front_en.18.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-EDIOIL-031",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Saffola Gold Pro Healthy Lifestyle Oil (1L)",
+      "brand": "Saffola",
+      "barcode": "8901088017381",
+      "offName": "Saffola Gold 1 Ltr pouch",
+      "offBrand": "Saffola",
+      "offQuantity": "",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/108/801/7381/front_en.8.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-EDIOIL-034",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Fortune Kachi Ghani Pure Mustard Oil (1L)",
+      "brand": "Fortune",
+      "barcode": "8906007280969",
+      "offName": "Fortune Premium Kachi Ghani Pure Mustard Oil",
+      "offBrand": "AWL Agri Business Limited, Adani Wilmar Limited, Fortune",
+      "offQuantity": "1 L",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0969/front_en.32.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-EDIOIL-035",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Pure Ghee Pouch (1L)",
+      "brand": "Amul",
+      "barcode": "8901262030366",
+      "offName": "AMUL PURE GHEE",
+      "offBrand": "Amul",
+      "offQuantity": "1L",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/203/0366/front_en.6.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-EDIOIL-038",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Everest Coriander Powder (200g)",
+      "brand": "Everest",
+      "barcode": "8901786432011",
+      "offName": "Everest coriander 200g(2)",
+      "offBrand": "",
+      "offQuantity": "",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/178/643/2011/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SPIMAS-045",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Eastern Chicken Masala (100g)",
+      "brand": "Eastern",
+      "barcode": "8901440013099",
+      "offName": "Eastern Chicken Masala",
+      "offBrand": "Eastern",
+      "offQuantity": "100g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/144/001/3099/front_en.12.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SPIMAS-049",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Taaza Homogenised Toned Milk (1L)",
+      "brand": "Amul",
+      "barcode": "8901262260091",
+      "offName": "Amul Taaza",
+      "offBrand": "Amul",
+      "offQuantity": "1L",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/226/0091/front_en.9.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DAIEGG-051",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Gold Homogenised Full Cream Milk (1L)",
+      "brand": "Amul",
+      "barcode": "8901262150989",
+      "offName": "Amul Gold 1ltr",
+      "offBrand": "Amul",
+      "offQuantity": "1 litre",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/215/0989/front_en.8.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DAIEGG-052",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Fresh Malai Paneer (200g)",
+      "brand": "Amul",
+      "barcode": "8901262180115",
+      "offName": "malai paneer fresh",
+      "offBrand": "Amul",
+      "offQuantity": "200g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/218/0115/front_en.6.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DAIEGG-057",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Pasteurised Salted Butter (100g)",
+      "brand": "Amul",
+      "barcode": "8901262010016",
+      "offName": "Amul Pasteurized Butter",
+      "offBrand": "Amul",
+      "offQuantity": "100.0 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/201/0016/front_en.53.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DAIEGG-058",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Amul Cheese Slices (10 Slices, 200g)",
+      "brand": "Amul",
+      "barcode": "8901262020015",
+      "offName": "Cheese slices",
+      "offBrand": "Amul",
+      "offQuantity": "200 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/202/0015/front_en.17.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-DAIEGG-059",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Madhur Pure & Hygienic Sugar (1kg)",
+      "brand": "Madhur",
+      "barcode": "8906026900022",
+      "offName": "sugar",
+      "offBrand": "madhur",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/602/690/0022/front_en.4.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SUGSAL-061",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Tata Salt Vacuum Evaporated Iodised Salt (1kg)",
+      "brand": "Tata Salt",
+      "barcode": "8904043901015",
+      "offName": "Tata Salt",
+      "offBrand": "Tata",
+      "offQuantity": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/390/1015/front_en.34.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SUGSAL-063",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Parle-G Original Glucose Biscuits (250g)",
+      "brand": "Parle",
+      "barcode": "8901719123870",
+      "offName": "Parle-G 250g",
+      "offBrand": "Parle",
+      "offQuantity": "250 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/171/912/3870/front_en.27.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SNABIS-069",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Sunfeast Dark Fantasy Choco Fills (300g)",
+      "brand": "Sunfeast",
+      "barcode": "8901725015879",
+      "offName": "Dark Fantasy Choco Fills",
+      "offBrand": "Sunfeast",
+      "offQuantity": "300g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/501/5879/front_en.16.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SNABIS-072",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Lay's Classic Salted Potato Chips (50g)",
+      "brand": "Lay's",
+      "barcode": "8901491101837",
+      "offName": "Lays Classics Salted 20rs",
+      "offBrand": "Lay's",
+      "offQuantity": "50g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1837/front_en.26.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SNABIS-074",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Lay's India's Magic Masala Chips (50g)",
+      "brand": "Lay's",
+      "barcode": "8901491101844",
+      "offName": "Lay's Potato Chips",
+      "offBrand": "Lay's",
+      "offQuantity": "50 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1844/front_en.32.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-SNABIS-075",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Wagh Bakri Premium Leaf Tea (500g)",
+      "brand": "Wagh Bakri",
+      "barcode": "8901747001546",
+      "offName": "Wagh Bakri tea",
+      "offBrand": "Wagh Bakri",
+      "offQuantity": "500gm",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/174/700/1546/front_en.13.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BEVTEA-081",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Bru Instant Coffee (100g)",
+      "brand": "Bru",
+      "barcode": "8901030904578",
+      "offName": "Bru Instant 100g btl",
+      "offBrand": "",
+      "offQuantity": "",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/090/4578/front_it.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BEVTEA-084",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Bournvita Chocolate Nutrition Drink (500g)",
+      "brand": "Cadbury",
+      "barcode": "7622201423155",
+      "offName": "Bourn vita",
+      "offBrand": "Cadbury, bourn vita",
+      "offQuantity": "500g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/762/220/142/3155/front_en.9.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BEVTEA-085",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Horlicks Classic Malt Nutrition Drink (500g)",
+      "brand": "Horlicks",
+      "barcode": "8901030807176",
+      "offName": "Classic Malt",
+      "offBrand": "Horlicks",
+      "offQuantity": "500 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/080/7176/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BEVTEA-086",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Kinley Packaged Drinking Water (1L)",
+      "brand": "Kinley",
+      "barcode": "8901764082405",
+      "offName": "Kinley Mineral Water 1ltr",
+      "offBrand": "Kinley",
+      "offQuantity": "6",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/176/408/2405/front_en.40.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BEVTEA-087",
+      "reviewStatus": "not_approved"
+    },
+    {
+      "name": "Quaker Rolled Oats (1kg)",
+      "brand": "Quaker",
+      "barcode": "8901491100106",
+      "offName": "Rolled Oats (Natural Wholegrain)",
+      "offBrand": "Quaker",
+      "offQuantity": "1kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/0106/front_en.3.400.jpg",
+      "imageHttpStatus": 200,
+      "contentType": "image/jpeg",
+      "canonicalProductId": "NB-BREPAC-090",
+      "reviewStatus": "not_approved"
+    }
+  ],
+  "products": [
+    {
+      "product": {
+        "name": "India Gate Feast Rozzana Basmati Rice (1kg)",
+        "brand": "India Gate",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-001"
+      },
+      "barcode": "8906007283205",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906007283205",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fortune biryani spe basmati rice 1 kg",
+        "returnedBrand": "",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/728/3205/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/3205/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/728/3205/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-001"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "India Gate Classic Basmati Rice (1kg)",
+        "brand": "India Gate",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-002"
+      },
+      "barcode": "2451480020862",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "2451480020862",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-002"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Fortune Everyday Basmati Rice (1kg)",
+        "brand": "Fortune",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-003"
+      },
+      "barcode": "8906007287012",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906007287012",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fortune Everyday rice full grain 1 kg",
+        "returnedBrand": "",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/728/7012/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/7012/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/728/7012/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-003"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Daawat Devaaya Basmati Rice (1kg)",
+        "brand": "Daawat",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-004"
+      },
+      "barcode": "8901537061019",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901537061019",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Riz Basmati",
+        "returnedBrand": "Daawat Devaya",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/153/706/1019/front_fr.27.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/153/706/1019/front_fr.27.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/153/706/1019/front_fr.27.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-004"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Royal Sona Masoori Raw Rice (5kg)",
+        "brand": "Royal",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-005"
+      },
+      "barcode": "8901537074415",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901537074415",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sona Masoori Rice",
+        "returnedBrand": "Daawat",
+        "returnedQuantity": "5 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/153/707/4415/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/153/707/4415/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/153/707/4415/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-005"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Buhler Sona Masoori Rice (1kg)",
+        "brand": "Buhler",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-006"
+      },
+      "barcode": "8902901226959",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 3,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901226959",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sona masoori rice PRM",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-006"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Double Horse Idli Rice (1kg)",
+        "brand": "Double Horse",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-007"
+      },
+      "barcode": "8902901226959",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 3,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901226959",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sona masoori rice PRM",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-007"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "24 Mantra Organic Brown Rice (1kg)",
+        "brand": "24 Mantra",
+        "category": "Rice, Grains & Cereals",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-RICGRA-008"
+      },
+      "barcode": "8901537074354",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901537074354",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "brown basmati rice",
+        "returnedBrand": "Daawat",
+        "returnedQuantity": "1kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/153/707/4354/front_en.20.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/153/707/4354/front_en.20.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/153/707/4354/front_en.20.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-008"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "MTR Poha / Thick Flattened Rice (500g)",
+        "brand": "MTR",
+        "category": "Rice, Grains & Cereals",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-RICGRA-009"
+      },
+      "barcode": "8901042967325",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901042967325",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "MTR POHA 60 g",
+        "returnedBrand": "MTR",
+        "returnedQuantity": "60g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-009"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann White Poha (500g)",
+        "brand": "Tata Sampann",
+        "category": "Rice, Grains & Cereals",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-RICGRA-010"
+      },
+      "barcode": "8904109450778",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8904109450778",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-RICGRA-010"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Shudh Chakki Atta (5kg)",
+        "brand": "Aashirvaad",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-011"
+      },
+      "barcode": "8909081011429",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8909081011429",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Aashirwad Shudh Chakki Atta 5 Kg Bag",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/908/101/1429/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/908/101/1429/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/908/101/1429/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-011"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Shudh Chakki Atta (1kg)",
+        "brand": "Aashirvaad",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-012"
+      },
+      "barcode": "8901725150129",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901725150129",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Whole wheat flour",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/172/515/0129/front_de.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/515/0129/front_de.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/172/515/0129/front_de.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-012"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Select Sharbati Atta (5kg)",
+        "brand": "Aashirvaad",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-013"
+      },
+      "barcode": "8901725121228",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901725121228",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Aashirvaad  select aata",
+        "returnedBrand": "Aashirvaad",
+        "returnedQuantity": "5kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1228/front_en.17.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1228/front_en.17.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/172/512/1228/front_en.17.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-013"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Fortune Chakki Fresh Atta (5kg)",
+        "brand": "Fortune",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-014"
+      },
+      "barcode": "8902901027990",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901027990",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Good Life Mp Wheat Chakki atta 5kg",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "01",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/102/7990/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/102/7990/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/102/7990/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-014"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Pillsbury Chakki Fresh Atta (5kg)",
+        "brand": "Pillsbury",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-015"
+      },
+      "barcode": "8901725121129",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901725121129",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Shudh Chakki Atta",
+        "returnedBrand": "Aashirvaad, ITC",
+        "returnedQuantity": "5 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1129/front_en.30.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1129/front_en.30.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/172/512/1129/front_en.30.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-015"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Multigrain Atta (1kg)",
+        "brand": "Aashirvaad",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-016"
+      },
+      "barcode": "8901725121648",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901725121648",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Atta with Multigrains",
+        "returnedBrand": "ashirwad",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1648/front_en.16.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/512/1648/front_en.16.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/172/512/1648/front_en.16.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-016"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann 100% Chana Dal Besan (500g)",
+        "brand": "Tata Sampann",
+        "category": "Atta, Flours & Staples",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-ATTFLO-017"
+      },
+      "barcode": "8904043926728",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043926728",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata Sampann Besan 500g",
+        "returnedBrand": "Tata Sampann",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6728/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6728/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/392/6728/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-017"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Fortune Besan (500g)",
+        "brand": "Fortune",
+        "category": "Atta, Flours & Staples",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-ATTFLO-018"
+      },
+      "barcode": "8906007285018",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906007285018",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fortune Besan",
+        "returnedBrand": "Fortune",
+        "returnedQuantity": "500 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/728/5018/front_en.30.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/5018/front_en.30.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/728/5018/front_en.30.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-018"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Rajdhani Maida (1kg)",
+        "brand": "Rajdhani",
+        "category": "Atta, Flours & Staples",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-ATTFLO-019"
+      },
+      "barcode": "8902901001730",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901001730",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Maida",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "1kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/100/1730/front_en.22.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/100/1730/front_en.22.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/100/1730/front_en.22.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-019"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Roasted Sooji Rava (500g)",
+        "brand": "Aashirvaad",
+        "category": "Atta, Flours & Staples",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-ATTFLO-020"
+      },
+      "barcode": "8902901001754",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901001754",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sooji rawa",
+        "returnedBrand": "Good life",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/100/1754/front_en.25.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/100/1754/front_en.25.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/100/1754/front_en.25.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-ATTFLO-020"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Unpolished Toor Dal (1kg)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-021"
+      },
+      "barcode": "8904043926216",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043926216",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Unpolished Toor Dal",
+        "returnedBrand": "Tata Sampann",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6216/front_en.5.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6216/front_en.5.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/392/6216/front_en.5.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-021"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Fortune Unpolished Toor Dal (1kg)",
+        "brand": "Fortune",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-022"
+      },
+      "barcode": "8906008815153",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906008815153",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Arhar Dal (Toor Dal)",
+        "returnedBrand": "Fortune",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/881/5153/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/881/5153/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/881/5153/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-022"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Moong Dal Split (1kg)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-023"
+      },
+      "barcode": "8904043926322",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043926322",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata Sampann Moong Dal",
+        "returnedBrand": "",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6322/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6322/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/392/6322/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-023"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Fortune Moong Dal (1kg)",
+        "brand": "Fortune",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-024"
+      },
+      "barcode": "8906005508072",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906005508072",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Moong dal",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-024"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Yellow Moong Dal Whole (500g)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DALPUL-025"
+      },
+      "barcode": "8906005508072",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906005508072",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Moong dal",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/550/8072/front_fr.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-025"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Chana Dal (1kg)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-026"
+      },
+      "barcode": "8905532000332",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8905532000332",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Chana Dal",
+        "returnedBrand": "Bharat Dal",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-026"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Fortune Chana Dal (1kg)",
+        "brand": "Fortune",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-027"
+      },
+      "barcode": "8905532000332",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8905532000332",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Chana Dal",
+        "returnedBrand": "Bharat Dal",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/553/200/0332/front_en.7.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-027"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Urad Dal Split (1kg)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-028"
+      },
+      "barcode": "8904043926025",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043926025",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata Sampann Urad Whole-500g",
+        "returnedBrand": "",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6025/front_en.5.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/392/6025/front_en.5.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/392/6025/front_en.5.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-028"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Fortune Urad Gota Whole (1kg)",
+        "brand": "Fortune",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-029"
+      },
+      "barcode": "8908004431016",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8908004431016",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Urad Gota",
+        "returnedBrand": "Tenali Vijayalakshmi Deer",
+        "returnedQuantity": "1kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/800/443/1016/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/800/443/1016/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/800/443/1016/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-029"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Tata Sampann Masoor Dal (1kg)",
+        "brand": "Tata Sampann",
+        "category": "Dals & Pulses",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-DALPUL-030"
+      },
+      "barcode": "8909177015508",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8909177015508",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Masoor Dal",
+        "returnedBrand": "Daily Good, kiranakart",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/917/701/5508/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/917/701/5508/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/917/701/5508/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DALPUL-030"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Fortune Sunlite Refined Sunflower Oil (1L)",
+        "brand": "Fortune",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-031"
+      },
+      "barcode": "8906007280242",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906007280242",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "refined sunflower oil",
+        "returnedBrand": "fortune",
+        "returnedQuantity": "1 l",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0242/front_en.18.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0242/front_en.18.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/728/0242/front_en.18.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-031"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Gemini Refined Sunflower Oil (1L)",
+        "brand": "Gemini",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-032"
+      },
+      "barcode": "8906023797120",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906023797120",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sunflower oil",
+        "returnedBrand": "Gold Drop",
+        "returnedQuantity": "1l",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/602/379/7120/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/602/379/7120/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/602/379/7120/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-032"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Freedom Refined Sunflower Oil (1L)",
+        "brand": "Freedom",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-033"
+      },
+      "barcode": "8906033030567",
+      "barcodeValid": false,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8906033030567",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-033"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Saffola Gold Pro Healthy Lifestyle Oil (1L)",
+        "brand": "Saffola",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-034"
+      },
+      "barcode": "8901088017381",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901088017381",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Saffola Gold 1 Ltr pouch",
+        "returnedBrand": "Saffola",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/108/801/7381/front_en.8.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/108/801/7381/front_en.8.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/108/801/7381/front_en.8.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-034"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Fortune Kachi Ghani Pure Mustard Oil (1L)",
+        "brand": "Fortune",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-035"
+      },
+      "barcode": "8906007280969",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906007280969",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fortune Premium Kachi Ghani Pure Mustard Oil",
+        "returnedBrand": "AWL Agri Business Limited, Adani Wilmar Limited, Fortune",
+        "returnedQuantity": "1 L",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0969/front_en.32.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/600/728/0969/front_en.32.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/600/728/0969/front_en.32.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-035"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Emami Healthy & Tasty Rice Bran Oil (1L)",
+        "brand": "Emami",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-036"
+      },
+      "barcode": "8901248270243",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901248270243",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Emami Healthy & Tasty Rice Bran Oil",
+        "returnedBrand": "Emami",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/124/827/0243/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/124/827/0243/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/124/827/0243/front_en.4.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-036"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Parachute 100% Pure Coconut Cooking Oil (1L)",
+        "brand": "Parachute",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-037"
+      },
+      "barcode": "8901088403953",
+      "barcodeValid": false,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8901088403953",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-037"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Amul Pure Ghee Pouch (1L)",
+        "brand": "Amul",
+        "category": "Edible Oils & Ghee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-EDIOIL-038"
+      },
+      "barcode": "8901262030366",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262030366",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "AMUL PURE GHEE",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "1L",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/203/0366/front_en.6.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/203/0366/front_en.6.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/203/0366/front_en.6.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-038"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Amul Pure Ghee Tin (500ml)",
+        "brand": "Amul",
+        "category": "Edible Oils & Ghee",
+        "unit": "ml",
+        "packSize": "",
+        "productId": "NB-EDIOIL-039"
+      },
+      "barcode": "8901262030465",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8901262030465",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-039"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Nandini Pure Cow Ghee (500ml)",
+        "brand": "Nandini",
+        "category": "Edible Oils & Ghee",
+        "unit": "ml",
+        "packSize": "",
+        "productId": "NB-EDIOIL-040"
+      },
+      "barcode": "8906036670993",
+      "barcodeValid": false,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8906036670993",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-EDIOIL-040"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Everest Turmeric Powder (200g)",
+        "brand": "Everest",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-041"
+      },
+      "barcode": "8901786422012",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901786422012",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Kurkuma Pulver",
+        "returnedBrand": "Everest",
+        "returnedQuantity": "1pcs",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/178/642/2012/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/178/642/2012/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/178/642/2012/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-041"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Catch Turmeric Powder (200g)",
+        "brand": "Catch",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-042"
+      },
+      "barcode": "8902901241211",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901241211",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Good life turmeric powder",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "200g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/124/1211/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/124/1211/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/124/1211/front_en.4.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-042"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Everest Tikhalal Chilli Powder (200g)",
+        "brand": "Everest",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-043"
+      },
+      "barcode": "8901786392018",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901786392018",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Everest Tikhalal",
+        "returnedBrand": "Everest",
+        "returnedQuantity": "200",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/178/639/2018/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/178/639/2018/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/178/639/2018/front_en.4.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-043"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Catch Red Chilli Powder (200g)",
+        "brand": "Catch",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-044"
+      },
+      "barcode": "8903227023055",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8903227023055",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Agmark Chilli Powder Grade: Standard",
+        "returnedBrand": "Sanchay",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/322/702/3055/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/322/702/3055/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/322/702/3055/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-044"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Everest Coriander Powder (200g)",
+        "brand": "Everest",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-045"
+      },
+      "barcode": "8901786432011",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901786432011",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Everest coriander 200g(2)",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/178/643/2011/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/178/643/2011/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/178/643/2011/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-045"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Catch Cumin Seeds Whole / Jeera (100g)",
+        "brand": "Catch",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-046"
+      },
+      "barcode": "8904132953611",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904132953611",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Jeera (Cumin Whole)",
+        "returnedBrand": "Independence",
+        "returnedQuantity": "200g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/413/295/3611/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/413/295/3611/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/413/295/3611/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-046"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Everest Garam Masala (100g)",
+        "brand": "Everest",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-047"
+      },
+      "barcode": "8901786190508",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901786190508",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Everest Super Garam Masala",
+        "returnedBrand": "Everest",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/178/619/0508/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/178/619/0508/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/178/619/0508/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-047"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Everest Shahi Biryani Masala (50g)",
+        "brand": "Everest",
+        "category": "Spices & Masalas",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SPIMAS-048"
+      },
+      "barcode": "8902167000362",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902167000362",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "MDH BIRYANI MASALA",
+        "returnedBrand": "MDH",
+        "returnedQuantity": "50gm",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/216/700/0362/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/216/700/0362/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/216/700/0362/front_en.4.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-048"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Eastern Chicken Masala (100g)",
+        "brand": "Eastern",
+        "category": "Spices & Masalas",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SPIMAS-049"
+      },
+      "barcode": "8901440013099",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901440013099",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Eastern Chicken Masala",
+        "returnedBrand": "Eastern",
+        "returnedQuantity": "100g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/144/001/3099/front_en.12.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/144/001/3099/front_en.12.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/144/001/3099/front_en.12.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-049"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Dabur Hommade Ginger Garlic Paste (200g)",
+        "brand": "Dabur Hommade",
+        "category": "Spices & Masalas",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SPIMAS-050"
+      },
+      "barcode": "8901207004551",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901207004551",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "GINGER GARLIC PASTE",
+        "returnedBrand": "DABUR, HOMMADE",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SPIMAS-050"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Amul Taaza Homogenised Toned Milk (1L)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-DAIEGG-051"
+      },
+      "barcode": "8901262260091",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262260091",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Amul Taaza",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "1L",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/226/0091/front_en.9.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/226/0091/front_en.9.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/226/0091/front_en.9.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-051"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Amul Gold Homogenised Full Cream Milk (1L)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-DAIEGG-052"
+      },
+      "barcode": "8901262150989",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262150989",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Amul Gold 1ltr",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "1 litre",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/215/0989/front_en.8.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/215/0989/front_en.8.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/215/0989/front_en.8.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-052"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Heritage Toned Milk (500ml)",
+        "brand": "Heritage",
+        "category": "Dairy & Eggs",
+        "unit": "ml",
+        "packSize": "",
+        "productId": "NB-DAIEGG-053"
+      },
+      "barcode": "8906036670243",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906036670243",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Nandini Toned milk",
+        "returnedBrand": "Nandini",
+        "returnedQuantity": "500ml",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/603/667/0243/front_en.5.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/603/667/0243/front_en.5.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/603/667/0243/front_en.5.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-053"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Heritage Full Cream Milk (500ml)",
+        "brand": "Heritage",
+        "category": "Dairy & Eggs",
+        "unit": "ml",
+        "packSize": "",
+        "productId": "NB-DAIEGG-054"
+      },
+      "barcode": "8904057395770",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904057395770",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Full Cream Milk",
+        "returnedBrand": "Arokya, Hatsun Agro Product Limited (HAP)",
+        "returnedQuantity": "500 ml",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/405/739/5770/front_en.21.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/405/739/5770/front_en.21.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/405/739/5770/front_en.21.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-054"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Amul Masti Dahi Pouch (400g)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DAIEGG-055"
+      },
+      "barcode": "8901262200622",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262200622",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Amul Masti",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "390 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/220/0622/front_en.16.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/220/0622/front_en.16.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/220/0622/front_en.16.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-055"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Heritage Fresh Curd (500g)",
+        "brand": "Heritage",
+        "category": "Dairy & Eggs",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DAIEGG-056"
+      },
+      "barcode": "8906036670212",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906036670212",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Curd",
+        "returnedBrand": "Nandini",
+        "returnedQuantity": "500 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/603/667/0212/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/603/667/0212/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/603/667/0212/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-056"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Amul Fresh Malai Paneer (200g)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DAIEGG-057"
+      },
+      "barcode": "8901262180115",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262180115",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "malai paneer fresh",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "200g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/218/0115/front_en.6.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/218/0115/front_en.6.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/218/0115/front_en.6.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-057"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Amul Pasteurised Salted Butter (100g)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DAIEGG-058"
+      },
+      "barcode": "8901262010016",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262010016",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Amul Pasteurized Butter",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "100.0 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/201/0016/front_en.53.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/201/0016/front_en.53.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/201/0016/front_en.53.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-058"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Amul Cheese Slices (10 Slices, 200g)",
+        "brand": "Amul",
+        "category": "Dairy & Eggs",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-DAIEGG-059"
+      },
+      "barcode": "8901262020015",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901262020015",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Cheese slices",
+        "returnedBrand": "Amul",
+        "returnedQuantity": "200 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/126/202/0015/front_en.17.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/126/202/0015/front_en.17.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/126/202/0015/front_en.17.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-059"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Farm Fresh White Eggs (Pack of 6)",
+        "brand": "Farm Fresh",
+        "category": "Dairy & Eggs",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-DAIEGG-060"
+      },
+      "barcode": "8906064511273",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906064511273",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sneha Select Eggs",
+        "returnedBrand": "Sneha Select",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/606/451/1273/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/606/451/1273/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/606/451/1273/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-DAIEGG-060"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Madhur Pure & Hygienic Sugar (1kg)",
+        "brand": "Madhur",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-061"
+      },
+      "barcode": "8906026900022",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8906026900022",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "sugar",
+        "returnedBrand": "madhur",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/602/690/0022/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/602/690/0022/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/602/690/0022/front_en.4.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-061"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Trust Classic Sulphurless White Sugar (1kg)",
+        "brand": "Trust",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-062"
+      },
+      "barcode": "8909177008210",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8909177008210",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "smart one sugar",
+        "returnedBrand": "smart one",
+        "returnedQuantity": "1kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/917/700/8210/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/917/700/8210/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/917/700/8210/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-062"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Tata Salt Vacuum Evaporated Iodised Salt (1kg)",
+        "brand": "Tata Salt",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-063"
+      },
+      "barcode": "8904043901015",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043901015",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata Salt",
+        "returnedBrand": "Tata",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/390/1015/front_en.34.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/390/1015/front_en.34.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/390/1015/front_en.34.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-063"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Tata Salt Lite Low Sodium Salt (1kg)",
+        "brand": "Tata Salt",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-064"
+      },
+      "barcode": "8904043901077",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904043901077",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Salt LITE",
+        "returnedBrand": "TATA",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/404/390/1077/front_en.9.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/404/390/1077/front_en.9.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/404/390/1077/front_en.9.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-064"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Aashirvaad Himalayan Pink Rock Salt (1kg)",
+        "brand": "Aashirvaad",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-065"
+      },
+      "barcode": "8901725011222",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8901725011222",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-065"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Organic Tattva Organic Jaggery Powder (500g)",
+        "brand": "Organic Tattva",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SUGSAL-066"
+      },
+      "barcode": "8908012731054",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8908012731054",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Jaggery Powder",
+        "returnedBrand": "Dr Brand",
+        "returnedQuantity": "500 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/801/273/1054/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/801/273/1054/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/801/273/1054/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-066"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "24 Mantra Organic Jaggery Block (1kg)",
+        "brand": "24 Mantra",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-SUGSAL-067"
+      },
+      "barcode": "8908010881003",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8908010881003",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Jaggery",
+        "returnedBrand": "Parth, ligade's parth jaggery",
+        "returnedQuantity": "950 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/801/088/1003/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/801/088/1003/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/801/088/1003/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-067"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Dabur 100% Pure Honey (250g)",
+        "brand": "Dabur",
+        "category": "Sugar, Salt & Sweeteners",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-SUGSAL-068"
+      },
+      "barcode": "8901207051173",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901207051173",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Dabur honey",
+        "returnedBrand": "Dabur",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/120/705/1173/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/120/705/1173/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/120/705/1173/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SUGSAL-068"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Parle-G Original Glucose Biscuits (250g)",
+        "brand": "Parle",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-069"
+      },
+      "barcode": "8901719123870",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901719123870",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Parle-G 250g",
+        "returnedBrand": "Parle",
+        "returnedQuantity": "250 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/171/912/3870/front_en.27.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/171/912/3870/front_en.27.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/171/912/3870/front_en.27.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-069"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Britannia Marie Gold Biscuits (250g)",
+        "brand": "Britannia",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-070"
+      },
+      "barcode": "8901063023901",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901063023901",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Marie Gold",
+        "returnedBrand": "Britannia",
+        "returnedQuantity": "250",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-070"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Britannia Good Day Butter Cookies (200g)",
+        "brand": "Britannia",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-071"
+      },
+      "barcode": "8901063092402",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901063092402",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Good Day",
+        "returnedBrand": "Britannia",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/106/309/2402/front_en.10.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/106/309/2402/front_en.10.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/106/309/2402/front_en.10.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-071"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Sunfeast Dark Fantasy Choco Fills (300g)",
+        "brand": "Sunfeast",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-072"
+      },
+      "barcode": "8901725015879",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901725015879",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Dark Fantasy Choco Fills",
+        "returnedBrand": "Sunfeast",
+        "returnedQuantity": "300g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/172/501/5879/front_en.16.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/172/501/5879/front_en.16.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/172/501/5879/front_en.16.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-072"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Oreo Vanilla Creme Biscuits (120g)",
+        "brand": "Oreo",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-073"
+      },
+      "barcode": "7622201428501",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "7622201428501",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Oreo",
+        "returnedBrand": "Oreo",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/762/220/142/8501/front_en.8.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/762/220/142/8501/front_en.8.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/762/220/142/8501/front_en.8.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-073"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Lay's Classic Salted Potato Chips (50g)",
+        "brand": "Lay's",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-074"
+      },
+      "barcode": "8901491101837",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901491101837",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Lays Classics Salted 20rs",
+        "returnedBrand": "Lay's",
+        "returnedQuantity": "50g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1837/front_en.26.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1837/front_en.26.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/149/110/1837/front_en.26.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-074"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Lay's India's Magic Masala Chips (50g)",
+        "brand": "Lay's",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-075"
+      },
+      "barcode": "8901491101844",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901491101844",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Lay's Potato Chips",
+        "returnedBrand": "Lay's",
+        "returnedQuantity": "50 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1844/front_en.32.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/1844/front_en.32.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/149/110/1844/front_en.32.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-075"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Kurkure Masala Munch (90g)",
+        "brand": "Kurkure",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-076"
+      },
+      "barcode": "8901491100519",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901491100519",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Kurkure",
+        "returnedBrand": "Kurkure",
+        "returnedQuantity": "78 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/149/110/0519/front_en.48.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/0519/front_en.48.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/149/110/0519/front_en.48.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-076"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Haldiram's Nagpur Aloo Bhujia (200g)",
+        "brand": "Haldiram's",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-077"
+      },
+      "barcode": "8904063231581",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904063231581",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/406/323/1581/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/406/323/1581/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/406/323/1581/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-077"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Haldiram's All in One Mixture (200g)",
+        "brand": "Haldiram's",
+        "category": "Snacks & Biscuits",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-SNABIS-078"
+      },
+      "barcode": "8904063230164",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8904063230164",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Haldiram's All In One Mix (400G)",
+        "returnedBrand": "Haldiram's",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/406/323/0164/front_fr.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/406/323/0164/front_fr.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/406/323/0164/front_fr.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-SNABIS-078"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Red Label Strong Tea (500g)",
+        "brand": "Brooke Bond",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-079"
+      },
+      "barcode": "8901052000906",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901052000906",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata tea Gold",
+        "returnedBrand": "Tata Tea",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-079"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Tata Tea Gold Leaf Tea (500g)",
+        "brand": "Tata Tea",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-080"
+      },
+      "barcode": "8901052000906",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901052000906",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Tata tea Gold",
+        "returnedBrand": "Tata Tea",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/105/200/0906/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-080"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Wagh Bakri Premium Leaf Tea (500g)",
+        "brand": "Wagh Bakri",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-081"
+      },
+      "barcode": "8901747001546",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901747001546",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Wagh Bakri tea",
+        "returnedBrand": "Wagh Bakri",
+        "returnedQuantity": "500gm",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/174/700/1546/front_en.13.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/174/700/1546/front_en.13.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/174/700/1546/front_en.13.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-081"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Lipton Green Tea Honey Lemon (25 Bags)",
+        "brand": "Lipton",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "packet",
+        "packSize": "",
+        "productId": "NB-BEVTEA-082"
+      },
+      "barcode": "8901030779282",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901030779282",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Green tea honey lemon 25 Tea Bags",
+        "returnedBrand": "Lipton",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/103/077/9282/front_en.13.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/077/9282/front_en.13.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/103/077/9282/front_en.13.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 2,
+        "productIds": [
+          "NB-BEVTEA-082",
+          "NB-6af5561cf421dd49a5723c3c"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "canonical_record_unavailable_or_ambiguous"
+    },
+    {
+      "product": {
+        "name": "Nescafe Classic Instant Coffee (50g)",
+        "brand": "Nescafe",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-083"
+      },
+      "barcode": "8901058016802",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901058016802",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Nescafe Classic",
+        "returnedBrand": "Nescafé",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/105/801/6802/front_en.6.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/105/801/6802/front_en.6.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/105/801/6802/front_en.6.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-083"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Bru Instant Coffee (100g)",
+        "brand": "Bru",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-084"
+      },
+      "barcode": "8901030904578",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901030904578",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Bru Instant 100g btl",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/103/090/4578/front_it.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/090/4578/front_it.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/103/090/4578/front_it.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-084"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Bournvita Chocolate Nutrition Drink (500g)",
+        "brand": "Cadbury",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-085"
+      },
+      "barcode": "7622201423155",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "7622201423155",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Bourn vita",
+        "returnedBrand": "Cadbury, bourn vita",
+        "returnedQuantity": "500g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/762/220/142/3155/front_en.9.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/762/220/142/3155/front_en.9.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/762/220/142/3155/front_en.9.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-085"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Horlicks Classic Malt Nutrition Drink (500g)",
+        "brand": "Horlicks",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BEVTEA-086"
+      },
+      "barcode": "8901030807176",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901030807176",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Classic Malt",
+        "returnedBrand": "Horlicks",
+        "returnedQuantity": "500 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/103/080/7176/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/080/7176/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/103/080/7176/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-086"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Kinley Packaged Drinking Water (1L)",
+        "brand": "Kinley",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "ltr",
+        "packSize": "",
+        "productId": "NB-BEVTEA-087"
+      },
+      "barcode": "8901764082405",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901764082405",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Kinley Mineral Water 1ltr",
+        "returnedBrand": "Kinley",
+        "returnedQuantity": "6",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/176/408/2405/front_en.40.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/176/408/2405/front_en.40.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/176/408/2405/front_en.40.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-087"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Thums Up Carbonated Soft Drink (750ml)",
+        "brand": "Thums Up",
+        "category": "Beverages & Tea/Coffee",
+        "unit": "ml",
+        "packSize": "",
+        "productId": "NB-BEVTEA-088"
+      },
+      "barcode": "8901764042270",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901764042270",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Thumbs Up 750ml",
+        "returnedBrand": "Coca Cola Company",
+        "returnedQuantity": "24",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/176/404/2270/front_en.65.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/176/404/2270/front_en.65.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/176/404/2270/front_en.65.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BEVTEA-088"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "manual_review_required"
+    },
+    {
+      "product": {
+        "name": "Kellogg's Corn Flakes Original (500g)",
+        "brand": "Kellogg's",
+        "category": "Breakfast & Packaged Food",
+        "unit": "g",
+        "packSize": "",
+        "productId": "NB-BREPAC-089"
+      },
+      "barcode": "8901499010568",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 404,
+        "status": 0,
+        "responseCode": "8901499010568",
+        "responseCodeMatches": true,
+        "classification": "product_not_found",
+        "returnedName": "",
+        "returnedBrand": "",
+        "returnedQuantity": "",
+        "imageFrontUrl": "",
+        "imageUrl": "",
+        "selectedImage": "",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BREPAC-089"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "product_not_found"
+    },
+    {
+      "product": {
+        "name": "Quaker Rolled Oats (1kg)",
+        "brand": "Quaker",
+        "category": "Breakfast & Packaged Food",
+        "unit": "kg",
+        "packSize": "",
+        "productId": "NB-BREPAC-090"
+      },
+      "barcode": "8901491100106",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901491100106",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Rolled Oats (Natural Wholegrain)",
+        "returnedBrand": "Quaker",
+        "returnedQuantity": "1kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/149/110/0106/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/149/110/0106/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/149/110/0106/front_en.3.400.jpg",
+        "imageHeadCheck": {
+          "httpStatus": 200,
+          "contentType": "image/jpeg",
+          "usable": true
+        }
+      },
+      "canonicalDatabase": {
+        "matches": 1,
+        "productIds": [
+          "NB-BREPAC-090"
+        ],
+        "currentImage": "/images/product-placeholder.svg",
+        "hasSourceCatalogMatch": true
+      },
+      "status": "potential_match_requires_explicit_review"
+    },
+    {
+      "product": {
+        "name": "Maggi 2-Minute Masala Noodles (280g, 4-Pack)",
+        "brand": "Maggi",
+        "category": "Breakfast & Packaged Food",
+        "unit": "packet",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901058017670",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901058017670",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Maggi 280g",
+        "returnedBrand": "Maggi",
+        "returnedQuantity": "280",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/105/801/7670/front_en.4.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/105/801/7670/front_en.4.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/105/801/7670/front_en.4.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "canonical_record_unavailable_or_ambiguous"
+    },
+    {
+      "product": {
+        "name": "Yippee Magic Masala Noodles (260g, 4-Pack)",
+        "brand": "Sunfeast",
+        "category": "Breakfast & Packaged Food",
+        "unit": "packet",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8909081007903",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 1,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8909081007903",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Yippee Noodles",
+        "returnedBrand": "Sunfeast",
+        "returnedQuantity": "350 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/908/100/7903/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/908/100/7903/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/908/100/7903/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "canonical_record_unavailable_or_ambiguous"
+    },
+    {
+      "product": {
+        "name": "Kissan Fresh Tomato Ketchup (500g)",
+        "brand": "Kissan",
+        "category": "Breakfast & Packaged Food",
+        "unit": "g",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901030667756",
+      "barcodeValid": true,
+      "isFallbackBarcode": false,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901030667756",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fresh Tomato Ketchup",
+        "returnedBrand": "Kissan",
+        "returnedQuantity": "950 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Britannia Brown Bread (400g)",
+        "brand": "Britannia",
+        "category": "Breakfast & Packaged Food",
+        "unit": "packet",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901063023901",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901063023901",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Marie Gold",
+        "returnedBrand": "Britannia",
+        "returnedQuantity": "250",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/106/302/3901/front_en.6.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "iD Fresh Idli & Dosa Batter (1kg)",
+        "brand": "iD Fresh",
+        "category": "Breakfast & Packaged Food",
+        "unit": "kg",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8902901226959",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 3,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8902901226959",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Sona masoori rice PRM",
+        "returnedBrand": "Good Life",
+        "returnedQuantity": "1 kg",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/290/122/6959/front_en.3.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "MTR Ready-to-Eat Dal Makhani (300g)",
+        "brand": "MTR",
+        "category": "Breakfast & Packaged Food",
+        "unit": "packet",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901042967325",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901042967325",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "MTR POHA 60 g",
+        "returnedBrand": "MTR",
+        "returnedQuantity": "60g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/104/296/7325/front_en.33.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Del Monte Sweet Corn Kernels (410g)",
+        "brand": "Del Monte",
+        "category": "Breakfast & Packaged Food",
+        "unit": "packet",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901030667756",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901030667756",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "Fresh Tomato Ketchup",
+        "returnedBrand": "Kissan",
+        "returnedQuantity": "950 g",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/103/066/7756/front_en.25.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    },
+    {
+      "product": {
+        "name": "Priya Mango Pickle (500g)",
+        "brand": "Priya",
+        "category": "Breakfast & Packaged Food",
+        "unit": "g",
+        "packSize": "",
+        "productId": null
+      },
+      "barcode": "8901207004551",
+      "barcodeValid": true,
+      "isFallbackBarcode": true,
+      "seedAssignments": 2,
+      "openFoodFacts": {
+        "httpStatus": 200,
+        "status": 1,
+        "responseCode": "8901207004551",
+        "responseCodeMatches": true,
+        "classification": "found",
+        "returnedName": "GINGER GARLIC PASTE",
+        "returnedBrand": "DABUR, HOMMADE",
+        "returnedQuantity": "",
+        "imageFrontUrl": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "imageUrl": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "selectedImage": "https://images.openfoodfacts.org/images/products/890/120/700/4551/front_en.5.400.jpg",
+        "imageHeadCheck": null
+      },
+      "canonicalDatabase": {
+        "matches": 0,
+        "productIds": [],
+        "currentImage": "",
+        "hasSourceCatalogMatch": false
+      },
+      "status": "barcode_assignment_conflict"
+    }
+  ]
+}
