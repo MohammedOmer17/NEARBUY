@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Mail, Lock } from 'lucide-react'
+import { Mail, Lock, Store, Bike } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../services/apiClient'
 import { ROUTES } from '../../config/routes'
@@ -109,6 +109,28 @@ export default function LoginPage() {
             Create account
           </Link>
         </p>
+
+        <div className="border-t border-line pt-4">
+          <p className="text-center text-[10px] font-bold uppercase tracking-[0.16em] text-subtext">
+            Continue as
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Link
+              to={ROUTES.ownerLogin}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-line bg-white px-2 text-xs font-bold text-ink transition hover:border-brand-500 hover:bg-brand-50"
+            >
+              <Store className="h-4 w-4 shrink-0 text-brand-600" aria-hidden />
+              <span>Shop Owner</span>
+            </Link>
+            <Link
+              to={ROUTES.captainLogin}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-line bg-white px-2 text-xs font-bold text-ink transition hover:border-brand-500 hover:bg-brand-50"
+            >
+              <Bike className="h-4 w-4 shrink-0 text-brand-600" aria-hidden />
+              <span>Delivery Captain</span>
+            </Link>
+          </div>
+        </div>
       </form>
 
       <Modal
