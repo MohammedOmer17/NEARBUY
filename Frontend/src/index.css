@@ -152,15 +152,15 @@
   }
 
   .splash-mark {
-    animation: splash-bounce 780ms cubic-bezier(0.2, 0.8, 0.2, 1) 2 alternate;
+    animation: splash-bounce 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 2 alternate;
   }
 
   .splash-ring {
-    animation: splash-ring 1.5s ease-out infinite;
+    animation: splash-ring 1.8s ease-out infinite;
   }
 
   .splash-ring-delayed {
-    animation-delay: 750ms;
+    animation-delay: 900ms;
   }
 
   .splash-shimmer {
@@ -175,16 +175,16 @@
     background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.42) 48%, transparent 76%);
     content: "";
     transform: translateX(-120%);
-    animation: splash-shimmer 1.1s ease-in-out 400ms forwards;
+    animation: splash-shimmer 1.35s ease-in-out 350ms forwards;
   }
 
   .splash-wordmark {
-    animation: splash-reveal 550ms cubic-bezier(0.2, 0.7, 0.2, 1) 450ms both;
+    animation: splash-reveal 650ms cubic-bezier(0.2, 0.7, 0.2, 1) 350ms both;
   }
 
   .splash-progress {
     transform: scaleX(0);
-    animation: splash-progress 2.65s cubic-bezier(0.3, 0.75, 0.2, 1) 80ms forwards;
+    animation: splash-progress 1.7s cubic-bezier(0.3, 0.75, 0.2, 1) 80ms forwards;
   }
 
   @keyframes splash-bounce {
