@@ -21,7 +21,7 @@ const DESKTOP_NAV = [
 
 export default function OwnerShell() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink lg:flex-row">
+    <div className="flex min-h-dvh w-full flex-col bg-canvas text-ink lg:flex-row">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-5 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
@@ -57,13 +57,13 @@ export default function OwnerShell() {
         </div>
       </aside>
 
-      <main className="flex min-h-screen flex-1 flex-col bg-canvas">
-        <div className="mx-auto w-full max-w-md flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:max-w-6xl lg:pb-8">
+      <main className="flex min-h-dvh min-w-0 flex-1 flex-col bg-canvas">
+        <div className="mx-auto w-full min-w-0 max-w-md flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:max-w-6xl lg:pb-8">
           <Outlet />
         </div>
 
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-md border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
           aria-label="Shop owner mobile navigation"
         >
           {MOBILE_NAV.map(({ to, label, icon: Icon }) => (

@@ -99,23 +99,22 @@ export default function OwnerDashboardPage() {
   const newOrdersCount = state.newOrdersCount
 
   return (
-    <div className="space-y-4 p-4 pb-12 text-ink">
+    <div className="min-w-0 space-y-4 p-4 pb-12 text-ink">
       {/* Top Header matching Storyboard Screen 4 */}
-      <header className="flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-gradient-to-r from-[#FFF7ED] via-[#FFEDD5] to-[#FFF7ED] p-4 text-ink shadow-lg">
-        <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] grid place-items-center text-[#F97316] font-bold">
-            <Store className="h-7 w-7" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-black tracking-tight text-ink">
-              {shop.shopName || shop.name || 'Shop overview'}
-            </h1>
-            <div className="mt-0.5 flex items-center gap-1.5">
-              {shop.address && <span className="truncate text-[11px] text-subtext">{shop.address}</span>}
-            </div>
-          </div>
+      <header className="flex min-w-0 items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-gradient-to-r from-[#FFF7ED] via-[#FFEDD5] to-[#FFF7ED] p-4 text-ink shadow-lg">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#E5E7EB] bg-white font-bold text-[#F97316]">
+          <Store className="h-7 w-7" />
         </div>
-
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-base font-black tracking-tight text-ink [overflow-wrap:anywhere]">
+            {shop.shopName || shop.name || 'Shop overview'}
+          </h1>
+          {shop.address && (
+            <p className="mt-0.5 break-words text-[11px] leading-4 text-subtext [overflow-wrap:anywhere]">
+              {shop.address}
+            </p>
+          )}
+        </div>
       </header>
 
       {state.error && (
